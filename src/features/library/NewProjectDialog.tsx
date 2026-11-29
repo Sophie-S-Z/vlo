@@ -22,7 +22,8 @@ const StructurePicker = lazy(async () => ({
 }));
 import type { Template } from '@/lib/db';
 
-export function NewProjectDialog() {
+/** `quiet` makes the trigger a second button, when Continue writing is the Library's main action. */
+export function NewProjectDialog({ quiet = false }: { quiet?: boolean }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const { pick, toggle, reset } = useTemplatePick();
@@ -73,7 +74,7 @@ export function NewProjectDialog() {
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-full pr-5 pl-4">
+        <Button variant={quiet ? 'outline' : 'primary'} className="rounded-full pr-5 pl-4">
           <Plus aria-hidden="true" strokeWidth={1.5} className="size-4" />
           New project
         </Button>
@@ -121,7 +122,8 @@ export function NewProjectDialog() {
               </p>
             )}
           </div>
-          <div className="flex flex-wrap justify-end gap-2">
+          {/* The buttons stay in view while the choices scroll, so Create project is never under the fold. */}
+          <div className="sticky -bottom-6 -mx-6 -mb-6 flex flex-wrap justify-end gap-2 border-t border-rule bg-surface px-6 py-4">
             <DialogClose asChild>
               <Button type="button" variant="ghost">
                 Cancel

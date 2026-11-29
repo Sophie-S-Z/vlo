@@ -7,51 +7,14 @@ import {
   ySyncPluginKey,
 } from '@tiptap/y-tiptap';
 import * as Y from 'yjs';
-import { safeStorage } from '@/app/preferences';
 import { clock } from '@/lib/clock';
+import { loadPlaces, storePlaces } from './places';
 
 /*
  * The last place in each item, on this device (Phase 19, Task A2). An item opens with the caret where the
  * writer left it. The place is kept as Yjs relative positions, so an edit in another tab or on another
  * device before the caret keeps the caret on the same words.
  */
-
-const KEY = 'vlo:places';
-/** The places of the most recent items. Older places go first. */
-export const MAX_PLACES = 300;
-
-interface Place {
-  /** The anchor and the head as Yjs relative positions (JSON). */
-  anchor: unknown;
-  head: unknown;
-  /** The anchor and the head as numbers, for a document that the Yjs positions cannot read. */
-  from: number;
-  to: number;
-  at: number;
-}
-
-type Places = Record<string, Place>;
-
-function load(): Places {
-  try {
-    const raw: unknown = JSON.parse(safeStorage()?.getItem(KEY) ?? 'null');
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) return raw as Places;
-  } catch {
-    // A damaged value starts again with no places.
-  }
-  return {};
-}
-
-function store(places: Places): void {
-  const kept = Object.entries(places)
-    .sort(([, a], [, b]) => b.at - a.at)
-    .slice(0, MAX_PLACES);
-  try {
-    safeStorage()?.setItem(KEY, JSON.stringify(Object.fromEntries(kept)));
-  } catch {
-    // Full or blocked storage: the item opens at the end next time, as before.
-  }
-}
 
 /** The Yjs binding of the editor, or null when the editor has no Collaboration extension. */
 function bindingOf(editor: Editor) {
@@ -70,7 +33,7 @@ export function savePlace(itemId: string, editor: Editor): void {
           absolutePositionToRelativePosition(pos, binding.type, binding.mapping),
         ) as unknown)
       : null;
-  const places = load();
+  const places = loadPlaces();
   places[itemId] = {
     anchor: relative(anchor),
     head: relative(head),
@@ -78,12 +41,12 @@ export function savePlace(itemId: string, editor: Editor): void {
     to: head,
     at: clock.now(),
   };
-  store(places);
+  storePlaces(places);
 }
 
 /** The stored place of the item as document positions, or null when the item has none. */
 export function placeOf(itemId: string, editor: Editor): { anchor: number; head: number } | null {
-  const place = load()[itemId];
+  const place = loadPlaces()[itemId];
   if (!place) return null;
   const size = editor.state.doc.content.size;
   const binding = bindingOf(editor);

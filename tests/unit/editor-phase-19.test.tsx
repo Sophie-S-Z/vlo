@@ -4,7 +4,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { targetLabel } from '@/features/binder/BinderItem';
 import { parseTarget, setItemTarget } from '@/features/binder/items';
 import { proseExtensions } from '@/features/editor/extensions/prose';
-import { MAX_PLACES, placeOf, restorePlace, savePlace } from '@/features/editor/lastPlace';
+import { placeOf, restorePlace, savePlace } from '@/features/editor/lastPlace';
+import { MAX_PLACES } from '@/features/editor/places';
 import { keyboardInset, KEYBOARD_MIN_PX, watchPhoneTyping } from '@/features/editor/phoneTyping';
 import { targetShare } from '@/features/editor/TargetRing';
 import {
