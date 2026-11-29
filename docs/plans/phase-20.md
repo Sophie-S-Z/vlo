@@ -176,13 +176,13 @@ The initial JavaScript is 241 KB gzip (was 233 KB, budget 250 KB).
 
 Changes from the plan:
 
-- Part A: the sign-in screen moved into the main bundle (ADR 0018). The trimmed imports alone gave 2.9 s.
+- Part A: the sign-in screen moved into the main bundle (ADR 0019). The trimmed imports alone gave 2.9 s.
   A lazy Library made the cold Library paint 2.7 s, over its budget, so the Library stays in the main bundle.
 - Part A: no skeleton for the project screen. Its data comes from IndexedDB in about 100 ms
   (`performance.spec.ts`), so a skeleton would only flash. The footer no longer jumps.
 - Part D: the shake takes `--dur-large` (300 ms), not 360 ms, so it uses a token. A field with an error
   shows the accent border, as every field of Vlo does. Vlo has no red.
-- Part E: the theme colors stay in hex (ADR 0018). The shadows use OKLCH. No radius scale: the nested
+- Part E: the theme colors stay in hex (ADR 0019). The shadows use OKLCH. No radius scale: the nested
   corners (the Library toggle, the dialogs, the choice cards) have no tight padding, so the rule changes
   nothing. Counters already used tabular numbers in 56 files.
 
