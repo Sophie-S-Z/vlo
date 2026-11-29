@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { cn } from './cn';
 
 /*
- * Opening grows from the trigger at scale 0.95 in 200 ms, ease-out. Closing is at once, with no fade-out: Radix keeps a closing layer until its
+ * Opening grows from the trigger at scale 0.95 in --dur-small (180 ms), ease-out. Closing is at once, with no fade-out: Radix keeps a closing layer until its
  * animationend event, and WebKit did not send that event while a scene moved, so the layer stayed.
  */
 
@@ -21,7 +21,7 @@ export function DropdownMenuContent({
       <DropdownMenuPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-50 min-w-40 origin-(--radix-dropdown-menu-content-transform-origin) rounded-[var(--radius-card)] border border-rule bg-surface p-1 text-text shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=open]:ease-out',
+          'z-50 min-w-40 origin-(--radix-dropdown-menu-content-transform-origin) rounded-[var(--radius-card)] border border-rule bg-surface p-1 text-text shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--dur-small) data-[state=open]:ease-out',
           className,
         )}
         {...props}
@@ -93,7 +93,7 @@ export function DropdownMenuSubContent({
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.SubContent
         className={cn(
-          'z-50 min-w-36 origin-(--radix-dropdown-menu-content-transform-origin) rounded-[var(--radius-card)] border border-rule bg-surface p-1 text-text shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=open]:ease-out',
+          'z-50 min-w-36 origin-(--radix-dropdown-menu-content-transform-origin) rounded-[var(--radius-card)] border border-rule bg-surface p-1 text-text shadow-md data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-(--dur-small) data-[state=open]:ease-out',
           className,
         )}
         {...props}

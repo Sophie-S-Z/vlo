@@ -2,8 +2,16 @@
 :root {
   --radius-card: 10px;
   /* Shadows take the Ink hue, not plain black, and stack a tight contact shadow over a soft lift. */
-  --shadow-hover: 0 1px 2px rgb(11 14 20 / 0.06), 0 8px 24px -6px rgb(11 14 20 / 0.16);
-  --ease-reveal: cubic-bezier(0.215, 0.61, 0.355, 1); /* GSAP power3.out */
+  --shadow-hover: 0 1px 2px oklch(0.163 0.014 264 / 0.06), 0 8px 24px -6px oklch(0.163 0.014 264 / 0.16);
+  /* Motion. Everyday motion stays at 300 ms or less, and an exit is about 20% shorter than its entrance.
+     Only two rare moments use --dur-moment: the zoom into the first page and a book that opens. The more
+     often a writer does a thing, the less it moves. The curves are in index.css (@theme), so Tailwind's
+     ease-out, ease-in and ease-in-out read them too. */
+  --dur-micro: 120ms;
+  --dur-small: 180ms;
+  --dur-medium: 240ms;
+  --dur-large: 300ms;
+  --dur-moment: 560ms;
   /* Two families and one mono, none of them a common default. Newsreader sets both the headings and the
      manuscript, so the headings cost no extra file. */
   --font-display: 'Newsreader Variable', Georgia, serif;

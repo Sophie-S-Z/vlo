@@ -14,11 +14,12 @@
    ease-out and ease-in-out utilities read these values. */
 @theme static {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   /* Menus, popovers and dialogs cast Ink-tinted shadows, the same as --shadow-hover (tokens.css). */
-  --shadow-sm: 0 1px 2px rgb(11 14 20 / 0.06);
-  --shadow-md: 0 1px 2px rgb(11 14 20 / 0.06), 0 4px 12px -2px rgb(11 14 20 / 0.12);
-  --shadow-lg: 0 1px 2px rgb(11 14 20 / 0.08), 0 12px 32px -8px rgb(11 14 20 / 0.24);
+  --shadow-sm: 0 1px 2px oklch(0.163 0.014 264 / 0.06);
+  --shadow-md: 0 1px 2px oklch(0.163 0.014 264 / 0.06), 0 4px 12px -2px oklch(0.163 0.014 264 / 0.12);
+  --shadow-lg: 0 1px 2px oklch(0.163 0.014 264 / 0.08), 0 12px 32px -8px oklch(0.163 0.014 264 / 0.24);
   /* Headlines grow with the window between two sizes, so they never jump at a breakpoint. */
   --text-title: clamp(1.875rem, 1.5rem + 1.25vw, 2.25rem);
   --text-title--line-height: 1.15;
@@ -51,6 +52,8 @@
     color: var(--text);
     font-family: var(--font-ui);
     -webkit-text-size-adjust: 100%;
+    /* A height of auto can animate, so an open <details> grows where the browser can. */
+    interpolate-size: allow-keywords;
   }
   body {
     margin: 0;
@@ -112,9 +115,10 @@
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
+    /* The exit: shorter than the entrance, and eased in. */
     transition:
-      opacity 120ms var(--ease-out),
-      visibility 0s linear 120ms;
+      opacity var(--dur-micro) var(--ease-in),
+      visibility 0s linear var(--dur-micro);
   }
   .vlo-tip[data-tip-align='end']::after {
     left: auto;
@@ -128,13 +132,22 @@
   .vlo-tip:focus-visible:not([data-state='open'])::after {
     opacity: 1;
     visibility: visible;
-    transition-delay: 0s;
+    transition:
+      opacity var(--dur-small) var(--ease-out),
+      visibility 0s;
   }
+  /* Only the first tip waits. While the pointer moves from tip to tip, each next tip shows at once
+     (src/ui/tipWarmth.ts). */
   @media (hover: hover) {
     .vlo-tip:hover:not([data-state='open'])::after {
       opacity: 1;
       visibility: visible;
-      transition-delay: 450ms, 450ms;
+      transition:
+        opacity var(--dur-small) var(--ease-out) 400ms,
+        visibility 0s 400ms;
+    }
+    html[data-tips-warm] .vlo-tip:hover:not([data-state='open'])::after {
+      transition-delay: 0s;
     }
   }
 }

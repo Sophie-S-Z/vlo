@@ -22,7 +22,8 @@ export function SaveStatus({ state }: { state: SaveState }) {
             strokeDasharray={1}
             strokeDashoffset={state === 'saved' ? 0 : 1}
             className={cn(
-              state === 'saved' && 'transition-[stroke-dashoffset] duration-500 ease-[var(--ease-reveal)]',
+              state === 'saved' &&
+                'transition-[stroke-dashoffset] duration-(--dur-large) ease-[var(--ease-out)]',
             )}
           />
         </svg>

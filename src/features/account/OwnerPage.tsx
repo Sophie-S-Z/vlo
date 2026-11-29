@@ -338,7 +338,7 @@ function Daily({ days }: { days: OwnerDay[] }) {
                       <span className="flex items-center gap-2">
                         <span aria-hidden="true" className="h-1.5 w-20 overflow-hidden rounded-full bg-rule">
                           <span
-                            className="block h-full rounded-full bg-accent transition-[width] duration-700 motion-reduce:transition-none"
+                            className="block h-full rounded-full bg-accent transition-[width] duration-(--dur-large) motion-reduce:transition-none"
                             style={{ width: `${String(Math.min(100, Math.max(share * 100, 1)))}%` }}
                           />
                         </span>

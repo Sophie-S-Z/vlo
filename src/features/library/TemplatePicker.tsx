@@ -110,14 +110,14 @@ export function TemplatePicker({ pick, onToggle, label = 'Template' }: TemplateP
                 onToggle(template);
               }}
               className={cn(
-                'relative grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-0.5 rounded-[var(--radius-card)] border border-rule bg-bg py-3 pr-10 pl-3 text-left transition-[border-color,box-shadow,scale] duration-200 ease-out active:scale-[0.98]',
+                'relative grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-0.5 rounded-[var(--radius-card)] border border-rule bg-bg py-3 pr-10 pl-3 text-left transition-[border-color,box-shadow,scale] duration-(--dur-small) ease-out active:scale-[0.98]',
                 'hover:border-muted data-[state=checked]:border-accent data-[state=checked]:shadow-[inset_0_0_0_1px_var(--accent)]',
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  'absolute top-3 right-3 flex size-5 items-center justify-center rounded-full border transition-colors duration-200 ease-out',
+                  'absolute top-3 right-3 flex size-5 items-center justify-center rounded-full border transition-colors duration-(--dur-small) ease-out',
                   checked ? 'border-accent bg-accent text-on-accent' : 'border-muted',
                 )}
               >

@@ -252,7 +252,7 @@ export function BookPreview({
         {view === 'print' ? (
           <div
             className={cn(
-              'flex w-full max-w-3xl transition-opacity duration-200 ease-out',
+              'flex w-full max-w-3xl transition-opacity duration-(--dur-small) ease-out',
               status === 'building' && laid && 'opacity-60',
             )}
             style={{ aspectRatio: `${String(2 * width)} / ${String(height)}` }}
