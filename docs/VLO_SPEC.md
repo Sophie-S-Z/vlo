@@ -650,7 +650,7 @@ Vlo's app must match the marketing site's brand.
   - Sepia: background #EFE3CC, text #3A2E22, accent #325E3F.
 - **Shape:** 10 px card corners, 1 px rules, soft shadow only on hover, no gradients on interface surfaces.
 - **Texture:** 4% film grain (SVG feTurbulence) on the Library and the onboarding only. Never in the editor.
-- **Motion tokens:** reveals use ease "power3.out", 0.4 s to 0.9 s. Interface springs use stiffness 300 and damping 30.
+- **Motion tokens:** durations of 120, 180, 240 and 300 ms, and 560 ms for two rare moments (ADR 0018). Entrances ease out, exits ease in, moves ease in and out. Interface springs use stiffness 300 and damping 30.
 - **Layout:** works at 360 px width with a 16 px side gutter and no horizontal page scroll.
 
 ### Motion map (app only)

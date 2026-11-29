@@ -1,8 +1,31 @@
 # Vlo status
 
-Last update: 2026-11-24
+Last update: 2026-11-29
 
 ## Done
+
+- Phase 20: faster to start, easier to come back to (2026-11-29, `docs/plans/phase-20.md`, ADR 0018), from
+  the owner's four briefs (UX, visual design, motion, speed):
+  - The Library shows **Continue writing** as its main button when the writer has a recent item. It opens
+    the item that the writer last wrote in, with the caret at its last place. New project becomes the
+    second button. The places come from `vlo:places` (`src/features/editor/places.ts`).
+  - The buttons of the New project dialog stay in view while the choices scroll.
+  - The sign-in screen paints at 2.4 s on the phone profile (was 3.8 s). It is in the main bundle now, and
+    `libraries.ts` loads the backup and Yjs code only when it copies projects.
+  - The main area is at least one window high, so the footer no longer jumps away as a screen fills in.
+    Editor CLS 0.054 (was 0.087), and 0.050 for New project and typing (was 0.123).
+  - Motion tokens: 120, 180, 240 and 300 ms, and 560 ms for the zoom into the first page and a book that
+    opens. Each interface transition uses one. The view transition between screens is 300 ms (was 500 ms),
+    and the theme reveal 300 ms (was 700 ms). The books rise in 300 ms with a stagger of at most 10 books.
+  - Only the first tooltip waits (400 ms). The next ones show at once while the pointer moves among them
+    (`src/ui/tipWarmth.ts`).
+  - A wrong email, code or password shakes its field and marks it, beside the message. Calm mode and reduced
+    motion keep only the message. A theme change applies its colors at once, with no fades.
+  - Shadows use OKLCH. The theme colors stay in hex (ADR 0018).
+  - Initial JavaScript 241 KB gzip (was 233 KB). No migration, no new package, no change to stored data.
+  - Not done, with the reason in the plan: session replay (Vlo promises no tracking), a native review prompt
+    and store screenshots (Vlo has no store listing), a mascot (the owner's choice), a command menu outside a
+    project, and undo for a project delete (it needs a trash for projects first).
 
 - Editable History (2026-11-24, ADR 0017), the owner's choice "Manage entries only":
   - Under Details in History, the writer gives a snapshot a name, a note, a date and time, and a pin.
@@ -498,3 +521,5 @@ Last update: 2026-11-24
 | 2026-11-17 | The natural voices are Supertonic 2 in Transformers.js, not Kokoro or Piper.                                                                                                                                                                                                                 | It reads the letters of the text, so it needs no eSpeak NG phonemizer (GPL-3.0), and invented names do not break it.                                                                                                |
 | 2026-11-17 | Live dictation does not end a clip at a pause while an earlier clip turns into text.                                                                                                                                                                                                         | A slow device then gets fewer, longer clips, so it never falls behind the writer.                                                                                                                                   |
 | 2026-11-24 | A writer's date of a History entry goes in `shownAt`. `createdAt` stays the true save time, and thinning uses only `createdAt` (ADR 0017).                                                                                                                                                   | A date of the writer then cannot save or delete an automatic snapshot, and History can still show when Vlo saved it.                                                                                                |
+| 2026-11-29 | The sign-in screen is in the main bundle, and the Library stays there too (ADR 0018).                                                                                                                                                                                                        | Sign-in is the first screen of each new visitor; a lazy Library broke its cold paint budget.                                                                                                                        |
+| 2026-11-29 | Interface motion uses five duration tokens; theme colors stay in hex (ADR 0018).                                                                                                                                                                                                             | One value for each length; the exports need the theme colors in sRGB hex.                                                                                                                                           |
