@@ -2,8 +2,13 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useMotionAllowed } from '@/app/PreferencesProvider';
 
-/** How long a book takes to come out of the shelf or the stack before its project opens, in ms. */
-const OPEN_MS = 560;
+/**
+ * How long a book takes to come out of the shelf or the stack before its project opens, in ms. It is the
+ * `--dur-moment` token of tokens.css, which the CSS of the book uses too.
+ */
+function openMs(): number {
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-moment')) || 0;
+}
 
 /** Loads the code of the project screen early, so the page is ready when the book opens. */
 export function preloadProject() {
@@ -35,7 +40,7 @@ export function useOpenBook() {
     // The page with the open book crossfades into the project.
     timer.current = window.setTimeout(() => {
       void navigate(`/p/${id}`, { viewTransition: true });
-    }, OPEN_MS);
+    }, openMs());
   };
 
   return { opening, open };

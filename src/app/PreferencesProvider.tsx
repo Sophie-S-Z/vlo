@@ -42,15 +42,19 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   // A layout effect, so a theme change inside a view transition is in place before the browser takes the new picture.
   useLayoutEffect(() => {
     const root = document.documentElement;
+    // The new colors apply at once: no color fades on its own timer while the theme changes.
+    root.classList.add('vlo-theme-switching');
     root.dataset.theme = resolvedTheme;
     root.dataset.tone = THEMES[resolvedTheme].tone;
     // atmospheres.css paints the theme's scene behind the app when this is set.
     if (THEMES[resolvedTheme].atmosphere) root.dataset.atmosphere = '';
     else delete root.dataset.atmosphere;
     root.dataset.calm = String(prefs.calm);
-    // The browser bar takes the theme's page color.
+    // The browser bar takes the theme's page color. Reading the style also applies the new colors, so the
+    // class can go.
     const background = getComputedStyle(root).getPropertyValue('--bg').trim();
     if (background) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background);
+    root.classList.remove('vlo-theme-switching');
   }, [resolvedTheme, prefs.calm]);
 
   // Saves only the writer's own changes, never the first load or a change that came from another tab.

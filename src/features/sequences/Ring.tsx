@@ -117,7 +117,7 @@ export function Ring({ name, titles, motion }: { name: string; titles: readonly 
   const radius = ringRadius(count);
   const ring: CSSProperties = {
     transform: `translateZ(${String(-radius)}px) rotateY(${String(-angle)}deg)`,
-    transition: dragging ? 'none' : 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+    transition: dragging ? 'none' : 'transform var(--dur-large) var(--ease-in-out)',
   };
 
   return (

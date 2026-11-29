@@ -1,4 +1,13 @@
-import { ChevronDown, Download, Layers, Library as Shelf, NotebookPen, Search, Upload } from 'lucide-react';
+import {
+  ChevronDown,
+  Download,
+  Layers,
+  Library as Shelf,
+  NotebookPen,
+  PenLine,
+  Search,
+  Upload,
+} from 'lucide-react';
 import { ToggleGroup } from 'radix-ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useDeferredValue, useRef, useState } from 'react';
@@ -31,6 +40,7 @@ import type { ProjectActions } from './ProjectMenu';
 import { RenameDialog } from './RenameDialog';
 import { TemplatesDialog } from './TemplatesDialog';
 import { projectDef } from './templates';
+import { useContinue } from './useContinue';
 import { useLibrary, type LibraryProject } from './useLibrary';
 import { useDocumentTitle } from '@/app/useDocumentTitle';
 
@@ -135,6 +145,8 @@ export function LibraryPage() {
   };
 
   const projects = library.status === 'ready' ? library.projects : [];
+  // The last item the writer wrote in. It becomes the main action, so a return visit is one tap from the words.
+  const resume = useContinue();
   // A signed-in writer is greeted by name each time the Library opens (ADR 0011).
   const name = useLiveQuery(async () => {
     const profile = await readProfile().catch(() => null);
@@ -226,7 +238,20 @@ export function LibraryPage() {
               <span className="sr-only">Quick note</span>
             </Link>
           </Button>
-          <NewProjectDialog />
+          <NewProjectDialog quiet={Boolean(resume)} />
+          {resume && (
+            <Button asChild className="h-auto min-h-12 rounded-full py-1.5 pr-6 pl-5">
+              <Link to={`/p/${resume.project.id}?item=${resume.item.id}`}>
+                <PenLine aria-hidden="true" strokeWidth={1.5} className="size-4 shrink-0" />
+                <span className="grid text-left leading-tight">
+                  <span>Continue writing</span>
+                  <span className="max-w-56 truncate text-xs font-normal opacity-80">
+                    {resume.item.title} · {resume.project.title}
+                  </span>
+                </span>
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 

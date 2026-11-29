@@ -57,7 +57,7 @@
 /* A search field with only a hairline under it. */
 .vlo-find {
   border-bottom: 1px solid var(--rule);
-  transition: border-color 0.4s var(--ease-out);
+  transition: border-color var(--dur-large) var(--ease-out);
 }
 
 .vlo-find:focus-within {
@@ -74,8 +74,8 @@
   background: var(--surface);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklch, var(--text) 10%, transparent),
-    0 1px 2px rgb(11 14 20 / 0.12);
-  transition: translate 0.45s var(--ease-out);
+    0 1px 2px oklch(0.163 0.014 264 / 0.12);
+  transition: translate var(--dur-medium) var(--ease-in-out);
 }
 
 .vlo-toggle[data-layout='stack']::before {
@@ -183,7 +183,7 @@
   box-shadow:
     inset 0 1px 0 rgb(255 236 210 / 0.25),
     inset 0 0 0 1px rgb(30 15 4 / 0.35),
-    0 10px 18px -10px rgb(11 14 20 / 0.6);
+    0 10px 18px -10px oklch(0.163 0.014 264 / 0.6);
 }
 
 /* The left bookend faces right, toward the books. The right one is its mirror. */
@@ -206,7 +206,7 @@
   background:
     linear-gradient(to bottom, rgb(255 236 210 / 0.22), transparent 30%, rgb(0 0 0 / 0.28)),
     var(--wood-grain), var(--wood);
-  box-shadow: 0 18px 28px -14px rgb(11 14 20 / 0.5);
+  box-shadow: 0 18px 28px -14px oklch(0.163 0.014 264 / 0.5);
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
@@ -217,9 +217,9 @@
   height: var(--h);
   transform-style: preserve-3d;
   /* A book that goes back keeps its place in front until it is back in the row. */
-  transition: z-index 0s linear 0.4s;
-  animation: vlo-shelve 0.9s var(--ease-out) backwards;
-  animation-delay: calc(min(var(--i, 0), 24) * 30ms);
+  transition: z-index 0s linear var(--dur-large);
+  animation: vlo-shelve var(--dur-large) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 30ms);
 }
 
 /* Books rise onto the plank one after another. Only the transform moves, so each book keeps its depth. */
@@ -230,9 +230,9 @@
 }
 
 .vlo-book :where(.vlo-book-spine, .vlo-book-cover, .vlo-book-back) {
-  transition: opacity 0.4s var(--ease-out);
-  animation: vlo-fade 0.9s var(--ease-out) backwards;
-  animation-delay: calc(min(var(--i, 0), 24) * 30ms);
+  transition: opacity var(--dur-large) var(--ease-out);
+  animation: vlo-fade var(--dur-large) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 30ms);
 }
 
 @keyframes vlo-fade {
@@ -265,9 +265,9 @@
   transform: translateX(var(--shift)) rotateY(var(--ry)) translateY(var(--lift))
     translateZ(calc(var(--depth) + var(--pull))) rotateY(var(--turn)) rotateZ(var(--tilt));
   transition:
-    --pull 0.4s var(--ease-out),
-    --lift 0.4s var(--ease-out),
-    --tilt 0.4s var(--ease-out);
+    --pull var(--dur-large) var(--ease-out),
+    --lift var(--dur-large) var(--ease-out),
+    --tilt var(--dur-large) var(--ease-out);
 }
 
 /* Hover or focus pulls the book forward and up, and stands it straight. */
@@ -281,7 +281,6 @@
   --pull: 72px;
   --lift: -24px;
   --tilt: 0deg;
-  transition-duration: 0.5s;
 }
 
 @media (hover: hover) {
@@ -289,7 +288,6 @@
     --pull: 72px;
     --lift: -24px;
     --tilt: 0deg;
-    transition-duration: 0.5s;
   }
 }
 
@@ -308,7 +306,7 @@
   --turn: -90deg;
   --tilt: 0deg;
   transition-property: --ry, --shift, --lift, --pull, --turn, --tilt;
-  transition-duration: 0.56s;
+  transition-duration: var(--dur-moment);
   transition-timing-function: var(--ease-in-out);
 }
 
@@ -516,8 +514,8 @@
   box-shadow: inset 0 0 0 1px var(--rule);
   opacity: 0;
   transition:
-    opacity 0.3s var(--ease-out),
-    color 0.2s var(--ease-out);
+    opacity var(--dur-large) var(--ease-out),
+    color var(--dur-small) var(--ease-out);
 }
 
 .vlo-book-ribbon {
@@ -563,7 +561,7 @@
     inset 0 0 0 1px color-mix(in oklch, var(--text) 9%, transparent),
     var(--shadow-lg);
   backdrop-filter: blur(10px);
-  animation: vlo-card 0.35s var(--ease-out) both;
+  animation: vlo-card var(--dur-medium) var(--ease-out) both;
 }
 
 @keyframes vlo-card {
@@ -593,7 +591,7 @@
   background:
     linear-gradient(to bottom, rgb(255 236 210 / 0.22), transparent 35%, rgb(0 0 0 / 0.3)), var(--wood-grain),
     var(--wood);
-  box-shadow: 0 16px 24px -14px rgb(11 14 20 / 0.55);
+  box-shadow: 0 16px 24px -14px oklch(0.163 0.014 264 / 0.55);
 }
 
 .vlo-slab {
@@ -602,8 +600,8 @@
   height: var(--thick);
   translate: var(--nudge) 0;
   rotate: var(--lean);
-  animation: vlo-drop 0.6s var(--ease-out) backwards;
-  animation-delay: calc(min(var(--i, 0), 24) * 30ms);
+  animation: vlo-drop var(--dur-large) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 30ms);
 }
 
 @keyframes vlo-drop {
@@ -649,11 +647,11 @@
     var(--spine);
   box-shadow:
     inset 0 0 0 1px rgb(0 0 0 / 0.18),
-    0 1px 1px rgb(11 14 20 / 0.25);
+    0 1px 1px oklch(0.163 0.014 264 / 0.25);
   transition:
-    translate 0.4s var(--ease-out),
-    box-shadow 0.4s var(--ease-out),
-    opacity 0.4s var(--ease-out);
+    translate var(--dur-large) var(--ease-out),
+    box-shadow var(--dur-large) var(--ease-out),
+    opacity var(--dur-large) var(--ease-out);
 }
 
 .vlo-slab-body::before,
@@ -728,14 +726,12 @@
     translate: -18px 0;
     box-shadow:
       inset 0 0 0 1px rgb(0 0 0 / 0.18),
-      0 10px 20px -12px rgb(11 14 20 / 0.6);
-    transition-duration: 0.5s;
+      0 10px 20px -12px oklch(0.163 0.014 264 / 0.6);
   }
 }
 
 .vlo-slab:focus-within .vlo-slab-body {
   translate: -18px 0;
-  transition-duration: 0.5s;
 }
 
 /* A click pulls the book clear of the pile. The rest of the pile steps back. */
@@ -743,8 +739,8 @@
   translate: -64px 0;
   box-shadow:
     inset 0 0 0 1px rgb(0 0 0 / 0.18),
-    0 16px 28px -14px rgb(11 14 20 / 0.7);
-  transition-duration: 0.56s;
+    0 16px 28px -14px oklch(0.163 0.014 264 / 0.7);
+  transition-duration: var(--dur-moment);
   transition-timing-function: var(--ease-in-out);
 }
 

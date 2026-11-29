@@ -13,7 +13,7 @@
 
 /* The welcome screen zooms through into the first page. */
 ::view-transition-old(.vlo-zoom-through) {
-  animation: vlo-zoom-through 0.7s var(--ease-reveal) both;
+  animation: vlo-zoom-through var(--dur-moment) var(--ease-out) both;
 }
 
 @keyframes vlo-zoom-through {
@@ -25,7 +25,7 @@
 
 /* The word count rolls up into place after a typing pause. */
 .vlo-roll {
-  animation: vlo-roll 0.4s var(--ease-reveal) both;
+  animation: vlo-roll var(--dur-medium) var(--ease-out) both;
 }
 
 @keyframes vlo-roll {
@@ -42,8 +42,8 @@ html[data-focus-mode='true'] [data-chrome] {
 
 /* Cards morph between grid and list, and into the project screen. */
 ::view-transition-group(*) {
-  animation-duration: 0.5s;
-  animation-timing-function: var(--ease-reveal);
+  animation-duration: var(--dur-large);
+  animation-timing-function: var(--ease-in-out);
 }
 
 /* A theme change spreads as a circle from the control the writer used. */
@@ -52,7 +52,7 @@ html.vlo-theme-reveal::view-transition-old(root) {
 }
 
 html.vlo-theme-reveal::view-transition-new(root) {
-  animation: vlo-reveal 0.7s var(--ease-reveal);
+  animation: vlo-reveal var(--dur-large) var(--ease-in-out);
 }
 
 @keyframes vlo-reveal {
@@ -67,8 +67,8 @@ html.vlo-theme-reveal::view-transition-new(root) {
 /* A submission row eases to the tint of its new status. The status text always shows too (spec 8.4). */
 .vlo-sub-row {
   transition:
-    background-color 0.6s var(--ease-reveal),
-    color 0.6s var(--ease-reveal);
+    background-color var(--dur-large) var(--ease-out),
+    color var(--dur-large) var(--ease-out);
 }
 
 /* A tinted row moves its quiet text a step toward the main text color, so it keeps 4.5:1 on the tint.
@@ -101,7 +101,7 @@ html.vlo-theme-reveal::view-transition-new(root) {
    sign. Text on each fill keeps 4.5:1 in every theme. */
 .vlo-tile {
   color: var(--text);
-  transition: transform 0.25s var(--ease-reveal);
+  transition: transform var(--dur-medium) var(--ease-out);
 }
 
 .vlo-tile-idea {
@@ -140,21 +140,21 @@ html.vlo-theme-reveal::view-transition-new(root) {
 
 .vlo-goal-fill {
   transform-origin: left;
-  transition: transform 0.6s var(--ease-reveal);
+  transition: transform var(--dur-large) var(--ease-out);
 }
 
 /* The ring of today's goal on the writing screen fills the same way. */
 .vlo-goal-ring {
-  transition: stroke-dashoffset 0.6s var(--ease-reveal);
+  transition: stroke-dashoffset var(--dur-large) var(--ease-out);
 }
 
 /* An icon swap (SwapIcon): the old icon blurs and shrinks out as the new one comes in. */
 .vlo-swap {
   display: grid;
   transition:
-    opacity 0.2s var(--ease-out),
-    scale 0.2s var(--ease-out),
-    filter 0.2s var(--ease-out);
+    opacity var(--dur-small) var(--ease-out),
+    scale var(--dur-small) var(--ease-out),
+    filter var(--dur-small) var(--ease-out);
 }
 
 .vlo-swap-out {
@@ -165,7 +165,7 @@ html.vlo-theme-reveal::view-transition-new(root) {
 
 /* One ring that spreads from a control to confirm a success, such as a copy. */
 .vlo-pulse {
-  animation: vlo-pulse 0.6s var(--ease-out);
+  animation: vlo-pulse var(--dur-large) var(--ease-out);
 }
 
 @keyframes vlo-pulse {
@@ -196,4 +196,38 @@ html.vlo-theme-reveal::view-transition-new(root) {
   to {
     scale: 0.9 1;
   }
+}
+
+/* A wrong email, code or password shakes its field once, beside the message that says what to fix. */
+.vlo-shake {
+  animation: vlo-shake var(--dur-large) var(--ease-out);
+}
+
+@keyframes vlo-shake {
+  0%,
+  100% {
+    translate: 0;
+  }
+  17% {
+    translate: -10px;
+  }
+  33% {
+    translate: 10px;
+  }
+  50% {
+    translate: -6px;
+  }
+  67% {
+    translate: 6px;
+  }
+  83% {
+    translate: -3px;
+  }
+}
+
+/* A theme change applies its colors at once (PreferencesProvider). */
+html.vlo-theme-switching *,
+html.vlo-theme-switching *::before,
+html.vlo-theme-switching *::after {
+  transition: none !important;
 }

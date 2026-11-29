@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
@@ -57,15 +57,30 @@ export function SignInForm({
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  // A wrong email, code or password marks the fields and shakes them, as well as the message.
+  const [failed, setFailed] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
   const withPassword = way === 'password' && !create;
+
+  function fail(text: string) {
+    setMessage(text);
+    setFailed(true);
+    for (const field of box.current?.querySelectorAll('input') ?? []) {
+      field.classList.remove('vlo-shake');
+      // A layout read restarts the animation on a second failure.
+      field.getBoundingClientRect();
+      field.classList.add('vlo-shake');
+    }
+  }
 
   async function run(task: () => Promise<void>) {
     setBusy(true);
     setMessage('');
+    setFailed(false);
     try {
       await task();
     } catch (error) {
-      setMessage(error instanceof AuthError ? error.message : 'Vlo could not sign you in. Try again.');
+      fail(error instanceof AuthError ? error.message : 'Vlo could not sign you in. Try again.');
       setBusy(false);
     }
     // A finished sign-in loads the account's library, so the form stays busy until the page goes.
@@ -89,20 +104,22 @@ export function SignInForm({
         autoComplete={withPassword ? 'username' : 'email'}
         inputMode="email"
         value={email}
+        aria-invalid={failed || undefined}
         onChange={(event) => {
           setEmail(event.target.value);
+          setFailed(false);
         }}
       />
     </div>
   );
   const checkEmail = () => {
     if (looksLikeEmail(email)) return true;
-    setMessage('Type your whole email address, such as name@example.com.');
+    fail('Type your whole email address, such as name@example.com.');
     return false;
   };
 
   return (
-    <div className="grid gap-5">
+    <div ref={box} className="grid gap-5">
       {googleReady() && (
         <>
           <Button
@@ -145,8 +162,10 @@ export function SignInForm({
               autoComplete="current-password"
               aria-describedby={`${id}-forgot`}
               value={password}
+              aria-invalid={failed || undefined}
               onChange={(event) => {
                 setPassword(event.target.value);
+                setFailed(false);
               }}
             />
             <p id={`${id}-forgot`} className="text-sm text-muted">
@@ -217,8 +236,10 @@ export function SignInForm({
               maxLength={10}
               className="font-mono tracking-widest"
               value={code}
+              aria-invalid={failed || undefined}
               onChange={(event) => {
                 setCode(event.target.value);
+                setFailed(false);
               }}
             />
           </div>

@@ -2,6 +2,7 @@ import { redirect, type LoaderFunctionArgs, type RouteObject } from 'react-route
 import { profileLater, profileStep, readProfile } from '@/features/account/profile';
 import { readSession } from '@/features/account/session';
 import { LibraryPage } from '@/features/library/LibraryPage';
+import { SignInPage } from '@/features/account/SignInPage';
 import { sharingReady } from '@/features/share/rpc';
 import { ACTIVE_ACCOUNT, guestChosen } from '@/lib/library';
 import { needsOnboarding } from '@/features/onboarding/firstVisit';
@@ -55,8 +56,9 @@ export const routes: RouteObject[] = [
   { path: '/welcome', element: <WelcomePage />, errorElement: <RouteError /> },
   {
     path: '/sign-in',
+    // In the main bundle: it is the first screen of each new visitor, so it must not wait for a second load.
+    element: <SignInPage />,
     errorElement: <RouteError />,
-    lazy: async () => ({ Component: (await import('@/features/account/SignInPage')).SignInPage }),
   },
   // The name step after a first sign-in (ADR 0011), on its own page like the sign-in screen.
   {

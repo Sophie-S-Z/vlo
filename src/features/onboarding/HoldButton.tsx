@@ -127,7 +127,7 @@ export function HoldButton({ label, plainLabel = label, holdMs = 1200, onConfirm
             {
               transition: holding
                 ? `stroke-dashoffset ${String(holdMs)}ms linear`
-                : 'stroke-dashoffset 200ms ease-out',
+                : 'stroke-dashoffset var(--dur-small) var(--ease-in)',
             } satisfies CSSProperties
           }
         />

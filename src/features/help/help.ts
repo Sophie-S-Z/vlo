@@ -18,8 +18,8 @@ export interface SupportLine {
 }
 
 export const HELP = {
-  version: 35,
-  date: '2026-11-24',
+  version: 36,
+  date: '2026-11-29',
   guide: [
     {
       title: 'Start a project',
@@ -27,7 +27,7 @@ export const HELP = {
         'In the Library, choose New project.',
         'Pick one or more shapes: Novel, Memoir, Poetry collection, Script, Comedy, Essay, Article, Research paper or Open writing.',
         'An essay, an article, a research paper or a comedy project can start from a structure, such as IMRaD, a five-paragraph essay, a how-to article, a stand-up set or a sketch.',
-        'Choose Create project. The first item opens, ready for your words.',
+        'Choose Create project. The first item opens, ready for your words. Next time, Continue writing in the Library opens the item that you wrote in last.',
         'For a fast note, choose Quick note (the notebook icon) in the Library. The note goes into the Inbox folder at the top of the project.',
         'To bring in a backup or writing from Word, PDF, OpenDocument, RTF, EPUB, a web page, Markdown, plain text or Scrivener, choose Import in the Library. A PDF gives its words but not its bold or italic.',
       ],

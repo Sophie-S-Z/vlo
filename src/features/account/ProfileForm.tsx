@@ -109,7 +109,7 @@ export function ProfileForm({
             className="group relative rounded-full"
           >
             <Avatar profile={draft} className={full ? 'size-24' : 'size-28'} />
-            <span className="absolute right-0 bottom-0 grid size-9 place-items-center rounded-full border border-rule bg-surface text-text shadow-sm transition-transform duration-150 ease-out group-hover:scale-105">
+            <span className="absolute right-0 bottom-0 grid size-9 place-items-center rounded-full border border-rule bg-surface text-text shadow-sm transition-transform duration-(--dur-micro) ease-out group-hover:scale-105">
               <Camera aria-hidden="true" strokeWidth={1.5} className="size-4" />
             </span>
           </button>

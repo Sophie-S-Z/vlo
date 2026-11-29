@@ -7,6 +7,9 @@ test.beforeEach(async ({ page }) => {
   await writeWithoutAccount(page);
 });
 
+/** The books, apart from the Continue writing button, which names its project too. */
+const shelf = (page: Page) => page.getByRole('list', { name: 'Projects' });
+
 async function createPoetry(page: Page) {
   await page.getByRole('button', { name: 'New project' }).click();
   const dialog = page.getByRole('dialog', { name: 'New project' });
@@ -36,7 +39,7 @@ test('a project stays after reload', async ({ page }) => {
   await createPoetry(page);
   await expect(page.getByRole('heading', { level: 2, name: 'Poem 1' })).toBeVisible();
   await page.goto('/');
-  await expect(page.getByRole('link', { name: /Untitled collection/ })).toBeVisible();
+  await expect(shelf(page).getByRole('link', { name: /Untitled collection/ })).toBeVisible();
 });
 
 test('the Library opens in the layout the writer last picked, and the shelf comes first', async ({
@@ -98,7 +101,7 @@ test('rename and delete from the card menu', async ({ page }) => {
   const rename = page.getByRole('dialog', { name: 'Rename project' });
   await rename.getByLabel('Title').fill('Salt Hours');
   await rename.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('link', { name: /Salt Hours/ })).toBeVisible();
+  await expect(shelf(page).getByRole('link', { name: /Salt Hours/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Options for Salt Hours' }).click();
   await page.getByRole('menuitem', { name: 'Delete' }).click();
@@ -121,7 +124,7 @@ test('the Library with projects and the New project dialog have no serious axe i
   await skipOnboarding(page);
   await createPoetry(page);
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library' }).click();
-  await expect(page.getByRole('link', { name: /Untitled collection/ })).toBeVisible();
+  await expect(shelf(page).getByRole('link', { name: /Untitled collection/ })).toBeVisible();
   expect(await seriousIssues(page)).toEqual([]);
 
   await page.getByRole('button', { name: 'New project' }).click();
@@ -134,7 +137,44 @@ test('the Library has no horizontal scroll at 360 px with a project', async ({ p
   await skipOnboarding(page);
   await createPoetry(page);
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library' }).click();
-  await expect(page.getByRole('link', { name: /Untitled collection/ })).toBeVisible();
+  await expect(shelf(page).getByRole('link', { name: /Untitled collection/ })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('Continue writing in the Library opens the last item with the caret where the writer left it', async ({
+  page,
+}) => {
+  await skipOnboarding(page);
+  await expect(page.getByRole('link', { name: /Continue writing/ })).toHaveCount(0);
+  await createPoetry(page);
+  const poem = page.getByRole('textbox', { name: 'Poem 1' });
+  await poem.click();
+  await page.keyboard.type('Salt on the window');
+  await page.keyboard.press('Home');
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Library' }).click();
+  const resume = page.getByRole('link', { name: 'Continue writing Poem 1 · Untitled collection' });
+  await expect(resume).toBeVisible();
+  // Continue writing leads, so New project steps back to a second button.
+  await expect(page.getByRole('button', { name: 'New project' })).toHaveClass(/border-rule/);
+
+  await resume.click();
+  await expect(poem).toBeFocused();
+  await page.keyboard.type('Rain. ');
+  await expect(poem).toHaveText('Rain. Salt on the window');
+});
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 375, height: 812 },
+])
+  test(`Create project is in view in the New project dialog at ${String(viewport.width)} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await skipOnboarding(page);
+    await page.getByRole('button', { name: 'New project' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New project' });
+    await expect(dialog.getByRole('button', { name: 'Create project' })).toBeInViewport({ ratio: 1 });
+  });
