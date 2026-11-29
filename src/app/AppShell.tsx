@@ -123,7 +123,9 @@ export function AppShell() {
         ref={mainRef}
         tabIndex={-1}
         aria-busy={loading || undefined}
-        className={cn('mx-auto w-full flex-1 px-4 py-8 outline-none', width)}
+        // At least one window high, so the footer starts below the fold and never jumps away as a screen
+        // fills in (layout shift).
+        className={cn('mx-auto min-h-dvh w-full flex-1 px-4 py-8 outline-none', width)}
       >
         <Outlet />
       </main>

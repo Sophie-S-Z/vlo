@@ -1,12 +1,10 @@
 import { Dexie } from 'dexie';
-import { copyProject } from '@/features/backup/backup';
 import { ONBOARDED } from '@/features/onboarding/firstVisit';
 import { rpc } from '@/features/share/rpc';
 import { clock } from '@/lib/clock';
 import { db, VloDb } from '@/lib/db';
 import { deleteItemDoc } from '@/lib/itemDocName';
 import { forgetAccount, knownAccounts, libraryName, openLibrary } from '@/lib/library';
-import { inBatches } from '@/lib/ydocs';
 import { clearAccountSyncPause } from './accountSync';
 import { keepProfile, profileStep } from './profile';
 import { fetchProfile } from './profileServer';
@@ -61,6 +59,8 @@ export async function otherLibraries(): Promise<OtherLibrary[]> {
 /** Copies every work of another library into the open one. Returns how many came in. */
 export async function bringWorks(from: OtherLibrary): Promise<number> {
   if (from.account !== null && !from.signedIn) throw new Error('Sign in to that account first.');
+  // The backup code (JSZip and more) loads only here, so the sign-in screen does not wait for it.
+  const { copyProject } = await import('@/features/backup/backup');
   return withLibrary(libraryName(from.account), async (source) => {
     let copied = 0;
     for (const id of await source.projects.toCollection().primaryKeys())
@@ -102,6 +102,10 @@ export async function enterAccount(session: AccountSession, next = '/'): Promise
  * device kept them before, and its own library leaves this device. Then that library opens.
  */
 export async function leaveDeletedAccount(account: string): Promise<void> {
+  const [{ copyProject }, { inBatches }] = await Promise.all([
+    import('@/features/backup/backup'),
+    import('@/lib/ydocs'),
+  ]);
   await withLibrary(libraryName(null), async (device) => {
     for (const id of await db.projects.toCollection().primaryKeys()) await copyProject(id, db, device);
   });
