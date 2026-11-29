@@ -8,8 +8,8 @@ import type { NetPurpose } from '@/lib/db';
  */
 
 export const PRIVACY = {
-  version: 22,
-  date: '2026-11-22',
+  version: 23,
+  date: '2026-11-29',
   stays: [
     'Your text, titles, notes, board cards, timelines, orders and submissions stay in this browser. When you turn on sync, an encrypted copy goes to your other devices through the sync server.',
     'The real names and aliases on the People screen stay in this browser. When you turn on sync, they go encrypted to your other devices too.',
@@ -81,7 +81,7 @@ export const PRIVACY = {
       title: 'Your account',
       when: 'Only when you sign in, while you stay signed in, when you save your profile, change the toolbar or a key, or set a password, and when you sign out or delete the account.',
       sends:
-        'Your email address and the 6-digit code, your password if you set one, or the sign-in that Google gives. The account server keeps only a hash of the password. Your profile: your name, the name that Vlo greets you by, a pen name, a bio and a photo, if you give them. The photo goes as a small square copy that holds no camera data. Your toolbar and the keys that you changed, so they follow you to each device where you sign in. The makers of Vlo see your name next to your email on the owner page. The owner of Vlo can also change the email and name of an account there, or delete the account with its profile and sync. On the leaderboard, other signed-in writers see your pen name, or else the name that Vlo greets you by, your photo and the words that the daily count added for you. Turn off Show me on the leaderboard on the Leaderboard page to leave it. For sync, the account keeps the sync key on the server, so each device where you sign in can open your synced projects. The copies on the sync server stay encrypted, but a person with access to the database could use the key to read them. Delete my account removes the account, the profile, the toolbar and keys, the sync key, the sync and every sealed copy.',
+        'Your email address and the 6-digit code, your password if you set one, or the sign-in that Google gives. The account server keeps only a hash of the password. Your profile: your name, the name that Vlo greets you by, a pen name, a bio and a photo, if you give them. The photo goes as a small square copy that holds no camera data. Your toolbar and the keys that you changed, so they follow you to each device where you sign in. The makers of Vlo see your name next to your email on the owner page. The owner of Vlo can also change the email and name of an account there, or delete the account with its profile and sync. On the leaderboard, other signed-in writers see your pen name, or else the name that Vlo greets you by, your photo and the words that the daily count added for you. Turn off Show me on the leaderboard on the Leaderboard page to leave it. For sync, the account keeps the sync key on the server, so each device where you sign in can open your synced projects. The copies on the sync server stay encrypted, but a person with access to the database could use the key to read them. Delete my account removes the account, the profile, the toolbar and keys, the sync key, the sync, every sealed copy, and the daily counts and feedback that went with the account.',
     },
     ping: {
       title: 'The daily count',
@@ -97,7 +97,7 @@ export const PRIVACY = {
     },
   } satisfies Record<NetPurpose, { title: string; when: string; sends: string }>,
   contact: {
-    text: 'Ask a question or report a problem on GitHub',
-    url: 'https://github.com/Sophie-S-Z/vlo/issues',
+    text: 'Ask a question or report a problem with Send feedback',
+    url: 'https://vlo-eight.vercel.app/send-feedback',
   },
 };
