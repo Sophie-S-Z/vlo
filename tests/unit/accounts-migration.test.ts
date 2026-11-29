@@ -8,7 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 /*
  * Phase 18 Task A1 (decisions A1 to A7): migrations 0008, 0009 (the live owner page), 0010 (places), 0011
  * (profiles), 0012 (feedback guards), 0013 (the leaderboard), 0014 (the comment index), 0015 (the writer's
- * settings) and 0016 (the owner's accounts) in PGlite. The app calls each function through
+ * settings), 0016 (the owner's accounts) and 0021 (the security review) in PGlite. The app calls each function through
  * PostgREST as the anon role, or as the authenticated role with the account in the JWT. Here a small
  * `auth` schema stands in for Supabase Auth: `auth.uid()` reads the `sub` claim, as Supabase does.
  */
@@ -34,6 +34,7 @@ const MIGRATIONS = [
   '0018_sync_files.sql',
   '0019_sealed_bytes.sql',
   '0020_leaderboard_photos.sql',
+  '0021_security_review.sql',
 ];
 const T = (name: string) => name.padEnd(43, '0');
 const INSTALL = (name: string) => name.padEnd(22, '0');
@@ -133,10 +134,13 @@ const feedback = (who: string, install: string, message = 'More fonts, please.',
 /** Makes each message older by a minute, so the next one passes the pause of 30 seconds. */
 const later = () => db.exec("update app_feedback set created_at = created_at - interval '1 minute'");
 
-/** The internet address that PostgREST gives the next requests. */
-const fromAddress = (ip: string) =>
+/**
+ * The internet address that PostgREST gives the next requests. The client can write the first entries of
+ * X-Forwarded-For, and the Supabase edge adds the true address at the end (migration 0021).
+ */
+const fromAddress = (ip: string, claimed = '10.0.0.1') =>
   db.query("select set_config('request.headers', $1, false)", [
-    JSON.stringify({ 'x-forwarded-for': `${ip}, 10.0.0.1` }),
+    JSON.stringify({ 'x-forwarded-for': `${claimed}, ${ip}` }),
   ]);
 
 describe('sync vaults (decision A1)', () => {
@@ -167,16 +171,18 @@ describe('sync vaults (decision A1)', () => {
     expect(await as(ALICE, 'select * from public.vault_get()')).toEqual([]);
   });
 
-  test('delete_my_account removes the account, its space and its vault, and keeps other rows', async () => {
+  test('delete_my_account removes the account, its space, vault, counts and feedback, and keeps other rows', async () => {
     const space = await newSpace();
     await putVault(ALICE, space);
     await count(ALICE, INSTALL('a'));
     await feedback(ALICE, INSTALL('a'));
+    await count('anon', INSTALL('x'));
+    await feedback('anon', INSTALL('x'), 'From a signed-out device.');
     await as(ALICE, 'select public.delete_my_account()');
     expect((await db.query('select id from auth.users')).rows).toEqual([{ id: BOB }]);
     expect((await db.query('select 1 from sync_spaces')).rows).toHaveLength(0);
-    expect((await db.query('select user_id from app_pings')).rows).toEqual([{ user_id: null }]);
-    expect((await db.query('select user_id from app_feedback')).rows).toEqual([{ user_id: null }]);
+    expect((await db.query('select install from app_pings')).rows).toEqual([{ install: INSTALL('x') }]);
+    expect((await db.query('select install from app_feedback')).rows).toEqual([{ install: INSTALL('x') }]);
   });
 });
 
@@ -271,6 +277,9 @@ describe('feedback (decision A5)', () => {
       await feedback('anon', INSTALL(`ip${String(i)}`), `Spam ${String(i)}`);
       await later();
     }
+    await expect(feedback('anon', INSTALL('ip-new'), 'Spam 20')).rejects.toThrow('feedback limit');
+    // A new first entry does not hide the address (migration 0021).
+    await fromAddress('203.0.113.7', '192.0.2.99');
     await expect(feedback('anon', INSTALL('ip-new'), 'Spam 20')).rejects.toThrow('feedback limit');
     await fromAddress('198.51.100.1');
     await feedback('anon', INSTALL('ip-new'), 'Spam 20');
@@ -392,7 +401,8 @@ describe('the owner page (decision A6)', () => {
   });
 });
 
-const PHOTO = `data:image/webp;base64,${'A'.repeat(100)}==`;
+/** A data URL that starts with the bytes of a WebP file (migration 0021). */
+const PHOTO = `data:image/webp;base64,${Buffer.from('RIFF\0\0\0\0WEBPVP8 \0\0').toString('base64')}${'A'.repeat(100)}==`;
 const md5 = (text: string) => createHash('md5').update(text).digest('hex');
 const putProfile = (who: string, name: string, photo: string | null = null, bio = '') =>
   as(who, "select public.profile_put($1, ' Ada ', '', $2, $3)", [name, bio, photo]);
@@ -422,6 +432,12 @@ describe('profiles (migration 0011)', () => {
     await expect(putProfile(ALICE, 'Al\u0007ice')).rejects.toThrow('bad name');
     await expect(putProfile(ALICE, 'Alice', null, 'x'.repeat(1001))).rejects.toThrow('bad bio');
     await expect(putProfile(ALICE, 'Alice', 'data:image/png;base64,AAAA')).rejects.toThrow('bad photo');
+    // The bytes must be those of the kind in the data URL (migration 0021).
+    const html = Buffer.from('<svg onload=alert(1)>').toString('base64');
+    await expect(putProfile(ALICE, 'Alice', `data:image/jpeg;base64,${html}`)).rejects.toThrow('bad photo');
+    const jpeg = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10]).toString('base64')}`;
+    await putProfile(ALICE, 'Alice', jpeg);
+    await expect(putProfile(ALICE, 'Alice', jpeg.replace('jpeg', 'webp'))).rejects.toThrow('bad photo');
     await expect(putProfile(ALICE, 'Alice', `data:image/jpeg;base64,${'A'.repeat(60000)}`)).rejects.toThrow(
       'bad photo',
     );
@@ -620,6 +636,7 @@ test('each new function sets pg_temp last on its path, and no role reads a new t
     'app_feedback',
     'app_feedback_blocks',
     'profiles',
+    'owner_log',
   ])
     for (const who of ['anon', ALICE])
       await expect(as(who, `select * from ${table}`)).rejects.toThrow(/permission denied/);
@@ -696,6 +713,16 @@ describe('the leaderboard (migration 0013)', () => {
     expect(await load([])).toEqual([{ photo: PHOTO, photo_id: md5(PHOTO) }]);
     expect(await load([md5(PHOTO)])).toEqual([{ photo: null, photo_id: md5(PHOTO) }]);
     await expect(load(Array.from({ length: 52 }, (_, i) => String(i)))).rejects.toThrow('bad photos');
+  });
+
+  test('counts at most 25,000 words for a writer on a day (migration 0021)', async () => {
+    await as(ALICE, "select public.profile_put('Alice', '', '', '', null)");
+    await ping(ALICE, INSTALL('a'), 1_000_000);
+    await ping(ALICE, INSTALL('a'), 3000, `${TODAY} - 1`);
+    expect((await board(BOB, 'day')).map((r) => r.words)).toEqual([25_000]);
+    expect((await board(BOB, 'year')).map((r) => r.words)).toEqual([
+      new Date().getUTCMonth() === 0 && new Date().getUTCDate() === 1 ? 25_000 : 28_000,
+    ]);
   });
 
   test('refuses the anon role and a period that is not a day, a week, a month or a year', async () => {
@@ -796,12 +823,13 @@ describe("the owner's accounts (migration 0016)", () => {
     ]);
   });
 
-  test("deletes an account with its sign-ins, profile and sync, and keeps the counts, but not the owner's own", async () => {
+  test("deletes an account with its sign-ins, profile, sync, counts and feedback, but not the owner's own", async () => {
     const space = await newSpace();
     await putVault(BOB, space);
     await putProfile(BOB, 'Bob');
     await putSettings(BOB, {}, 1);
     await count(BOB, INSTALL('b'));
+    await feedback(BOB, INSTALL('b'));
     await expect(remove(ALICE, ALICE)).rejects.toThrow('own account');
     expect(await remove(ALICE, BOB)).toEqual([{ ok: true }]);
     for (const table of [
@@ -813,7 +841,30 @@ describe("the owner's accounts (migration 0016)", () => {
     ])
       expect((await db.query(`select 1 from ${table}`, [BOB])).rows).toHaveLength(0);
     expect((await db.query('select 1 from sync_spaces where id = $1', [space])).rows).toHaveLength(0);
-    expect((await db.query('select user_id from app_pings')).rows).toEqual([{ user_id: null }]);
+    expect((await db.query('select 1 from app_pings')).rows).toHaveLength(0);
+    expect((await db.query('select 1 from app_feedback')).rows).toHaveLength(0);
     expect(await remove(ALICE, BOB)).toEqual([{ ok: false }]);
+  });
+
+  test('owner_log records each change of the owner by ids only (migration 0021)', async () => {
+    await db.exec('delete from owner_log');
+    const [carol] = await add(ALICE, 'carol@example.com', 'Carol');
+    await edit(ALICE, carol?.id ?? '', 'cara@example.com', 'Carol');
+    const [message] = await feedback(BOB, INSTALL('b'));
+    await as(ALICE, 'select public.owner_block_sender($1, true)', [message?.id]);
+    await remove(ALICE, carol?.id ?? '');
+    await expect(remove(BOB, ALICE)).rejects.toThrow('not owner');
+    const log = (
+      await db.query<{ owner: string; action: string; target: string | null; detail: unknown }>(
+        'select owner, action, target, detail from owner_log order by id',
+      )
+    ).rows;
+    expect(log).toEqual([
+      { owner: ALICE, action: 'add account', target: carol?.id, detail: {} },
+      { owner: ALICE, action: 'edit account', target: carol?.id, detail: { email: true, name: false } },
+      { owner: ALICE, action: 'block sender', target: BOB, detail: { feedback: message?.id } },
+      { owner: ALICE, action: 'delete account', target: carol?.id, detail: {} },
+    ]);
+    await expect(as(ALICE, "select public.vlo_owner_log('x', null)")).rejects.toThrow(/permission denied/);
   });
 });

@@ -1,8 +1,22 @@
 # Vlo status
 
-Last update: 2026-11-24
+Last update: 2026-11-29
 
 ## Done
+
+- Security review and App Store review (2026-11-29, ADR 0018):
+  - Each attack of the owner's brief was tested against the code and the SQL. No table is open to a role,
+    each function checks its caller, no secret is in the app or the repository, and the headers are strict.
+  - Migration 0021: the feedback guard keys the true internet address (the last entry of
+    `X-Forwarded-For`). Delete my account and the owner's delete also remove the account's feedback and
+    daily counts. `owner_log` records the owner's changes to accounts and blocks, by ids only. A profile
+    photo must have the bytes of a JPEG or a WebP. The leaderboard counts at most 25,000 words for a writer
+    on a day. Privacy page version 23.
+  - CI runs `npm audit --audit-level=high` after `npm ci`.
+  - The contact link of the privacy page opened the issues of the private repository, which no writer can
+    see. It now opens Send feedback in Vlo.
+  - Open: the owner runs 0018, 0019, 0020 and 0021, in that order, before the merge. The App Store items
+    wait for a native app (see "Open").
 
 - Editable History (2026-11-24, ADR 0017), the owner's choice "Manage entries only":
   - Under Details in History, the writer gives a snapshot a name, a note, a date and time, and a pin.
@@ -272,6 +286,15 @@ Last update: 2026-11-24
 - Older entries, from before 2026-11-17: `docs/history.md`.
 
 ## Open
+
+- Security review of 2026-11-29: the anonymous functions have caps for the whole project, such as 20 new
+  sync spaces, 120 share links and 60 sprint rooms in an hour. One script can use a cap up for an hour. Add
+  a cap for each internet address, keyed as the feedback guard does. Supabase Auth settings to check by
+  hand: leaked password protection on, a sign-in code that expires in 10 minutes or less, the exact
+  redirect URLs, and MFA for the owner's account.
+- App Store: Vlo is a PWA with no iOS app. Before a submission it needs a native shell, Sign in with Apple
+  (Google sign-in is on), a report and block feature for the names and photos of the leaderboard, a terms
+  of use page and a support page, a demo account, and a privacy label that matches `docs/privacy.md`.
 
 - CI: the repository is private, so Actions minutes are limited. A pull request runs the checks, the export files
   job and Chromium, and skips a change to docs only. "Run workflow" on the Actions tab runs all four browsers;

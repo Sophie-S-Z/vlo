@@ -191,9 +191,10 @@ Notes on the test runs:
 | `0018_sync_files.sql`         | Sync files in Cloudflare R2: file rows, 200 MB of files for a space.   |
 | `0019_sealed_bytes.sql`       | Sync and share data stored as bytes, not base64. Shares obey 450 MB.   |
 | `0020_leaderboard_photos.sql` | The leaderboard sends each photo once (`photo_id`, `p_have`).          |
+| `0021_security_review.sql`    | Owner log, full account delete, photo bytes, leaderboard day cap.      |
 
-Migrations 0001 to 0017 are on the live project (0017 since 2026-11-20). 0018, 0019 and 0020 wait for the
-owner, in that order. A new migration takes the next number.
+Migrations 0001 to 0017 are on the live project (0017 since 2026-11-20). 0018, 0019, 0020 and 0021 wait
+for the owner, in that order. A new migration takes the next number.
 Never edit a migration that is live. Write a new one.
 
 ## 8. Rules for every change

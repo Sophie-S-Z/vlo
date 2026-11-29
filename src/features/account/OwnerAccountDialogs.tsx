@@ -198,13 +198,13 @@ export function DeleteAccountDialog({
               <li>The profile and photo</li>
               <li>The toolbar and keys</li>
               <li>The sync and every sealed copy</li>
+              <li>The daily counts and feedback</li>
             </ul>
           </div>
           <div className="grid content-start gap-1">
             <h3 className="font-medium">These stay</h3>
             <ul className="grid list-disc gap-1 pl-5 marker:text-muted">
               <li>The projects on their devices</li>
-              <li>The daily counts and feedback, with no account</li>
             </ul>
           </div>
         </div>
