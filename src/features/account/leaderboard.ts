@@ -1,20 +1,22 @@
 import { accountRpc } from './auth';
 
 /*
- * The writing leaderboard (ADR 0012, migration 0013). Each signed-in writer sees the writers who added the
- * most words in a period. The words come from the daily count, so the board holds numbers and names only,
- * never a word of writing.
+ * The writing leaderboard (ADR 0012, migration 0013). Each signed-in writer sees the writers who wrote on
+ * the most days of a period, then the most words (ADR 0021, migration 0022). The counts come from the daily
+ * count, so the board holds numbers and names only, never a word of writing.
  */
 
-export type Period = 'day' | 'week' | 'month' | 'year';
+export type Period = 'week' | 'month' | 'year';
 
 export interface LeaderboardRow {
-  /** 1 for the first. Writers with the same words share a place. */
+  /** 1 for the first. Writers with the same days and words share a place. */
   place: number;
   /** The pen name, or else the name of the greeting. */
   name: string;
   /** Only the first 10 and the signed-in writer have one. */
   photo: string | null;
+  /** The days of the period on which the writer added words. */
+  days: number;
   words: number;
   /** The signed-in writer. */
   me: boolean;
