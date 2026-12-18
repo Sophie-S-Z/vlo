@@ -43,6 +43,11 @@ describe.each(RESOLVED_THEMES)('theme %s', (theme) => {
   test('--accent meets 3:1 for large text and icons on --bg', () => {
     expect(contrast(vars.accent ?? '', vars.bg ?? '')).toBeGreaterThanOrEqual(3);
   });
+
+  test('a focused or picked start card meets 3:1 against a card at rest', () => {
+    // Its 2 px ring of --text covers the 1 px --rule border and 1 px of --surface inside it.
+    expect(contrast(vars.text ?? '', vars.surface ?? '')).toBeGreaterThanOrEqual(3);
+  });
 });
 
 test('the Contrast theme meets 7:1 for text and 3:1 for borders', () => {

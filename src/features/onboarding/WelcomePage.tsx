@@ -1,43 +1,45 @@
-import { PenLine } from 'lucide-react';
-import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
-import { useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { createProject } from '@/features/library/projects';
-import { TemplatePicker, useTemplatePick } from '@/features/library/TemplatePicker';
-import { projectDef } from '@/features/library/templates';
-import { Button } from '@/ui/button';
-import { Input } from '@/ui/input';
-import { Label } from '@/ui/label';
-import { markOnboarded } from './firstVisit';
-import { HoldButton } from './HoldButton';
-import { MotionViewTransition } from '@/ui/MotionViewTransition';
 import { useDocumentTitle } from '@/app/useDocumentTitle';
+import { createProject } from '@/features/library/projects';
+import { CARD_ORDER, TEMPLATE_ICONS } from '@/features/library/TemplatePicker';
+import { TEMPLATES } from '@/features/library/templates';
+import type { Template } from '@/lib/db';
+import { Button } from '@/ui/button';
+import { cn } from '@/ui/cn';
+import { MotionViewTransition } from '@/ui/MotionViewTransition';
+import { markOnboarded } from './firstVisit';
 
-const STEPS = ['What do you write?', 'Your words stay yours', 'Name it'] as const;
+/*
+ * The first screen of a new writer (Phase 21 Task 2): one tap on a kind of writing makes the project and
+ * opens its first page, with the caret in the text. No title step and no account.
+ */
+
+/** The three kinds that most writers start with. "Something else" shows the others. */
+const MAIN: readonly { template: Template; label: string }[] = [
+  { template: 'novel', label: 'Novel' },
+  { template: 'memoir', label: 'Memoir' },
+  { template: 'poetry', label: 'Poems' },
+];
+const OTHERS = CARD_ORDER.filter((template) => !MAIN.some((m) => m.template === template));
+
+const SAVE_FAILED = 'Vlo could not save the project on this device. Check that the browser allows site data.';
+
+interface Opened {
+  projectId: string;
+  firstItemId: string;
+}
 
 export function WelcomePage() {
   useDocumentTitle('Welcome');
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
-  // No card starts picked: the writer picks what they write.
-  const { pick, toggle } = useTemplatePick(false);
-  // null keeps the templates' default title until the writer types.
-  const [title, setTitle] = useState<string | null>(null);
+  // The card or link that is making a project, so a second tap makes no second project.
+  const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const firstRender = useRef(true);
-  const titleId = useId();
-  const errorId = useId();
-  const shownTitle = title ?? projectDef(pick.value).untitled;
-
-  // Each new step moves focus to its heading, so a screen reader reads where the writer is.
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    headingRef.current?.focus();
-  }, [step]);
+  const [more, setMore] = useState(false);
+  const headingId = useId();
+  const moreId = useId();
 
   async function skip() {
     try {
@@ -47,125 +49,172 @@ export function WelcomePage() {
     }
   }
 
-  async function open(): Promise<boolean> {
-    if (shownTitle.trim() === '') {
-      setError('A project needs a title.');
-      return false;
-    }
+  async function open(key: string, make: () => Promise<Opened>) {
+    if (busy !== null) return;
+    setBusy(key);
+    setError(null);
     try {
-      const { project, firstItemId } = await createProject({ title: shownTitle, templates: pick.value });
+      const { projectId, firstItemId } = await make();
       await markOnboarded();
-      await navigate(`/p/${project.id}?item=${firstItemId}`);
-      return true;
+      await navigate(`/p/${projectId}?item=${firstItemId}`);
     } catch {
-      setError('Vlo could not save the project on this device. Check that the browser allows site data.');
-      return false;
+      setError(SAVE_FAILED);
+      setBusy(null);
     }
+  }
+
+  function start(template: Template) {
+    void open(template, async () => {
+      const { project, firstItemId } = await createProject({
+        title: TEMPLATES[template].untitled,
+        templates: [template],
+      });
+      return { projectId: project.id, firstItemId };
+    });
   }
 
   return (
     <MotionViewTransition exit="vlo-zoom-through">
       <div className="grain flex min-h-dvh flex-col">
-        <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4 px-4 py-3">
+        <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <span className="font-display text-2xl font-semibold">Vlo</span>
-          <Button variant="ghost" onClick={() => void skip()}>
+          {/* The negative margin lines the word up with the right edge of the cards. */}
+          <Button variant="ghost" className="-mr-4" onClick={() => void skip()}>
             Skip
           </Button>
         </header>
-        <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8">
-          <p className="tabular-nums text-sm text-muted">Step {step + 1} of 3</p>
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="mt-2 font-display text-hero font-semibold outline-none"
-          >
-            {STEPS[step]}
+        <main
+          aria-busy={busy !== null || undefined}
+          className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-12"
+        >
+          <h1 id={headingId} className="font-display text-hero font-semibold tracking-[-0.01em]">
+            What are you writing?
           </h1>
 
-          {step === 0 && (
-            <div className="mt-8">
-              <TemplatePicker pick={pick} onToggle={toggle} label="What do you write?" />
-            </div>
-          )}
-
-          {step === 1 && (
-            <div className="mt-8 max-w-xl">
-              <RadioGroupPrimitive.Root aria-label="Writing mode" value="pen">
-                <RadioGroupPrimitive.Item
-                  value="pen"
-                  aria-describedby={`${titleId}-pen`}
-                  className="flex w-full items-start gap-4 rounded-[var(--radius-card)] border border-accent bg-surface p-5 text-left shadow-[inset_0_0_0_1px_var(--accent)]"
-                >
-                  <PenLine aria-hidden="true" className="mt-1 size-6 shrink-0 text-accent-text" />
-                  <span className="grid gap-1">
-                    <span className="font-display text-xl font-semibold">Pen</span>
-                    <span id={`${titleId}-pen`} className="text-muted">
-                      Your words stay on this device. No AI is on.
-                    </span>
-                  </span>
-                </RadioGroupPrimitive.Item>
-              </RadioGroupPrimitive.Root>
-              <p className="mt-4 text-muted">
-                Vlo also keeps a signed record of how you write each project. It counts what you type, paste,
-                dictate or take from AI, and it holds none of your text. You can download it in Export.
-              </p>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="mt-8 grid max-w-xl gap-2">
-              <Label htmlFor={titleId}>Title</Label>
-              <Input
-                id={titleId}
-                value={shownTitle}
-                onChange={(event) => {
-                  setTitle(event.target.value);
-                  setError(null);
-                }}
-                aria-invalid={error !== null}
-                aria-describedby={error === null ? undefined : errorId}
-                autoComplete="off"
+          <div
+            role="group"
+            aria-labelledby={headingId}
+            className="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4"
+          >
+            {MAIN.map(({ template, label }) => (
+              <StartCard
+                key={template}
+                template={template}
+                label={label}
+                size="large"
+                picked={busy === template}
+                onPick={start}
               />
-              {error !== null && (
-                <p id={errorId} role="alert" className="text-sm text-accent-text">
-                  {error}
-                </p>
-              )}
-            </div>
+            ))}
+          </div>
+
+          {error !== null && (
+            <p role="alert" className="mt-4 text-sm text-accent-text">
+              {error}
+            </p>
           )}
 
-          {/* On a phone the step's options can fill the screen, so the actions stay in view at the bottom. */}
-          <div className="sticky bottom-0 -mx-4 mt-10 flex flex-wrap items-center gap-3 bg-bg px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:bg-transparent sm:p-0">
-            {step > 0 && (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setStep(step - 1);
-                }}
-              >
-                Back
-              </Button>
-            )}
-            {step < 2 ? (
-              <Button
-                onClick={() => {
-                  setStep(step + 1);
-                }}
-                disabled={step === 0 && pick.value.length === 0}
-                className="min-h-12 px-6 text-base"
-              >
-                Next
-              </Button>
-            ) : (
-              <HoldButton
-                label="Hold to open your first page"
-                plainLabel="Open your first page"
-                onConfirm={open}
+          <div className="mt-5">
+            <button
+              type="button"
+              aria-expanded={more}
+              aria-controls={moreId}
+              onClick={() => {
+                setMore(!more);
+              }}
+              className="-mx-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-muted transition-colors duration-(--dur-micro) ease-out hover:text-text aria-expanded:text-text"
+            >
+              Something else
+              <ChevronDown
+                aria-hidden="true"
+                className={cn(
+                  'size-4 transition-transform duration-(--dur-small) ease-out',
+                  more && 'rotate-180',
+                )}
               />
-            )}
+            </button>
+            <div
+              id={moreId}
+              role="group"
+              aria-label="Other kinds of writing"
+              hidden={!more}
+              className="mt-3 grid animate-in gap-2 fade-in-0 slide-in-from-top-1 duration-(--dur-medium) ease-out sm:grid-cols-3 sm:gap-3"
+            >
+              {OTHERS.map((template) => (
+                <StartCard
+                  key={template}
+                  template={template}
+                  label={TEMPLATES[template].label}
+                  size="small"
+                  picked={busy === template}
+                  onPick={start}
+                />
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col gap-1 border-t border-rule pt-5 text-sm sm:mt-14 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <p className="text-muted">No AI. Your words stay on this device.</p>
           </div>
         </main>
       </div>
     </MotionViewTransition>
+  );
+}
+
+interface StartCardProps {
+  template: Template;
+  label: string;
+  size: 'large' | 'small';
+  /** True while this card makes its project. */
+  picked: boolean;
+  onPick: (template: Template) => void;
+}
+
+/**
+ * One kind of writing. On focus and while its project opens, a 2 px ring in the text color covers the
+ * border and the edge of the card, so the card meets 3:1 against a card at rest in every theme.
+ */
+function StartCard({ template, label, size, picked, onPick }: StartCardProps) {
+  const id = useId();
+  const Icon = TEMPLATE_ICONS[template];
+  const large = size === 'large';
+  return (
+    <button
+      type="button"
+      aria-labelledby={`${id}-label`}
+      aria-describedby={`${id}-text`}
+      data-picked={picked || undefined}
+      onClick={() => {
+        onPick(template);
+      }}
+      className={cn(
+        'flex gap-4 rounded-[var(--radius-card)] border border-rule bg-surface text-left transition-[border-color,box-shadow,scale] duration-(--dur-small) ease-out active:scale-[0.99]',
+        'hover:border-muted hover:shadow-[var(--shadow-hover)] focus-visible:border-text focus-visible:shadow-[inset_0_0_0_1px_var(--text)] data-[picked]:border-text data-[picked]:shadow-[inset_0_0_0_1px_var(--text)]',
+        large
+          ? 'items-center p-4 sm:min-h-52 sm:flex-col sm:items-start sm:justify-between sm:p-6'
+          : 'items-start gap-3 p-4',
+      )}
+    >
+      <Icon
+        aria-hidden="true"
+        strokeWidth={1.5}
+        className={cn('shrink-0 text-accent-text', large ? 'size-7 sm:size-8' : 'mt-0.5 size-5')}
+      />
+      <span className="grid gap-1">
+        <span
+          id={`${id}-label`}
+          className={cn(
+            'font-display font-medium tracking-[-0.01em]',
+            large ? 'text-2xl sm:text-3xl' : 'text-lg leading-snug',
+          )}
+        >
+          {label}
+        </span>
+        <span id={`${id}-text`} className="text-sm text-muted">
+          {TEMPLATES[template].description}
+        </span>
+      </span>
+    </button>
   );
 }
