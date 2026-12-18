@@ -8,8 +8,8 @@ import type { NetPurpose } from '@/lib/db';
  */
 
 export const PRIVACY = {
-  version: 23,
-  date: '2026-11-29',
+  version: 25,
+  date: '2026-12-18',
   stays: [
     'Your text, titles, notes, board cards, timelines, orders and submissions stay in this browser. When you turn on sync, an encrypted copy goes to your other devices through the sync server.',
     'The real names and aliases on the People screen stay in this browser. When you turn on sync, they go encrypted to your other devices too.',
@@ -87,7 +87,7 @@ export const PRIVACY = {
       title: 'The daily count',
       when: 'Once a day, signed in or not, and again after your projects change, at most once in 5 minutes. It is always on.',
       sends:
-        "A random id for this browser, the day, the Vlo version, the kind of device (phone, tablet or computer), whether Vlo is installed, and three numbers: the words that you added today, the words in all your projects, and how many projects you have. Once a day, the app's own server on Vercel reads a rough place from the internet address of this device: the country, the region and the city. The count keeps only those three, never the address or an exact location, and the makers of Vlo see places only as counts of devices. When you are signed in, the count goes with your account, so the makers of Vlo see when an account was last active. With no account, they see only that a signed-out device used Vlo. Never text, a title or a name, and no cookie.",
+        "A random id for this browser, the day, the Vlo version, the kind of device (phone, tablet or computer), whether Vlo is installed, and three numbers: the words that you added today, the words in all your projects, and how many projects you have. Once a day, the app's own server on Vercel reads a rough place from the internet address of this device: the country, the region and the city. The count keeps only those three, never the address or an exact location, and the makers of Vlo see places only as counts of devices. When you are signed in, the count goes with your account, so the makers of Vlo see when an account was last active. With no account, they see only that a signed-out device used Vlo. From the same daily counts, the makers of Vlo count how many devices come back after 1, 7 and 30 days. Never text, a title or a name, and no cookie.",
     },
     feedback: {
       title: 'Feedback and notes to Sophie, who makes Vlo',

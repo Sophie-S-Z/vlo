@@ -27,6 +27,7 @@ import {
   ownerDaily,
   ownerFeedback,
   ownerSummary,
+  ownerReturns,
   ownerVisitors,
   placeLabels,
   setFeedbackStatus,
@@ -39,9 +40,21 @@ import {
   type OwnerFeedback,
   type OwnerSummary,
   type OwnerVisitors,
+  type OwnerWeek,
 } from './owner';
 import { AccountDialog, DeleteAccountDialog } from './OwnerAccountDialogs';
-import { Breakdown, dayText, Meter, n, Sparkline, TrendChart, WeekdayBars, YearMap } from './ownerCharts';
+import {
+  Breakdown,
+  dayText,
+  Meter,
+  n,
+  Sparkline,
+  TableBox,
+  TrendChart,
+  WeekdayBars,
+  YearMap,
+} from './ownerCharts';
+import { Returns } from './OwnerReturns';
 import { readSession } from './session';
 
 /*
@@ -204,30 +217,6 @@ const RANGES = [
   { value: '90', label: '90 days' },
   { value: '365', label: 'Year' },
 ];
-
-/** The box around a wide table. It takes focus, so a keyboard can scroll it on a narrow screen. */
-function TableBox({
-  name,
-  className = 'overflow-x-auto',
-  children,
-}: {
-  name: { labelledBy: string } | { label: string };
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      role="region"
-      aria-labelledby={'labelledBy' in name ? name.labelledBy : undefined}
-      aria-label={'label' in name ? name.label : undefined}
-      className={`${className} rounded-md focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none`}
-    >
-      {children}
-    </div>
-  );
-}
 
 function OverTime({ days }: { days: OwnerDay[] }) {
   const [measure, setMeasure] = useState<DayKey>('words');
@@ -406,10 +395,12 @@ function Overview({
   summary,
   days,
   visitors,
+  weeks,
 }: {
   summary: OwnerSummary;
   days: OwnerDay[];
   visitors: OwnerVisitors;
+  weeks: OwnerWeek[];
 }) {
   const lines = useMemo(() => insights(summary, days, dayText), [summary, days]);
   const spark = (key: DayKey) => days.slice(-14).map((d) => d[key]);
@@ -468,6 +459,7 @@ function Overview({
           trend={spark('feedback')}
         />
       </dl>
+      <Returns weeks={weeks} />
       <Visitors summary={summary} visitors={visitors} />
       <Daily days={days} />
       <OverTime days={days} />
@@ -935,6 +927,7 @@ interface Data {
   accounts: OwnerAccount[];
   feedback: OwnerFeedback[];
   visitors: OwnerVisitors;
+  weeks: OwnerWeek[];
   /** When the numbers came, in ms. */
   at: number;
 }
@@ -943,14 +936,15 @@ type View = 'overview' | 'people' | 'feedback';
 
 async function loadAll(): Promise<Data> {
   const today = dayKey(Date.now());
-  const [summary, days, accounts, feedback, visitors] = await Promise.all([
+  const [summary, days, accounts, feedback, visitors, weeks] = await Promise.all([
     ownerSummary(today),
     ownerDaily(365, today),
     ownerAccounts(today),
     ownerFeedback(),
     ownerVisitors(today),
+    ownerReturns(12, today),
   ]);
-  return { summary, days, accounts, feedback, visitors, at: Date.now() };
+  return { summary, days, accounts, feedback, visitors, weeks, at: Date.now() };
 }
 
 function Dashboard({ self }: { self: string }) {
@@ -1051,7 +1045,12 @@ function Dashboard({ self }: { self: string }) {
               transition={{ duration: 0.2 }}
             >
               {view === 'overview' && (
-                <Overview summary={data.summary} days={data.days} visitors={data.visitors} />
+                <Overview
+                  summary={data.summary}
+                  days={data.days}
+                  visitors={data.visitors}
+                  weeks={data.weeks}
+                />
               )}
               {view === 'people' && (
                 <People

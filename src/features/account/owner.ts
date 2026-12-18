@@ -56,6 +56,24 @@ export interface OwnerDay {
   feedback: number;
 }
 
+/**
+ * The devices that sent their first daily count in one week, and how many came back (migration 0024).
+ * A return count is null until its days have passed for the newest device of the week.
+ */
+export interface OwnerWeek {
+  /** The Monday of the week. */
+  week: string;
+  new: number;
+  /** Devices with words on their first day. */
+  wrote: number;
+  /** Devices back on the next day. */
+  day1: number | null;
+  /** Devices back on days 7 to 13. */
+  day7: number | null;
+  /** Devices back on days 30 to 36. */
+  day30: number | null;
+}
+
 export interface OwnerAccount {
   id: string;
   email: string;
@@ -113,6 +131,8 @@ export const isOwner = () => accountRpc<boolean>('is_owner');
 export const ownerSummary = (today: string) => accountRpc<OwnerSummary>('owner_summary', { p_today: today });
 export const ownerDaily = (days: number, today: string) =>
   accountRpc<OwnerDay[]>('owner_daily', { p_days: days, p_today: today });
+export const ownerReturns = (weeks: number, today: string) =>
+  accountRpc<OwnerWeek[]>('owner_returns', { p_weeks: weeks, p_today: today });
 export const ownerAccounts = (today: string) =>
   accountRpc<OwnerAccount[]>('owner_accounts', { p_today: today });
 export const ownerVisitors = (today: string) =>
@@ -195,6 +215,12 @@ export function placeLabels(counts: Record<string, number>): Record<string, stri
       return [key, [city, region, countryName(country)].filter(Boolean).join(', ')];
     }),
   );
+}
+
+/** A count of a week's new devices in whole percent, or "Not yet" while its days have not passed. */
+export function returnShare(count: number | null, fresh: number): string {
+  if (count === null) return 'Not yet';
+  return `${String(fresh === 0 ? 0 : Math.round((count / fresh) * 100))}%`;
 }
 
 /** The entries of a count map, largest first. */

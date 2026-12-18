@@ -450,6 +450,7 @@ test('a writer sends feedback, and the owner reads it, marks it and sees the cou
     'Average day, last 4 weeks',
   );
   await expect(owner.getByText(/^Live\. Updated at/)).toBeVisible();
+  await expect(owner.getByRole('table', { name: 'Do writers come back?' })).toContainText('Back on day 7');
   await expect(owner.getByRole('heading', { name: 'Signed-out visitors and places' })).toBeVisible();
   await expect(owner.getByText('Signed out this month')).toBeVisible();
   await owner.getByRole('button', { name: 'Devices', exact: true }).click();

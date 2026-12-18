@@ -352,6 +352,34 @@ export class FakeAccounts {
           },
         };
       }
+      case 'owner_returns': {
+        owner();
+        // The weeks and windows of migration 0024, from the counts of the fake. Day 0 is a Thursday.
+        const at = (day: string) => Date.parse(`${day}T00:00:00Z`) / 86_400_000;
+        const text = (day: number) => new Date(day * 86_400_000).toISOString().slice(0, 10);
+        const now = at(typeof body.p_today === 'string' ? body.p_today : today);
+        const seen = new Map<string, number[]>();
+        for (const p of this.pings.values()) seen.set(p.install, [...(seen.get(p.install) ?? []), at(p.day)]);
+        const devices = [...seen].map(([install, days]) => ({ install, days, first: Math.min(...days) }));
+        const rows = [];
+        for (let i = 0; i < Number(body.p_weeks); i++) {
+          const week = now - ((now + 3) % 7) - 7 * i;
+          const fresh = devices.filter((d) => d.first >= week && d.first < week + 7 && d.first <= now);
+          const back = (from: number, to: number) =>
+            fresh.filter((d) => d.days.some((x) => x >= d.first + from && x <= d.first + to)).length;
+          const newest = fresh.length ? Math.max(...fresh.map((d) => d.first)) : week + 6;
+          const after = (end: number, value: number) => (now > newest + end ? value : null);
+          rows.push({
+            week: text(week),
+            new: fresh.length,
+            wrote: fresh.filter((d) => (this.pings.get(`${d.install}|${text(d.first)}`)?.words ?? 0) > 0).length,
+            day1: after(1, back(1, 1)),
+            day7: after(13, back(7, 13)),
+            day30: after(36, back(30, 36)),
+          });
+        }
+        return { value: rows };
+      }
       case 'owner_accounts':
         owner();
         return {
