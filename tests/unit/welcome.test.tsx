@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { PreferencesProvider } from '@/app/PreferencesProvider';
@@ -79,4 +79,15 @@ test('a save that fails says why, and the cards work again', async () => {
   vi.restoreAllMocks();
   fireEvent.click(screen.getByRole('button', { name: 'Novel' }));
   await screen.findByText('Editor');
+});
+
+test('Or look around a sample project opens the sample on its first scene', async () => {
+  const router = renderWelcome();
+  fireEvent.click(screen.getByRole('button', { name: 'Or look around a sample project' }));
+  await waitFor(() => {
+    expect(router.state.location.pathname).toMatch(/^\/p\//);
+  });
+  const [project] = await db.projects.toArray();
+  expect(project?.title).toBe('Sample: The Lighthouse');
+  expect(screen.getByText('Editor')).toBeTruthy();
 });

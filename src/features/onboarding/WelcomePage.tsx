@@ -73,6 +73,10 @@ export function WelcomePage() {
     });
   }
 
+  function startSample() {
+    void open('sample', async () => (await import('./sample')).createSampleProject());
+  }
+
   return (
     <MotionViewTransition exit="vlo-zoom-through">
       <div className="grain flex min-h-dvh flex-col">
@@ -155,6 +159,13 @@ export function WelcomePage() {
 
           <div className="mt-10 flex flex-col gap-1 border-t border-rule pt-5 text-sm sm:mt-14 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <p className="text-muted">No AI. Your words stay on this device.</p>
+            <button
+              type="button"
+              onClick={startSample}
+              className="-mx-2 inline-flex min-h-11 items-center self-start rounded-md px-2 font-medium text-text underline decoration-rule underline-offset-4 transition-colors duration-(--dur-micro) ease-out hover:decoration-text sm:self-auto"
+            >
+              Or look around a sample project
+            </button>
           </div>
         </main>
       </div>

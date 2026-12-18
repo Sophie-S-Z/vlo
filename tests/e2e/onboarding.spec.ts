@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { seriousIssues } from './support/axe';
 
-/* US15 and Phase 21 Task 2: one screen, one tap, and the first page opens. first-word.spec.ts times it. */
+/* US15 and Phase 21 Tasks 2 and 3: one screen, one tap, and the first page opens. first-word.spec.ts times it. */
 
 test('US15: a first visit opens the first poem with one tap, with Skip and the privacy line in view', async ({
   page,
@@ -33,6 +33,18 @@ test('Something else shows the other kinds of writing, and one tap opens a scrip
   );
   await page.getByRole('button', { name: 'Script' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Untitled script' })).toBeVisible();
+});
+
+test('the sample project opens on its chapter, with its poem and two board cards', async ({ page }) => {
+  await page.goto('/welcome');
+  await page.getByRole('button', { name: 'Or look around a sample project' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sample: The Lighthouse' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'The last night' })).toContainText(
+    'Mara climbed the hundred and twelve steps',
+  );
+  await page.goto(`${new URL(page.url()).pathname}/board`);
+  await expect(page.getByText('Mara keeps the light')).toBeVisible();
+  await expect(page.getByText('The man from the mainland')).toBeVisible();
 });
 
 test('Skip goes to the Library, and the welcome screen never comes back', async ({ page }) => {
