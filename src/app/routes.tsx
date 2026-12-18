@@ -2,9 +2,8 @@ import { redirect, type LoaderFunctionArgs, type RouteObject } from 'react-route
 import { profileLater, profileStep, readProfile } from '@/features/account/profile';
 import { readSession } from '@/features/account/session';
 import { LibraryPage } from '@/features/library/LibraryPage';
-import { SignInPage } from '@/features/account/SignInPage';
 import { sharingReady } from '@/features/share/rpc';
-import { ACTIVE_ACCOUNT, guestChosen } from '@/lib/library';
+import { ACTIVE_ACCOUNT } from '@/lib/library';
 import { needsOnboarding } from '@/features/onboarding/firstVisit';
 import { WelcomePage } from '@/features/onboarding/WelcomePage';
 import { AppShell } from './AppShell';
@@ -12,8 +11,8 @@ import { NotFound } from './NotFound';
 import { RouteError } from './RouteError';
 
 /**
- * A first visit to the Library goes to the welcome screen, after the sign-in screen when the visit is
- * signed out. If storage fails, the Library shows why.
+ * A first visit to the Library goes to the welcome screen, with or without an account (ADR 0020). If
+ * storage fails, the Library shows why.
  */
 async function firstVisitLoader(args: LoaderFunctionArgs) {
   const signIn = await signInLoader(args);
@@ -30,16 +29,15 @@ async function firstVisitLoader(args: LoaderFunctionArgs) {
 const OPEN_PATHS = ['/account', '/pair', '/privacy', '/ai-policy', '/help', '/verify'];
 
 /**
- * A signed-out visit opens on the sign-in screen, in a build with accounts. A writer who chose to write
- * with no account in this tab goes on. A signed-in account with no profile on this device gives its name
- * first (ADR 0011), unless the device is offline or the server did not answer in this tab. Storage that fails lets the visit through, so no one is
- * locked out.
+ * Only an account's library needs a sign-in (ADR 0020). When that account signed out on this device, the
+ * sign-in screen opens. A visit to the library with no account goes on with no sign-in. A signed-in
+ * account with no profile on this device gives its name first (ADR 0011), unless the device is offline or
+ * the server did not answer in this tab. Storage that fails lets the visit through, so no one is locked out.
  */
 async function signInLoader({ request }: LoaderFunctionArgs) {
   if (!sharingReady()) return null;
   const { pathname, search } = new URL(request.url);
   if (OPEN_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) return null;
-  if (guestChosen() && ACTIVE_ACCOUNT === null) return null;
   try {
     if (await readSession()) {
       const named = !navigator.onLine || profileLater() || (await readProfile()) !== null;
@@ -48,17 +46,18 @@ async function signInLoader({ request }: LoaderFunctionArgs) {
   } catch {
     return null;
   }
+  if (ACTIVE_ACCOUNT === null) return null;
   return redirect(`/sign-in?next=${encodeURIComponent(pathname + search)}`);
 }
 
 /** The route table. Each phase adds the routes for the screens it builds (spec section 4). */
 export const routes: RouteObject[] = [
   { path: '/welcome', element: <WelcomePage />, errorElement: <RouteError /> },
+  // A lazy route: a new visitor opens the welcome, not the sign-in screen (ADR 0020).
   {
     path: '/sign-in',
-    // In the main bundle: it is the first screen of each new visitor, so it must not wait for a second load.
-    element: <SignInPage />,
     errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import('@/features/account/SignInPage')).SignInPage }),
   },
   // The name step after a first sign-in (ADR 0011), on its own page like the sign-in screen.
   {

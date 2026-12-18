@@ -1,11 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { seriousIssues } from './support/axe';
-import { skipOnboarding, writeWithoutAccount } from './support/onboarding';
-
-// A signed-out visit opens on the sign-in screen; these tests write with no account.
-test.beforeEach(async ({ page }) => {
-  await writeWithoutAccount(page);
-});
+import { skipOnboarding } from './support/onboarding';
 
 /* Plan Task H6 (roadmap F41): the research folder. research.test.ts holds the backup round trip. */
 

@@ -1,13 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { seriousIssues } from './support/axe';
-import { skipOnboarding, writeWithoutAccount } from './support/onboarding';
+import { skipOnboarding } from './support/onboarding';
 import { openView } from './support/views';
 import { useTool } from './support/tools';
-
-// A signed-out visit opens on the sign-in screen; these tests write with no account.
-test.beforeEach(async ({ page }) => {
-  await writeWithoutAccount(page);
-});
 
 /* Roadmap 2 F66, plan Task N3: the continuity check. continuity.test.ts holds the rules. */
 

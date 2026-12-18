@@ -248,13 +248,30 @@ test('two accounts in one browser keep their own projects until the writer merge
   await expect(page.getByText('Signed in as ada@example.com')).toBeVisible();
 });
 
-test('a signed-out visit opens on the sign-in screen, which can make an account or go on alone', async ({
+test('a signed-out first visit opens the welcome, and a visit with projects opens the Library', async ({
   page,
   context,
 }) => {
   await fakeSupabase(context);
   await page.goto('/');
-  await expect(page).toHaveURL(/\/sign-in\?next=%2F$/);
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('button', { name: 'Novel' }).click();
+  await expect(page.getByRole('textbox', { name: 'Scene 1' })).toBeFocused();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Library' })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  // Sign in stays in the top bar for a writer with no account.
+  await expect(
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Sign in' }),
+  ).toBeVisible();
+});
+
+test('the sign-in screen makes an account, which gives its name and then opens the welcome', async ({
+  page,
+  context,
+}) => {
+  await fakeSupabase(context);
+  await page.goto('/sign-in');
   await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
   expect(await seriousIssues(page)).toEqual([]);
   await page.getByRole('button', { name: 'Create an account' }).click();
@@ -271,19 +288,7 @@ test('a signed-out visit opens on the sign-in screen, which can make an account 
   await page.getByLabel('Your full name').fill('Noor Haddad');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/welcome$/);
-  // The welcome picks no kind of writing for the writer. A second click takes a pick away.
-  const kinds = page.getByRole('group', { name: 'What do you write?' }).getByRole('checkbox');
-  await expect(kinds).toHaveCount(9);
-  for (const kind of await kinds.all()) await expect(kind).not.toBeChecked();
-  const next = page.getByRole('button', { name: 'Next' });
-  await expect(next).toBeDisabled();
-  const memoir = page.getByRole('checkbox', { name: /Memoir/ });
-  await memoir.click();
-  await expect(memoir).toBeChecked();
-  await expect(next).toBeEnabled();
-  await memoir.click();
-  await expect(memoir).not.toBeChecked();
-  await expect(next).toBeDisabled();
+  await expect(page.getByRole('heading', { level: 1, name: 'What are you writing?' })).toBeVisible();
 });
 
 test('a writer sets a password, then signs in with it and no code', async ({ page, context }) => {
@@ -325,12 +330,24 @@ test('a writer sets a password, then signs in with it and no code', async ({ pag
   expect(fake.calls.filter((c) => c.name === 'auth:otp')).toHaveLength(1);
 });
 
-test('a visitor writes without an account, and the choice holds in that tab', async ({ page, context }) => {
+test('a device whose account signed out opens the sign-in screen, not the library with no account', async ({
+  page,
+  context,
+}) => {
   await fakeSupabase(context);
+  // The open library belongs to an account, and the device has no session for it.
+  await context.addInitScript(() => {
+    if (localStorage.getItem('vlo:library') === null)
+      localStorage.setItem(
+        'vlo:library',
+        JSON.stringify({ account: 'u1', emails: { u1: 'ada@example.com' } }),
+      );
+  });
   await page.goto('/settings');
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fsettings$/);
   await page.getByRole('button', { name: 'Write without an account' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  // The library with no account is open now, so no visit asks for a sign-in.
   await page.goto('/');
   await expect(page).toHaveURL(/\/welcome$/);
 });
@@ -450,6 +467,7 @@ test('a writer sends feedback, and the owner reads it, marks it and sees the cou
     'Average day, last 4 weeks',
   );
   await expect(owner.getByText(/^Live\. Updated at/)).toBeVisible();
+  await expect(owner.getByRole('table', { name: 'Do writers come back?' })).toContainText('Back on day 7');
   await expect(owner.getByRole('heading', { name: 'Signed-out visitors and places' })).toBeVisible();
   await expect(owner.getByText('Signed out this month')).toBeVisible();
   await owner.getByRole('button', { name: 'Devices', exact: true }).click();
@@ -556,7 +574,7 @@ test('the owner adds an account, edits it and deletes it, and the server changes
   await ownerContext.close();
 });
 
-test('the leaderboard ranks the signed-in writers, crowns the first, and a writer can leave it', async ({
+test('the leaderboard ranks the writers by their days, crowns the first, and a writer joins it and leaves it', async ({
   page,
   context,
 }) => {
@@ -571,52 +589,59 @@ test('the leaderboard ranks the signed-in writers, crowns the first, and a write
     const d = new Date();
     return `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   });
-  const writer = (id: string, name: string, words: number) => {
-    accounts.profiles.set(id, { name, called: '', pen_name: '', bio: '', photo: null, updated_at: today });
-    accounts.pings.set(`${id}|${today}`, {
+  /** A count of words on a day. The fake keeps no calendar, so each day is in each period. */
+  const ping = (id: string, day: string, words: number) =>
+    accounts.pings.set(`${id}|${day}`, {
       install: id,
-      day: today,
+      day,
       user_id: id,
       device: 'computer',
       words,
       total: words,
       country: null,
     });
+  const writer = (id: string, name: string, words: number) => {
+    accounts.profiles.set(id, { name, called: '', pen_name: '', bio: '', photo: null, updated_at: today });
+    accounts.onBoard.add(id);
+    ping(id, today, words);
   };
   writer('w1', 'Ada Quill', 2400);
-  writer('w2', 'Basho Frog', 900);
+  writer('w2', 'Basho Frog', 600);
+  // Basho wrote on two days, so Basho is first with fewer words.
+  ping('w2', '2000-01-01', 300);
   writer('w3', 'Colette Ink', 450);
-  accounts.pings.set(`m|${today}`, {
-    install: 'm',
-    day: today,
-    user_id: mira.id,
-    device: 'computer',
-    words: 120,
-    total: 120,
-    country: null,
-  });
+  ping(mira.id, today, 120);
 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Leaderboard' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Leaderboard' })).toBeVisible();
-  const rows = page.getByRole('list', { name: 'Leaderboard, Today' }).getByRole('listitem');
-  await expect(rows).toHaveCount(4);
-  await expect(rows.nth(0)).toHaveAttribute('data-medal', 'gold');
-  await expect(rows.nth(0)).toContainText('Ada');
-  await expect(rows.nth(0).locator('.vlo-crown')).toBeVisible();
-  await expect(rows.nth(1)).toHaveAttribute('data-medal', 'silver');
-  await expect(rows.nth(2)).toHaveAttribute('data-medal', 'bronze');
-  await expect(rows.nth(3)).toContainText('(you)');
-  await expect(rows.nth(3)).not.toHaveAttribute('data-medal');
+  await expect(page.getByRole('button', { name: 'Today' })).toHaveCount(0);
+  const week = page.getByRole('list', { name: 'Leaderboard, This week' }).getByRole('listitem');
+  // A new writer is off the board until they turn it on.
+  await expect(week).toHaveCount(3);
+  const show = page.getByRole('switch', { name: 'Show me on the leaderboard' });
+  await expect(show).not.toBeChecked();
+  await expect(week.nth(0)).toHaveAttribute('data-medal', 'gold');
+  await expect(week.nth(0)).toContainText('Basho');
+  await expect(week.nth(0)).toContainText('2 days');
+  await expect(week.nth(0)).toContainText('900 words');
+  await expect(week.nth(0).locator('.vlo-crown')).toBeVisible();
+  await expect(week.nth(1)).toHaveAttribute('data-medal', 'silver');
+  await expect(week.nth(1)).toContainText('1 day');
+  await expect(week.nth(1)).toContainText('2,400 words');
+  await expect(week.nth(2)).toHaveAttribute('data-medal', 'bronze');
+
+  await show.click();
+  await expect(week).toHaveCount(4);
+  await expect(week.nth(3)).toContainText('(you)');
+  await expect(week.nth(3)).not.toHaveAttribute('data-medal');
+  expect(accounts.onBoard.has(mira.id)).toBe(true);
   expect(await seriousIssues(page)).toEqual([]);
 
   await page.getByRole('button', { name: 'This year' }).click();
-  await expect(page.getByRole('list', { name: 'Leaderboard, This year' }).getByRole('listitem')).toHaveCount(
-    4,
-  );
+  const year = page.getByRole('list', { name: 'Leaderboard, This year' }).getByRole('listitem');
+  await expect(year).toHaveCount(4);
 
-  await page.getByRole('switch', { name: 'Show me on the leaderboard' }).click();
-  await expect(page.getByRole('list', { name: 'Leaderboard, This year' }).getByRole('listitem')).toHaveCount(
-    3,
-  );
-  expect(accounts.offBoard.has(mira.id)).toBe(true);
+  await show.click();
+  await expect(year).toHaveCount(3);
+  expect(accounts.onBoard.has(mira.id)).toBe(false);
 });

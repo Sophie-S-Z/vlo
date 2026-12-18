@@ -93,7 +93,7 @@ Priorities use MoSCoW. "Must" ships in its phase. "Should" ships if time allows.
 | F09 | Installable app (PWA) | Must | 0 | Vlo installs on desktop and phone and opens offline. |
 | F10 | Focus tools | Should | 1 | Focus mode, typewriter scrolling, focus-line dimming and three themes work in the editor. |
 | F11 | Session timer | Should | 1 | The writer sets a time. At the end, a gentle prompt asks to close the session. No penalty applies. |
-| F13 | Onboarding | Must | 1 | 3 steps with Pen mode preselected. A Skip link is always visible. First word typed in under 2 minutes. |
+| F13 | Onboarding | Must | 1 | One screen: one tap on a kind of writing opens its first page, with no account. A Skip link is always visible. First word typed in under 30 seconds. |
 | F14 | Shared-element transitions | Should | 1 and 3 | A project card grows into the project view. A board card grows into its scene. |
 | F15 | Story Board and Plot Grid (novel) | Must | 3 | Cards link to binder items. Threads link cards. A Plot Grid shows chapters against threads. |
 | F16 | Memory Timeline (memoir) | Must | 3 | Memories sit on a horizontal life-stage track. A toggle groups them by time or by theme. |
@@ -134,7 +134,7 @@ Write each story as a Playwright test named after its ID.
 | US12 | As a writer, I want to share one chapter for a limited time, so that old drafts do not stay in circulation. | Given a link with a 14-day expiry, when a reader opens it on day 15 (mock the clock), then the page says the link expired. |
 | US13 | As a beta reader, I want to comment on my phone, so that I can read anywhere. | Given a valid link, when I open it at 390 px width, then I read and comment with no account. The writer sees the comment in the share panel. |
 | US14 | As a motion-sensitive user, I want a still interface, so that I can use Vlo without discomfort. | Given reduced motion is on, when I use the Library, board and timeline, then no decorative animation plays. |
-| US15 | As a new writer, I want to start fast, so that my first visit leads to writing. | Given a fresh profile, when I follow onboarding, then I can type in the editor in under 2 minutes and in 5 or fewer actions. |
+| US15 | As a new writer, I want to start fast, so that my first visit leads to writing. | Given a fresh profile, when I follow onboarding, then I can type in the editor in under 30 seconds and in 2 actions. |
 
 ---
 
@@ -657,7 +657,7 @@ Vlo's app must match the marketing site's brand.
 
 | Surface | Effects | Fallback |
 | --- | --- | --- |
-| Onboarding | Three gated steps, hold-to-confirm ring ("Hold to open your first page"), zoom-through into the editor (View Transitions API) | Plain buttons, crossfade |
+| Onboarding | One tap on a card, zoom-through into the editor (View Transitions API) | Instant change |
 | Library | Bento stagger on load, grid-to-list Flip, card-to-project shared-element growth (Motion layoutId), "New project" button morphs into a modal with three template cards in a fan | Instant changes |
 | Editor | Save check-mark draw, word-count odometer after a typing pause, circular theme reveal | No animation |
 | Story Board | Inertia drag, thread line draw, zoom into a card | Drag without inertia, instant zoom |
