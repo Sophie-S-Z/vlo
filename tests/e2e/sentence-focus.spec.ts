@@ -1,12 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { seriousIssues } from './support/axe';
-import { skipOnboarding, writeWithoutAccount } from './support/onboarding';
+import { skipOnboarding } from './support/onboarding';
 import { useTool } from './support/tools';
-
-// A signed-out visit opens on the sign-in screen; these tests write with no account.
-test.beforeEach(async ({ page }) => {
-  await writeWithoutAccount(page);
-});
 
 /* Phase 19, Task D5: sentence focus and the parts-of-speech colors. */
 

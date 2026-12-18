@@ -248,13 +248,30 @@ test('two accounts in one browser keep their own projects until the writer merge
   await expect(page.getByText('Signed in as ada@example.com')).toBeVisible();
 });
 
-test('a signed-out visit opens on the sign-in screen, which can make an account or go on alone', async ({
+test('a signed-out first visit opens the welcome, and a visit with projects opens the Library', async ({
   page,
   context,
 }) => {
   await fakeSupabase(context);
   await page.goto('/');
-  await expect(page).toHaveURL(/\/sign-in\?next=%2F$/);
+  await expect(page).toHaveURL(/\/welcome$/);
+  await page.getByRole('button', { name: 'Novel' }).click();
+  await expect(page.getByRole('textbox', { name: 'Scene 1' })).toBeFocused();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Library' })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  // Sign in stays in the top bar for a writer with no account.
+  await expect(
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Sign in' }),
+  ).toBeVisible();
+});
+
+test('the sign-in screen makes an account, which gives its name and then opens the welcome', async ({
+  page,
+  context,
+}) => {
+  await fakeSupabase(context);
+  await page.goto('/sign-in');
   await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
   expect(await seriousIssues(page)).toEqual([]);
   await page.getByRole('button', { name: 'Create an account' }).click();
@@ -271,19 +288,7 @@ test('a signed-out visit opens on the sign-in screen, which can make an account 
   await page.getByLabel('Your full name').fill('Noor Haddad');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/welcome$/);
-  // The welcome picks no kind of writing for the writer. A second click takes a pick away.
-  const kinds = page.getByRole('group', { name: 'What do you write?' }).getByRole('checkbox');
-  await expect(kinds).toHaveCount(9);
-  for (const kind of await kinds.all()) await expect(kind).not.toBeChecked();
-  const next = page.getByRole('button', { name: 'Next' });
-  await expect(next).toBeDisabled();
-  const memoir = page.getByRole('checkbox', { name: /Memoir/ });
-  await memoir.click();
-  await expect(memoir).toBeChecked();
-  await expect(next).toBeEnabled();
-  await memoir.click();
-  await expect(memoir).not.toBeChecked();
-  await expect(next).toBeDisabled();
+  await expect(page.getByRole('heading', { level: 1, name: 'What are you writing?' })).toBeVisible();
 });
 
 test('a writer sets a password, then signs in with it and no code', async ({ page, context }) => {
@@ -325,12 +330,24 @@ test('a writer sets a password, then signs in with it and no code', async ({ pag
   expect(fake.calls.filter((c) => c.name === 'auth:otp')).toHaveLength(1);
 });
 
-test('a visitor writes without an account, and the choice holds in that tab', async ({ page, context }) => {
+test('a device whose account signed out opens the sign-in screen, not the library with no account', async ({
+  page,
+  context,
+}) => {
   await fakeSupabase(context);
+  // The open library belongs to an account, and the device has no session for it.
+  await context.addInitScript(() => {
+    if (localStorage.getItem('vlo:library') === null)
+      localStorage.setItem(
+        'vlo:library',
+        JSON.stringify({ account: 'u1', emails: { u1: 'ada@example.com' } }),
+      );
+  });
   await page.goto('/settings');
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fsettings$/);
   await page.getByRole('button', { name: 'Write without an account' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  // The library with no account is open now, so no visit asks for a sign-in.
   await page.goto('/');
   await expect(page).toHaveURL(/\/welcome$/);
 });

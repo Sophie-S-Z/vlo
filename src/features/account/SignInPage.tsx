@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useDocumentTitle } from '@/app/useDocumentTitle';
-import { ACTIVE_ACCOUNT, chooseGuest, openLibrary } from '@/lib/library';
+import { ACTIVE_ACCOUNT, openLibrary } from '@/lib/library';
 import { enterAccount } from './libraries';
 import { safePath, SignInForm } from './SignInForm';
 
 /*
- * The first screen of a signed-out visit: sign in, make an account, or write with no account. It reads as
- * the title page of a book: the name, one rule, then the form, and the choice to go on alone at the foot.
+ * Sign in, make an account, or write with no account. It opens when the account of the open library
+ * signed out on this device, or from a Sign in link (ADR 0020). It reads as the title page of a book: the
+ * name, one rule, then the form, and the choice to go on alone at the foot.
  */
 
 export function SignInPage() {
@@ -18,7 +19,6 @@ export function SignInPage() {
   const next = safePath(params.get('next'));
 
   function writeAlone() {
-    chooseGuest();
     // A signed-out account's library stays hidden, so the library with no account opens.
     if (ACTIVE_ACCOUNT === null) void navigate(next, { replace: true });
     else openLibrary(null, next);
