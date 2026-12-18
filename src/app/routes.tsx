@@ -30,9 +30,9 @@ const OPEN_PATHS = ['/account', '/pair', '/privacy', '/ai-policy', '/help', '/ve
 
 /**
  * Only an account's library needs a sign-in (ADR 0020). When that account signed out on this device, the
- * sign-in screen opens. A visit to the library with no account goes on with no sign-in. A signed-in account with no
- * profile on this device gives its name first (ADR 0011), unless the device is offline or the server did
- * not answer in this tab. Storage that fails lets the visit through, so no one is locked out.
+ * sign-in screen opens. A visit to the library with no account goes on with no sign-in. A signed-in
+ * account with no profile on this device gives its name first (ADR 0011), unless the device is offline or
+ * the server did not answer in this tab. Storage that fails lets the visit through, so no one is locked out.
  */
 async function signInLoader({ request }: LoaderFunctionArgs) {
   if (!sharingReady()) return null;
