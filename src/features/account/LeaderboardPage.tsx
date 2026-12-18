@@ -17,17 +17,17 @@ import { leaderboard, showOnLeaderboard, type LeaderboardRow, type Period } from
 import { readSession } from './session';
 
 /*
- * The writing leaderboard (ADR 0012): the signed-in writers who added the most words today, this week, this
- * month and this year. The first three glow in gold, silver and bronze, and the first wears a crown. The
- * board stays live: it loads again every minute while it is on the screen, and at once when it comes back.
- * A hidden tab sends no request. Calm mode and reduced motion stop the shimmer, and the colors stay.
+ * The writing leaderboard (ADR 0012, ADR 0021): the signed-in writers who wrote on the most days this week,
+ * this month and this year, then the most words. The first three glow in gold, silver and bronze, and the
+ * first wears a crown. The board stays live: it loads again every minute while it is on the screen, and at
+ * once when it comes back. A hidden tab sends no request. Calm mode and reduced motion stop the shimmer,
+ * and the colors stay.
  */
 
 const LIVE_MS = 60_000;
 const TIME = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 
 const PERIODS: { value: Period; label: string }[] = [
-  { value: 'day', label: 'Today' },
   { value: 'week', label: 'This week' },
   { value: 'month', label: 'This month' },
   { value: 'year', label: 'This year' },
@@ -65,9 +65,13 @@ function Row({ row, apart }: { row: LeaderboardRow; apart: boolean }) {
         {row.name}
         {row.me && <span className="ml-2 text-sm font-normal text-muted">(you)</span>}
       </span>
-      <span className="shrink-0 text-right tabular-nums">
-        <span className="font-semibold">{row.words.toLocaleString()}</span>{' '}
-        <span className="text-sm text-muted">{row.words === 1 ? 'word' : 'words'}</span>
+      <span className="grid shrink-0 text-right tabular-nums">
+        <span>
+          <span className="font-semibold">{row.days.toLocaleString()}</span> {row.days === 1 ? 'day' : 'days'}
+        </span>
+        <span className="text-sm text-muted">
+          {row.words.toLocaleString()} {row.words === 1 ? 'word' : 'words'}
+        </span>
       </span>
     </li>
   );
@@ -75,7 +79,7 @@ function Row({ row, apart }: { row: LeaderboardRow; apart: boolean }) {
 
 function Board() {
   const id = useId();
-  const [period, setPeriod] = useState<Period>('day');
+  const [period, setPeriod] = useState<Period>('week');
   // The rows stay with their period, so a new period shows no rows of the last one.
   const [board, setBoard] = useState<{ period: Period; rows: LeaderboardRow[] } | null>(null);
   const rows = board?.period === period ? board.rows : null;
@@ -146,7 +150,7 @@ function Board() {
         </p>
       ) : rows.length === 0 ? (
         <p className="py-10 text-center font-manuscript text-2xl text-muted italic">
-          No words yet. The first word wins.
+          No writing days yet. Write today to take the first place.
         </p>
       ) : (
         <ol
@@ -188,15 +192,16 @@ function Board() {
                 Show me on the leaderboard
               </label>
               <p id={`${id}-show-hint`} className="text-sm text-muted">
-                Other signed-in writers see your pen name, or else the name that Vlo greets you by, your photo
-                and your word count. Never your writing.
+                Off until you turn it on. When it is on, other signed-in writers see your pen name, or else
+                the name that Vlo greets you by, your photo, your count of writing days and your words. Never
+                your writing.
               </p>
             </div>
           </div>
         )}
         <p className="text-sm text-muted">
-          Every word that you add counts. Today, this week, this month and this year follow the calendar of
-          each writer.
+          A day counts when you add words on it. The words decide between writers with the same days. This
+          week, this month and this year follow the calendar of each writer.
         </p>
       </div>
     </div>
@@ -212,7 +217,7 @@ export function LeaderboardPage() {
         <h1 className="font-manuscript text-5xl leading-[1.05] font-light tracking-[-0.02em] italic">
           Leaderboard
         </h1>
-        <p className="text-muted">Who wrote the most words? Every word you add moves you up.</p>
+        <p className="text-muted">Who wrote on the most days? Each day with words moves you up.</p>
       </header>
       {!accountsReady() ? (
         <p className="text-center text-muted">Accounts are not set up in this build.</p>
