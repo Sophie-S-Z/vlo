@@ -28,6 +28,8 @@ create or replace function public.vlo_hit(p_kind text, p_each int, p_all int) re
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_key text := coalesce(vlo_sender_key(), '');
 begin
+  -- Calls from one address wait in line here, so calls at the same time cannot all pass one count.
+  perform pg_advisory_xact_lock(hashtext('vlo_hit:' || p_kind || ':' || v_key));
   if (select count(*) from anon_hits where kind = p_kind and at > now() - interval '1 hour') >= p_all
      or (select count(*) from anon_hits
          where kind = p_kind and key = v_key and at > now() - interval '1 hour') >= p_each then
