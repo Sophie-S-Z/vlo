@@ -89,8 +89,8 @@ that use the wall, `docs/adr/0020-open-front-door.md`.
 **Files:** `supabase/migrations/0022_leaderboard_optin.sql`, `src/features/account/leaderboard.ts`,
 `LeaderboardPage.tsx`, the profile form, the privacy page, `docs/adr/0021-leaderboard-optin.md`, a PGlite test.
 
-- `profiles.on_leaderboard` defaults to `false`. The migration sets every row to `false` (owner decision
-  in the plan review), so each writer chooses again.
+- `profiles.on_leaderboard` defaults to `false` for new profiles. Writers who are on the board now stay on
+  it (owner decision on 2026-12-18).
 - `leaderboard` returns a new column `days int`: the days in the period with words. It orders by `days`,
   then `words`. The `words` column stays, so older app versions keep working. The function needs a `drop`
   and a new `create`, because its return type changes. Keep the 25,000 cap and the `p_have` photos.
