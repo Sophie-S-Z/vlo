@@ -33,6 +33,7 @@ const MIGRATIONS = [
   '0019_sealed_bytes.sql',
   '0020_leaderboard_photos.sql',
   '0021_security_review.sql',
+  '0022_leaderboard_optin.sql',
   '0023_address_caps.sql',
 ];
 const IV = 'AAAAAAAAAAAAAAAA';
@@ -62,7 +63,7 @@ const newShare = () =>
 
 /** Each capped function, the kind of its rows in anon_hits, and its caps for one address and for all. */
 const CAPPED = [
-  { kind: 'share', each: 20, all: 600, call: newShare },
+  { kind: 'share', each: 40, all: 600, call: newShare },
   {
     kind: 'comment',
     each: 100,
@@ -72,7 +73,7 @@ const CAPPED = [
   { kind: 'room', each: 10, all: 300, call: () => asAnon('select public.room_create()') },
   {
     kind: 'space',
-    each: 5,
+    each: 30,
     all: 100,
     call: () => asAnon('select public.create_sync_space($1)', [T(`space-${String(made++)}`)]),
   },

@@ -3,10 +3,10 @@
 -- other writer. Now each address has its own cap in an hour, and a wider cap for all addresses stays.
 --
 --                     one address   all addresses   before (all)
---   share links            20            600             120
+--   share links            40            600             120
 --   share comments        100          3,000             600
 --   sprint rooms           10            300              60
---   new sync spaces         5            100              20
+--   new sync spaces        30            100              20
 --
 -- The key of an address is the md5 key of vlo_sender_key() (migration 0021), never the address. A request
 -- with no address (not through PostgREST) gets the empty key, so all such requests share one cap. The daily
@@ -47,8 +47,8 @@ begin
   if p_iv is null or p_iv !~ '^[A-Za-z0-9+/]{16}$' then raise exception 'bad iv'; end if;
   if p_owner_token is null or p_owner_token !~ '^[A-Za-z0-9_-]{43}$' then raise exception 'bad owner token'; end if;
   if p_payload is null or length(p_payload) = 0 then raise exception 'bad payload'; end if;
-  -- At most 20 new links in an hour from one address, and 600 from all.
-  perform vlo_hit('share', 20, 600);
+  -- At most 40 new links in an hour from one address, and 600 from all.
+  perform vlo_hit('share', 40, 600);
   -- At most 300 MB of sealed text and images in all, in base64 characters, and room in the database.
   if (select coalesce(sum(vlo_b64_length(octet_length(payload))), 0) from shares)
      + (select coalesce(sum(vlo_b64_length(octet_length(payload))), 0) from share_images)
@@ -89,8 +89,8 @@ returns uuid language plpgsql security definer set search_path = public, extensi
 declare v_id uuid;
 begin
   if p_token is null or p_token !~ '^[A-Za-z0-9_-]{43}$' then raise exception 'bad token'; end if;
-  -- At most 5 new spaces in an hour from one address, and 100 from all.
-  perform vlo_hit('space', 5, 100);
+  -- At most 30 new spaces in an hour from one address, and 100 from all.
+  perform vlo_hit('space', 30, 100);
   insert into sync_spaces (token_hash) values (encode(extensions.digest(p_token, 'sha256'), 'hex'))
   returning id into v_id;
   return v_id;

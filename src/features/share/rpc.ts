@@ -42,6 +42,8 @@ export type RpcName =
   | 'owner_daily'
   | 'owner_accounts'
   | 'owner_visitors'
+  // New devices that come back (migration 0024).
+  | 'owner_returns'
   | 'owner_feedback'
   | 'owner_set_feedback'
   // Feedback guards (migration 0012).
