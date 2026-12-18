@@ -107,8 +107,8 @@ that use the wall, `docs/adr/0020-open-front-door.md`.
 - A table `anon_hits (key text, kind text, at timestamptz)` with row level security and no policies, and an
   index on `(kind, key, at)`. A helper `vlo_hit(p_kind text, p_each int, p_all int) returns void` keys the
   caller with `vlo_sender_key()` (migration 0021). It raises `'busy'` past either cap in the last hour.
-- Caps for one address in an hour, and for all: share links 20 and 600, comments 100 and 3,000, rooms 10
-  and 300, new sync spaces 5 and 100. These replace the old caps for all (120, 600, 60, 20).
+- Caps for one address in an hour, and for all: share links 40 and 600, comments 100 and 3,000, rooms 10
+  and 300, new sync spaces 30 and 100. These replace the old caps for all (120, 600, 60, 20).
 - Redefine each function from its newest version (0019 for `create_share`). Change only the cap lines.
 - The daily `pg_cron` cleanup deletes `anon_hits` rows older than one day.
 

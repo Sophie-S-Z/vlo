@@ -161,15 +161,21 @@ describe('0023_address_caps', () => {
     await expect(c.call()).rejects.toThrow('server busy');
   });
 
-  test('a class of 30 writers on 30 addresses all make a share link', async () => {
-    for (let i = 1; i <= 30; i++) {
-      await fromAddress(`192.0.2.${String(i)}`);
+  test('a class of 30 writers behind one school address all make a share link and set up sync', async () => {
+    await fromAddress('192.0.2.30');
+    for (let i = 0; i < 30; i++) {
       await newShare();
+      await asAnon('select public.create_sync_space($1)', [T(`class-${String(i)}`)]);
     }
-    const [row] = await db
-      .query<{ n: number }>("select count(*)::int as n from anon_hits where kind = 'share'")
-      .then((r) => r.rows);
-    expect(row?.n).toBe(30);
+    const rows = (
+      await db.query<{ kind: string; n: number }>(
+        'select kind, count(*)::int as n from anon_hits group by kind order by kind',
+      )
+    ).rows;
+    expect(rows).toEqual([
+      { kind: 'share', n: 30 },
+      { kind: 'space', n: 30 },
+    ]);
   });
 
   test('hits older than one hour do not count', async () => {
@@ -182,7 +188,7 @@ describe('0023_address_caps', () => {
 
   test('a refused call adds no hit, and a call that fails later keeps no hit', async () => {
     await fromAddress('203.0.113.7');
-    for (let i = 0; i < 20; i++) await newShare();
+    for (let i = 0; i < 40; i++) await newShare();
     await expect(newShare()).rejects.toThrow('server busy');
     await fromAddress('203.0.113.8');
     await expect(
@@ -190,7 +196,7 @@ describe('0023_address_caps', () => {
     ).rejects.toThrow('share unavailable');
     await expect(asAnon('select public.create_sync_space($1)', ['short'])).rejects.toThrow('bad token');
     const rows = (await db.query<{ n: number }>('select count(*)::int as n from anon_hits')).rows;
-    expect(rows[0]?.n).toBe(20);
+    expect(rows[0]?.n).toBe(40);
   });
 
   test('the key of the address is a hash, never the address', async () => {
@@ -204,7 +210,8 @@ describe('0023_address_caps', () => {
 
   test('requests with no address share one cap', async () => {
     await db.query("select set_config('request.headers', '', false)");
-    for (let i = 0; i < 5; i++) await asAnon('select public.create_sync_space($1)', [T(`none-${String(i)}`)]);
+    for (let i = 0; i < 30; i++)
+      await asAnon('select public.create_sync_space($1)', [T(`none-${String(i)}`)]);
     await expect(asAnon('select public.create_sync_space($1)', [T('none-x')])).rejects.toThrow('server busy');
   });
 
