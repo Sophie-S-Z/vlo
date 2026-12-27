@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { seriousIssues } from './support/axe';
+import { knowsBuddy } from './support/onboarding';
 
 /* The getting-started guide: a new writer sees the basics above the text, one step at a time. */
 
 test('a new writer steps through the guide, Close hides it, and Settings shows it again', async ({
   page,
 }) => {
+  await knowsBuddy(page);
   await page.goto('/welcome');
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'New project' }).click();
@@ -53,6 +55,7 @@ test('a new writer steps through the guide, Close hides it, and Settings shows i
 test('the views that are not tabs sit in the More menu, with a line that says what each is for', async ({
   page,
 }) => {
+  await knowsBuddy(page);
   await page.goto('/welcome');
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'New project' }).click();

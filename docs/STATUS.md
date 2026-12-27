@@ -4,6 +4,17 @@ Last update: 2026-12-27
 
 ## Done
 
+- The buddy no longer goes blank, and each writer meets one (2026-12-27, ADR 0025):
+  - Fix: the pictures of the buddy, the rooms and the outfits went blank with a sad face. Chrome keeps a canvas on
+    the graphics card, and each restart of its graphics process, such as after sleep, empties it. A still picture
+    never drew again. The buddy's canvas now stays in memory (`penOf` in `buddy/pixels.ts`), and it draws again
+    when a browser gives back an empty canvas. The extension uses the same code.
+  - A new page, `/welcome/buddy`, introduces the buddy one time. A new writer gets it after the first tap of the
+    welcome. A writer with no buddy gets it on the way to the Library. "Not now" ends it for good.
+  - The Vlo buddy extension is 1.0.1. Send this version to the store, not 1.0.0.
+  - The browser tests stop when the served app is not the test build. A build with the committed `.env` had sent
+    test data to the live Supabase project.
+  - Help version 40. No migration, no new package.
 - The Vlo buddy extension 1.0.0, ready for the Chrome Web Store (2026-12-27, ADR 0024):
   - The extension no longer runs on all sites. It asks for one site when the writer marks a page there, and it
     gives the access back when the last mark of the site goes.

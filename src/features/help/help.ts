@@ -18,7 +18,7 @@ export interface SupportLine {
 }
 
 export const HELP = {
-  version: 39,
+  version: 40,
   date: '2026-12-27',
   guide: [
     {
@@ -418,7 +418,7 @@ export const HELP = {
     {
       title: 'Write with a buddy',
       steps: [
-        'Open the buddy page at /buddy, or choose the buddy in the corner of the editor. The first time, pick one of five buddies and give it a name.',
+        'Vlo introduces the buddy one time: pick one of five and give it a name. After Not now, choose Meet your buddy in the corner of the editor, or open the buddy page at /buddy.',
         'The buddy writes when you write. When you stop, it does small things, such as humming or a stretch, and it dozes after a minute. In the editor, Focus, then Show the buddy, turns the corner buddy on or off.',
         'Today shows your words of today and your streak. Note saves a quick note to the Inbox, typed or spoken. Sprint times a sprint. Ideas gives a writing prompt.',
         'In Chrome, Edge, Brave or Arc, choose Pop out. The buddy window stays on top of your other windows. In Safari, Pop out opens a small window.',

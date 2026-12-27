@@ -1,5 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 
+/** A writer who met the buddy already, so no introduction opens. onboarding.spec.ts tests it. */
+export async function knowsBuddy(page: Page) {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('vlo:buddy') === null)
+      localStorage.setItem('vlo:buddy', JSON.stringify({ introduced: true }));
+  });
+}
+
 /**
  * Each test starts in a fresh profile, so `/` sends it to the welcome screen. This skips it once.
  * `dailyCount` lets the daily count go, which is always on for a real writer.
@@ -14,6 +22,7 @@ export async function skipOnboarding(page: Page, { dailyCount = false } = {}) {
     if (localStorage.getItem('vlo:guide') === null)
       localStorage.setItem('vlo:guide', JSON.stringify({ closed: true, index: 0 }));
   });
+  await knowsBuddy(page);
   // The daily count (Phase 18) is always on for a real writer. Here it stays quiet, so the network tests
   // see only what they test; accounts.spec.ts tests the count.
   if (!dailyCount)

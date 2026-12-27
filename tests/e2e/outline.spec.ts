@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { seriousIssues } from './support/axe';
-import { skipOnboarding } from './support/onboarding';
+import { knowsBuddy, skipOnboarding } from './support/onboarding';
 import { openView } from './support/views';
 
 /* Plan Task H1 (roadmap F40): the Outline view for every template, with labels and index cards. */
@@ -80,6 +80,7 @@ test('a card moves inside its folder, and the binder keeps the order after a rel
 });
 
 test('at the Simple tool level the command menu opens the Outline', async ({ page }) => {
+  await knowsBuddy(page);
   await page.goto('/welcome');
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'New project' }).click();

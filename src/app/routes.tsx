@@ -4,6 +4,7 @@ import { readSession } from '@/features/account/session';
 import { LibraryPage } from '@/features/library/LibraryPage';
 import { sharingReady } from '@/features/share/rpc';
 import { ACTIVE_ACCOUNT } from '@/lib/library';
+import { needsIntroduction } from '@/features/buddy/settings';
 import { needsOnboarding } from '@/features/onboarding/firstVisit';
 import { WelcomePage } from '@/features/onboarding/WelcomePage';
 import { AppShell } from './AppShell';
@@ -11,8 +12,8 @@ import { NotFound } from './NotFound';
 import { RouteError } from './RouteError';
 
 /**
- * A first visit to the Library goes to the welcome screen, with or without an account (ADR 0020). If
- * storage fails, the Library shows why.
+ * A first visit to the Library goes to the welcome screen, with or without an account (ADR 0020). A writer
+ * with no buddy meets one, once (ADR 0025). If storage fails, the Library shows why.
  */
 async function firstVisitLoader(args: LoaderFunctionArgs) {
   const signIn = await signInLoader(args);
@@ -22,7 +23,7 @@ async function firstVisitLoader(args: LoaderFunctionArgs) {
   } catch {
     return null;
   }
-  return null;
+  return needsIntroduction() ? redirect('/welcome/buddy') : null;
 }
 
 /** Screens that a signed-out visitor opens with no sign-in first: a sign-in itself, a pairing link and help. */
@@ -53,6 +54,11 @@ async function signInLoader({ request }: LoaderFunctionArgs) {
 /** The route table. Each phase adds the routes for the screens it builds (spec section 4). */
 export const routes: RouteObject[] = [
   { path: '/welcome', element: <WelcomePage />, errorElement: <RouteError /> },
+  {
+    path: '/welcome/buddy',
+    errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import('@/features/buddy/BuddyIntroPage')).BuddyIntroPage }),
+  },
   // A lazy route: a new visitor opens the welcome, not the sign-in screen (ADR 0020).
   {
     path: '/sign-in',

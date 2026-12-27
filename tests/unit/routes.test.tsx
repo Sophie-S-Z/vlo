@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { PreferencesProvider } from '@/app/PreferencesProvider';
@@ -6,11 +6,14 @@ import { AppShell } from '@/app/AppShell';
 import { RouteError } from '@/app/RouteError';
 import { routes } from '@/app/routes';
 import { createProject } from '@/features/library/projects';
+import { getBuddySettings, reloadBuddySettings, setBuddySettings } from '@/features/buddy/settings';
 import { markOnboarded } from '@/features/onboarding/firstVisit';
 import { db } from '@/lib/db';
 
 beforeEach(async () => {
   await db.open();
+  // These writers know the buddy. The tests of the introduction start with none.
+  setBuddySettings({ introduced: true });
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,
     media: query,
@@ -21,6 +24,8 @@ beforeEach(async () => {
 afterEach(async () => {
   cleanup();
   vi.unstubAllGlobals();
+  localStorage.clear();
+  reloadBuddySettings();
   await db.delete();
 });
 
@@ -40,6 +45,26 @@ test('a first visit to / goes to the welcome screen', async () => {
 });
 
 test('/ shows the Library after onboarding', async () => {
+  await markOnboarded();
+  renderAt('/');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Welcome to your library' })).toBeTruthy();
+});
+
+test('/ introduces a writer with no buddy once, and Not now opens the Library', async () => {
+  setBuddySettings({ introduced: false });
+  await markOnboarded();
+  const router = renderAt('/');
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Meet your writing buddy' }, { timeout: 5_000 }),
+  ).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Welcome to your library' })).toBeTruthy();
+  expect(router.state.location.pathname).toBe('/');
+  expect(getBuddySettings()).toMatchObject({ buddy: null, introduced: true });
+});
+
+test('/ opens the Library for a writer who has a buddy', async () => {
+  setBuddySettings({ introduced: false, buddy: 'bear', name: 'Quill' });
   await markOnboarded();
   renderAt('/');
   expect(await screen.findByRole('heading', { level: 1, name: 'Welcome to your library' })).toBeTruthy();

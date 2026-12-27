@@ -16,7 +16,7 @@ Use the keyboard only. Do not use the mouse or the trackpad. `tests/e2e/screen-r
 
 Write down what the screen reader says at each check. A check fails when the reader says nothing, says a wrong name, or says a name twice.
 
-1. **Skip the welcome.** Press Tab to "Skip" and press Enter.
+1. **Skip the welcome.** Press Tab to "Skip" and press Enter. On the buddy page, choose "Not now".
    - Check: the reader says the "Library" heading.
 2. **Create a project.** Tab to "New project" and press Enter. Type the title "Salt Year" and press Enter.
    - Check: the reader says the "New project" dialog and the "Title" field.

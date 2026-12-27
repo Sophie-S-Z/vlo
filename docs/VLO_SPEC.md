@@ -93,7 +93,7 @@ Priorities use MoSCoW. "Must" ships in its phase. "Should" ships if time allows.
 | F09 | Installable app (PWA) | Must | 0 | Vlo installs on desktop and phone and opens offline. |
 | F10 | Focus tools | Should | 1 | Focus mode, typewriter scrolling, focus-line dimming and three themes work in the editor. |
 | F11 | Session timer | Should | 1 | The writer sets a time. At the end, a gentle prompt asks to close the session. No penalty applies. |
-| F13 | Onboarding | Must | 1 | One screen: one tap on a kind of writing opens its first page, with no account. A Skip link is always visible. First word typed in under 30 seconds. |
+| F13 | Onboarding | Must | 1 | One tap on a kind of writing, then the writer meets a buddy (ADR 0025), and the first page opens, with no account. Skip and Not now are always visible. First word typed in under 30 seconds. |
 | F14 | Shared-element transitions | Should | 1 and 3 | A project card grows into the project view. A board card grows into its scene. |
 | F15 | Story Board and Plot Grid (novel) | Must | 3 | Cards link to binder items. Threads link cards. A Plot Grid shows chapters against threads. |
 | F16 | Memory Timeline (memoir) | Must | 3 | Memories sit on a horizontal life-stage track. A toggle groups them by time or by theme. |
@@ -134,7 +134,7 @@ Write each story as a Playwright test named after its ID.
 | US12 | As a writer, I want to share one chapter for a limited time, so that old drafts do not stay in circulation. | Given a link with a 14-day expiry, when a reader opens it on day 15 (mock the clock), then the page says the link expired. |
 | US13 | As a beta reader, I want to comment on my phone, so that I can read anywhere. | Given a valid link, when I open it at 390 px width, then I read and comment with no account. The writer sees the comment in the share panel. |
 | US14 | As a motion-sensitive user, I want a still interface, so that I can use Vlo without discomfort. | Given reduced motion is on, when I use the Library, board and timeline, then no decorative animation plays. |
-| US15 | As a new writer, I want to start fast, so that my first visit leads to writing. | Given a fresh profile, when I follow onboarding, then I can type in the editor in under 30 seconds and in 2 actions. |
+| US15 | As a new writer, I want to start fast, so that my first visit leads to writing. | Given a fresh profile, when I follow onboarding, then I can type in the editor in under 30 seconds and in 3 actions. |
 
 ---
 
@@ -165,6 +165,7 @@ In Pen mode the network module sends nothing, because the app loads no AI code a
 | --- | --- |
 | `/` | Library (project cards) |
 | `/welcome` | Onboarding (first visit only, skippable) |
+| `/welcome/buddy` | Meet a buddy (once for each writer, skippable) |
 | `/p/:projectId` | Project: binder, editor, side panel |
 | `/p/:projectId/board` | Story Board and Plot Grid (novel) |
 | `/p/:projectId/timeline` | Memory Timeline (memoir) |
