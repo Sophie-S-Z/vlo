@@ -27,7 +27,7 @@ import { readSession } from './session';
 const STARS = [1, 2, 3, 4, 5] as const;
 
 /** The writer's text for feedback that did not go. */
-export function feedbackErrorText(error: unknown): string {
+function feedbackErrorText(error: unknown): string {
   const kind = error instanceof ShareError ? error.kind : 'server';
   if (kind === 'offline') return 'Vlo could not reach the server. Check the connection, then try again.';
   if (kind === 'limit') return 'You sent 10 messages today. Thank you! Send more tomorrow.';

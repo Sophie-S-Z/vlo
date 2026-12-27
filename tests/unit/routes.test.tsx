@@ -6,7 +6,7 @@ import { AppShell } from '@/app/AppShell';
 import { RouteError } from '@/app/RouteError';
 import { routes } from '@/app/routes';
 import { createProject } from '@/features/library/projects';
-import { getBuddySettings, reloadBuddySettings, setBuddySettings } from '@/features/buddy/settings';
+import { setBuddySettings } from '@/features/buddy/settings';
 import { markOnboarded } from '@/features/onboarding/firstVisit';
 import { db } from '@/lib/db';
 
@@ -24,8 +24,7 @@ beforeEach(async () => {
 afterEach(async () => {
   cleanup();
   vi.unstubAllGlobals();
-  localStorage.clear();
-  reloadBuddySettings();
+  setBuddySettings({ buddy: null, name: '', introduced: false });
   await db.delete();
 });
 
@@ -60,7 +59,10 @@ test('/ introduces a writer with no buddy once, and Not now opens the Library', 
   fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Welcome to your library' })).toBeTruthy();
   expect(router.state.location.pathname).toBe('/');
-  expect(getBuddySettings()).toMatchObject({ buddy: null, introduced: true });
+  expect(JSON.parse(localStorage.getItem('vlo:buddy') ?? 'null')).toMatchObject({
+    buddy: null,
+    introduced: true,
+  });
 });
 
 test('/ opens the Library for a writer who has a buddy', async () => {

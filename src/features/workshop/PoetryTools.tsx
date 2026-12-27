@@ -29,28 +29,59 @@ function PoemText({ text, label }: { text: string; label: string }) {
   );
 }
 
-function useMakePoem(project: Project) {
+/** The title field and Make the poem, which saves `poem` as a new poem of the project and opens it. */
+function MakePoem({
+  project,
+  poem,
+  title,
+  onTitle,
+}: {
+  project: Project;
+  poem: string;
+  title: string;
+  onTitle: (title: string) => void;
+}) {
+  const id = useId();
   const navigate = useNavigate();
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
-  return {
-    state,
-    make: async (title: string, text: string) => {
-      setState('busy');
-      try {
-        const id = await addPoem(project.id, title.trim() === '' ? 'Untitled poem' : title, text);
-        await navigate(`/p/${project.id}?item=${id}`);
-      } catch {
-        setState('failed');
-      }
-    },
-  };
-}
 
-function MadeError({ state }: { state: 'idle' | 'busy' | 'failed' }) {
+  async function make() {
+    setState('busy');
+    try {
+      const poemId = await addPoem(project.id, title.trim() === '' ? 'Untitled poem' : title, poem);
+      await navigate(`/p/${project.id}?item=${poemId}`);
+    } catch {
+      setState('failed');
+    }
+  }
+
   return (
-    <p role="status" className="text-sm text-accent-text">
-      {state === 'failed' ? 'Vlo could not save the poem on this device. Try again.' : ''}
-    </p>
+    <>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="grid min-w-60 flex-1 gap-2 sm:max-w-md">
+          <Label htmlFor={id}>Title of the new poem</Label>
+          <Input
+            id={id}
+            value={title}
+            onChange={(event) => {
+              onTitle(event.target.value);
+            }}
+          />
+        </div>
+        <Button
+          type="button"
+          disabled={state === 'busy'}
+          onClick={() => {
+            void make();
+          }}
+        >
+          Make the poem
+        </Button>
+      </div>
+      <p role="status" className="text-sm text-accent-text">
+        {state === 'failed' ? 'Vlo could not save the poem on this device. Try again.' : ''}
+      </p>
+    </>
   );
 }
 
@@ -69,7 +100,6 @@ export function ErasureTool({ project, texts }: { project: Project; texts: TextI
   const lines = erasureTokens(source);
   const poem = erasurePoem(lines, kept, marks);
   const shownTitle = title ?? (chosen ? `Erasure of ${chosen.item.title}` : 'Erasure');
-  const made = useMakePoem(project);
 
   const toggle = (word: number) => {
     setKept((prev) => {
@@ -167,28 +197,7 @@ export function ErasureTool({ project, texts }: { project: Project; texts: TextI
         <div className="grid gap-4">
           <h3 className="font-display text-xl font-semibold">The erasure</h3>
           <PoemText text={poem} label="The erasure" />
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="grid min-w-60 flex-1 gap-2 sm:max-w-md">
-              <Label htmlFor={`${ids}-title`}>Title of the new poem</Label>
-              <Input
-                id={`${ids}-title`}
-                value={shownTitle}
-                onChange={(event) => {
-                  setTitle(event.target.value);
-                }}
-              />
-            </div>
-            <Button
-              type="button"
-              disabled={made.state === 'busy'}
-              onClick={() => {
-                void made.make(shownTitle, poem);
-              }}
-            >
-              Make the poem
-            </Button>
-          </div>
-          <MadeError state={made.state} />
+          <MakePoem project={project} poem={poem} title={shownTitle} onTitle={setTitle} />
         </div>
       )}
     </div>
@@ -211,7 +220,6 @@ export function ShovelTool({ project }: { project: Project }) {
   const words = shovelWords(line);
   const poem = goldenShovel(line, poet, size);
   const shownTitle = title ?? (poet.trim() === '' ? 'Golden shovel' : `Golden shovel after ${poet.trim()}`);
-  const made = useMakePoem(project);
   return (
     <div className="grid gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -264,28 +272,7 @@ export function ShovelTool({ project }: { project: Project }) {
             the editor.
           </p>
           <PoemText text={poem} label="The golden shovel to write into" />
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="grid min-w-60 flex-1 gap-2 sm:max-w-md">
-              <Label htmlFor={`${ids}-title`}>Title of the new poem</Label>
-              <Input
-                id={`${ids}-title`}
-                value={shownTitle}
-                onChange={(event) => {
-                  setTitle(event.target.value);
-                }}
-              />
-            </div>
-            <Button
-              type="button"
-              disabled={made.state === 'busy'}
-              onClick={() => {
-                void made.make(shownTitle, poem);
-              }}
-            >
-              Make the poem
-            </Button>
-          </div>
-          <MadeError state={made.state} />
+          <MakePoem project={project} poem={poem} title={shownTitle} onTitle={setTitle} />
         </div>
       )}
     </div>

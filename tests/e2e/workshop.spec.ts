@@ -66,6 +66,7 @@ test('a poetry collection makes an erasure and a golden shovel, and finds its ec
   await expect(page.getByLabel('The golden shovel to write into')).toHaveText(
     'We real cool.\nafter Gwendolyn Brooks\n\nWe\nreal\n\ncool',
   );
+  await expect(page.getByLabel('Title of the new poem')).toHaveValue('Golden shovel after Gwendolyn Brooks');
   expect(await seriousIssues(page)).toEqual([]);
 
   await tool(page, 'Echoes').click();

@@ -12,9 +12,22 @@ Last update: 2026-12-27
   - A new page, `/welcome/buddy`, introduces the buddy one time. A new writer gets it after the first tap of the
     welcome. A writer with no buddy gets it on the way to the Library. "Not now" ends it for good.
   - The Vlo buddy extension is 1.0.1. Send this version to the store, not 1.0.0.
-  - The browser tests stop when the served app is not the test build. A build with the committed `.env` had sent
-    test data to the live Supabase project.
+  - Each browser test run builds the app itself. Before, a run could use a served build with the live address,
+    and it sent test data to the live Supabase project.
   - Help version 40. No migration, no new package.
+- Cleanup of dead and duplicate code (2026-12-27). Knip, jscpd, a CSS class scan and a font scan found little:
+  - Removed three exports that nothing used: `wallOf` (buddy rooms), and `getBuddySettings` and
+    `reloadBuddySettings` (buddy settings).
+  - 22 exports that only their own file uses are local now, for example `readVault`, `VersionError` and
+    `VIEW_TABLE_NAMES`.
+  - The Erasure and Golden shovel tools share one `MakePoem` part for the title field and Make the poem.
+  - The item changes of `binder/items.ts` (move, update, working title, target, story date) share one
+    `changeItem` helper. A new unit test covers the working title and an item that is gone.
+  - Removed the dev package `@types/markdown-it`. markdown-it 15 has its own types. `docs/licenses.md` lists
+    114 packages now.
+  - Every other package is in use. The knip warnings for the font packages, `tw-animate-css`, `tailwindcss`
+    and the TipTap peer packages are false: CSS imports and peer packages use them.
+  - The extension build does not change, so the store zip needs no new build. No migration, no new package.
 - The Vlo buddy extension 1.0.0, ready for the Chrome Web Store (2026-12-27, ADR 0024):
   - The extension no longer runs on all sites. It asks for one site when the writer marks a page there, and it
     gives the access back when the last mark of the site goes.

@@ -33,7 +33,7 @@ const MANUAL = 'Saved by you';
 const formatDay = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
 
 /** "Saved by you, 2 Nov 2026, 21:40:12" or "2 Nov 2026, 21:40:12" for an automatic snapshot. */
-export function snapshotName(snapshot: Snapshot): string {
+function snapshotName(snapshot: Snapshot): string {
   const time = formatTime.format(entryTime(snapshot));
   return snapshot.label ? `${snapshot.label}, ${time}` : time;
 }

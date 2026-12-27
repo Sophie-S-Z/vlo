@@ -21,7 +21,7 @@ export interface BuddySettings {
 }
 
 export type BuddyPanelId = 'today' | 'note' | 'sprint' | 'ideas' | 'works';
-export const PANELS: readonly BuddyPanelId[] = ['today', 'note', 'sprint', 'ideas', 'works'];
+const PANELS: readonly BuddyPanelId[] = ['today', 'note', 'sprint', 'ideas', 'works'];
 
 const ZOOM_MIN = 75;
 const ZOOM_MAX = 200;
@@ -76,10 +76,6 @@ export function cleanBuddySettings(raw: unknown): BuddySettings {
 }
 
 const store = localStore('vlo:buddy', cleanBuddySettings);
-
-export const getBuddySettings = store.get;
-/** For tests: read the stored value again. */
-export const reloadBuddySettings = store.reload;
 
 export function setBuddySettings(change: Partial<BuddySettings>): void {
   store.set({ ...store.get(), ...change });

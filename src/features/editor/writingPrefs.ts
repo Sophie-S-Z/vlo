@@ -60,7 +60,7 @@ export interface TextShortcut {
 
 export const MAX_SHORTCUTS = 200;
 export const MAX_SHORTCUT_FROM = 32;
-export const MAX_SHORTCUT_TO = 500;
+const MAX_SHORTCUT_TO = 500;
 
 /** A shortcut with a word to type and a text to get, or null. */
 export function cleanShortcut(value: unknown): TextShortcut | null {
@@ -84,7 +84,7 @@ function cleanShortcuts(value: unknown): TextShortcut[] {
 }
 
 export type ParagraphLook = 'spaced' | 'indented' | 'airy';
-export const PARAGRAPH_LOOKS: readonly ParagraphLook[] = ['spaced', 'indented', 'airy'];
+const PARAGRAPH_LOOKS: readonly ParagraphLook[] = ['spaced', 'indented', 'airy'];
 
 /** The parts of the writing prefs that a page look sets. */
 export interface PageLook {
@@ -160,7 +160,7 @@ export const WRITING_DEFAULTS: WritingPrefs = {
 };
 
 /** A page width in the range, on a step; anything else gives null. */
-export function cleanPageWidth(value: unknown): number | null {
+function cleanPageWidth(value: unknown): number | null {
   return typeof value === 'number' &&
     Number.isInteger(value) &&
     value >= PAGE_WIDTH_MIN &&

@@ -24,9 +24,13 @@ export default defineConfig({
       VITE_SUPABASE_ANON_KEY: 'test-anon-key',
       // A fake WordPress.com app: publish.spec.ts answers its sign-in and API with page.route.
       VITE_WPCOM_CLIENT_ID: '12345',
+      // Never the live file store of the committed .env.
+      VITE_FILES_URL: '',
     },
     url: 'http://localhost:4173',
-    reuseExistingServer: !isCI,
+    // A server that already runs can hold a build with the live Supabase address of the committed .env, and
+    // the tests would write to the live project. So each run builds the app itself.
+    reuseExistingServer: false,
     timeout: 120_000,
   },
   projects: isCI

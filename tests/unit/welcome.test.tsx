@@ -3,7 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { PreferencesProvider } from '@/app/PreferencesProvider';
 import { BuddyIntroPage } from '@/features/buddy/BuddyIntroPage';
-import { getBuddySettings, reloadBuddySettings, setBuddySettings } from '@/features/buddy/settings';
+import { setBuddySettings } from '@/features/buddy/settings';
 import { needsOnboarding } from '@/features/onboarding/firstVisit';
 import { WelcomePage } from '@/features/onboarding/WelcomePage';
 import { db } from '@/lib/db';
@@ -24,8 +24,7 @@ afterEach(async () => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  localStorage.clear();
-  reloadBuddySettings();
+  setBuddySettings({ buddy: null, name: '', introduced: false });
   await db.delete();
 });
 
@@ -111,7 +110,10 @@ test('a new writer meets a buddy after the first tap, names it, and goes on to t
   });
   fireEvent.click(screen.getByRole('button', { name: 'Done' }));
   await screen.findByText('Editor');
-  expect(getBuddySettings()).toMatchObject({ buddy: 'bear', name: 'Quill' });
+  expect(JSON.parse(localStorage.getItem('vlo:buddy') ?? 'null')).toMatchObject({
+    buddy: 'bear',
+    name: 'Quill',
+  });
   expect(router.state.location.pathname).toBe(`/p/${project?.id ?? ''}`);
   expect(router.state.location.search).toMatch(/^\?item=/);
 });
