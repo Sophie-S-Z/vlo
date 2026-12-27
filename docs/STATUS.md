@@ -4,6 +4,11 @@ Last update: 2026-12-27
 
 ## Done
 
+- Phase 23, part C: a smaller first visit (2026-12-27). The writing fonts and the backdrop photos were out of
+  the install cache before. Now the KaTeX fonts of MathLive and the other alphabets of the interface fonts
+  (Vietnamese, Cyrillic) load on first use too. The install cache went from 254 files and about 3.4 MB gzip to
+  228 files and about 3.0 MB. `npm run size` fails above 3.3 MB, or when the cache holds a font of
+  `assets/fonts/` or a backdrop photo. The offline, fonts and math browser tests pass.
 - Phase 23, part B: the line "You stopped at" (2026-12-27, decision K4). An item that opens after 8 hours or
   more shows the last sentence before the cursor over the text, for 12 seconds or until the first key. The
   live region reads it one time, and it never takes the focus. Settings, Writing, "Show where I stopped" turns
