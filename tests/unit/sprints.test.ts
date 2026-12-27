@@ -126,10 +126,19 @@ describe('the sprint room', () => {
     expect(log.map((e) => e.purpose)).toEqual(['room', 'room', 'room']);
   });
 
+  test('with no code, the writer joins a new room', async () => {
+    answer = () => Response.json('KXMQRT');
+    const { room } = await m.joinRoom(' ', 'Ana');
+    expect(room.code).toBe('KXMQRT');
+    expect(calls.map((c) => c.name)).toEqual(['room_create', 'room_join']);
+  });
+
   test('a wrong code or nickname sends nothing, and a full room and an old code say why', async () => {
     await expect(m.joinRoom('ABC', 'Ana')).rejects.toThrow('A room code is six letters.');
     await expect(m.joinRoom('ABCDEF', '   ')).rejects.toThrow('Type a nickname of 1 to 24 characters.');
     await expect(m.joinRoom('ABCDEF', 'A'.repeat(25))).rejects.toThrow(RangeError);
+    // With no code, a wrong nickname makes no new room.
+    await expect(m.joinRoom('', '   ')).rejects.toThrow('Type a nickname of 1 to 24 characters.');
     expect(calls).toEqual([]);
     const refuse = (message: string) => async () => {
       answer = () => Response.json({ message }, { status: 400 });

@@ -12,8 +12,7 @@ export const MODES: readonly AiMode[] = ['pen', 'reader', 'cowriter'];
 export const MODE_INFO: Record<AiMode, { label: string; summary: string }> = {
   pen: {
     label: 'Pen',
-    summary:
-      'No AI. Vlo loads no AI code, and sends nothing unless you press “Check the web too” in Insights.',
+    summary: 'No AI. Vlo loads no AI code.',
   },
   reader: {
     label: 'Reader',
@@ -33,7 +32,6 @@ export function changesFor(
   if (mode === 'pen')
     return [
       'The Assistant panel closes, and Vlo stops loading its AI code for this project.',
-      'Vlo sends nothing unless you press “Check the web too” in Insights. The network log shows each request from before.',
       'Text that the AI wrote keeps its mark.',
     ];
   const lines = [

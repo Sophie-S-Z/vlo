@@ -8,6 +8,8 @@ import { proseExtensions } from '@/features/editor/extensions/prose';
 import { createProject } from '@/features/library/projects';
 import { addRecording } from '@/features/research/research';
 import { deleteNaturalVoices, deleteSpeechModels } from '@/features/voice/deleteModels';
+import { startListening } from '@/features/voice/listen';
+import { startRecording } from '@/features/voice/recorder';
 import { cacheKey, RUNTIME_CACHE, type HostedModel } from '@/features/voice/hosted';
 import {
   downloadModel,
@@ -111,6 +113,30 @@ test('a recording saves as a research file of its memory, and a backup and a cop
   expect(copied?.itemId).toBe(copyItem?.id);
   expect(copied?.itemId).not.toBe(firstItemId);
   expect(fetches).toEqual([]);
+});
+
+test('the microphone goes off when a recording or a listening cannot start', async () => {
+  const stop = vi.fn();
+  const close = vi.fn(() => Promise.resolve());
+  Object.defineProperty(navigator, 'mediaDevices', {
+    configurable: true,
+    value: { getUserMedia: () => Promise.resolve({ getTracks: () => [{ stop }] }) },
+  });
+  // This browser has no MediaRecorder and no AudioWorkletNode.
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      sampleRate = 48000;
+      audioWorklet = { addModule: () => Promise.resolve() };
+      close = close;
+    },
+  );
+  await expect(startRecording()).rejects.toThrow();
+  expect(stop).toHaveBeenCalledTimes(1);
+  await expect(startListening(() => Promise.resolve())).rejects.toThrow();
+  expect(stop).toHaveBeenCalledTimes(2);
+  expect(close).toHaveBeenCalledTimes(1);
+  Reflect.deleteProperty(navigator, 'mediaDevices');
 });
 
 /** Puts every file of `model` in its cache, as a finished download does. */

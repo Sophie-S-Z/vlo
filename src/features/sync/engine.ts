@@ -187,10 +187,11 @@ async function push(sync: Sync, started: number): Promise<number> {
     } catch (error) {
       // A text too large for the relay stays on this device, and the rest still syncs. So does a file or
       // an image when the space is full: the other devices show its alt text or its name. A full file
-      // store keeps each blob of its own on the device too, so the text still syncs.
+      // store keeps each blob of its own on the device too, so the text still syncs. The rows of a project
+      // must sync, so a rows blob that is too large stops the round.
       const skip = own || toStore;
-      if (!(error instanceof ShareError && (error.kind === 'too-large' || (skip && error.kind === 'limit'))))
-        throw error;
+      const large = !name.startsWith('rows:') && error instanceof ShareError && error.kind === 'too-large';
+      if (!(large || (skip && error instanceof ShareError && error.kind === 'limit'))) throw error;
     }
   };
   for (const projectId of projectIds) {

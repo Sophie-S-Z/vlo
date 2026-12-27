@@ -59,9 +59,10 @@ license, its size and the reason (`docs/VLO_SPEC.md` section 0, rule 7).
 
 Vlo is a local-first writing app for novels, memoirs and poetry. Every word stays in the writer's browser
 (IndexedDB). It works offline as a PWA and needs no account to write. An optional account syncs projects
-between devices with sealed (end-to-end encrypted) blobs. Vlo sends nothing else unless the writer asks for
-an AI request, a share link, feedback, a weekly usage report or a WordPress.com draft. The one exception is
-an anonymous daily count that Settings can turn off.
+between devices with sealed (end-to-end encrypted) blobs. Vlo sends text only when the writer asks for an
+AI request, a share link, feedback or a WordPress.com draft. Two counts always go, in every AI mode: the
+daily count (with the account when the writer is signed in) and the weekly usage counts. They hold no text,
+title or name, and the privacy page lists them. Settings has no switch for them.
 
 - Production: https://vlo-eight.vercel.app/ (Vercel deploys `main`). Each pull request gets a Vercel preview.
 - Marketing site: https://vlo-landing-page.vercel.app/ (not in this repository).

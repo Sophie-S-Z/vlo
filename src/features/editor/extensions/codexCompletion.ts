@@ -5,6 +5,7 @@ import { CODEX_KINDS } from '@/features/codex/codex';
 import { getCodex } from '@/features/codex/codexStore';
 import { getLinks } from '@/features/links/linkStore';
 import { ITEM_LINK } from '../format/itemLink';
+import { SCRIPT_LINE } from '../scriptRoles';
 import { NODE_MARK } from '../textMap';
 import { getWritingPrefs } from '../writingPrefs';
 import { insertLink } from './itemLink';
@@ -68,6 +69,8 @@ function completionAt(state: EditorState): Completion | null {
   // The open @ list owns Tab and the arrows.
   if (mentionKey.getState(state)?.from != null) return null;
   const { parent, parentOffset } = selection.$from;
+  // A character line of a script has its own name ghost, and Tab there changes the role.
+  if (parent.type.name === SCRIPT_LINE && parent.attrs.role === 'character') return null;
   const after = parent.textBetween(
     parentOffset,
     Math.min(parentOffset + 1, parent.content.size),

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { JSONContent } from '@tiptap/core';
 import { DEFAULT_BOOK } from '@/features/book/book';
+import { DEFAULT_PAGE_SETUP } from '@/features/editor/format/pageSetup';
 import { buildExportDoc } from '@/features/export/build';
 import { footnotesOf, runsText, type ExportDoc, type ExportReview, type Run } from '@/features/export/model';
 import { aliasesOf, aliasText, nameCheck, shareSafe, type PrivatePerson } from '@/lib/privacy';
@@ -86,6 +87,25 @@ describe('share-safe export', () => {
     expect(block).toMatchObject({ alt: 'Mae on the pier', caption: 'Sol took this one' });
     const names = nameCheck(doc, PEOPLE).unmarked.map((n) => n.name);
     expect(names).toEqual(expect.arrayContaining(['Rosa', 'Teo']));
+  });
+
+  test('swaps a name in the page lines, and the name check counts the own lines', () => {
+    const setup = {
+      ...DEFAULT_PAGE_SETUP,
+      header: 'own',
+      headerText: 'For Rosa',
+      footer: 'own',
+      footerText: 'Teo, 1994',
+    } as const;
+    const doc: ExportDoc = { ...memoirDoc(), page: { setup, project: 'Rosa at the coast' } };
+    const page = shareSafe(doc, PEOPLE, true).page;
+    expect(page?.project).toBe('Mae at the coast');
+    expect(page?.setup).toMatchObject({ headerText: 'For Mae', footerText: 'Sol, 1994' });
+    const before = nameCheck(memoirDoc(), PEOPLE).unmarked;
+    const after = nameCheck(doc, PEOPLE).unmarked;
+    const count = (list: typeof after, name: string) => list.find((n) => n.name === name)?.count ?? 0;
+    expect(count(after, 'Rosa')).toBe(count(before, 'Rosa') + 1);
+    expect(count(after, 'Teo')).toBe(count(before, 'Teo') + 1);
   });
 
   test('keeps the text as written when the switch is off or the list is empty', () => {
@@ -342,7 +362,8 @@ describe('names in every place of the text (code review)', () => {
 
 /* Plan Task I2 (roadmap F45): a Word file for an editor holds deleted words and comments too. */
 describe('names in tracked changes and comments', () => {
-  const comment = { type: 'comment', attrs: { id: 'c1', text: 'Ask Teo first.', at: 1, by: '' } };
+  const replies = [{ id: 'r1', text: 'Rosa agrees.', by: '', at: 2 }];
+  const comment = { type: 'comment', attrs: { id: 'c1', text: 'Ask Teo first.', at: 1, by: '', replies } };
   const deleted = { type: 'suggestion', attrs: { id: 's1', kind: 'delete', pass: 1, at: 1, by: '' } };
   const inserted = { type: 'suggestion', attrs: { id: 's2', kind: 'insert', pass: 1, at: 1, by: '' } };
   const reviewDoc = (review?: ExportReview) =>
@@ -379,7 +400,7 @@ describe('names in tracked changes and comments', () => {
   test('the check reads deleted words and each comment once, only when the file keeps them', () => {
     expect(nameCheck(reviewDoc(), PEOPLE).unmarked).toEqual([]);
     expect(nameCheck(reviewDoc({ changes: true, comments: true }), PEOPLE).unmarked).toEqual([
-      { name: 'Rosa', count: 1 },
+      { name: 'Rosa', count: 2 },
       { name: 'Teo', count: 1 },
     ]);
   });
@@ -391,5 +412,7 @@ describe('names in tracked changes and comments', () => {
       'Ask Sol first.',
       'Ask Sol first.',
     ]);
+    const answers = runs.flatMap((r) => r.comment?.replies.map((reply) => reply.text) ?? []);
+    expect(answers).toEqual(['Mae agrees.', 'Mae agrees.']);
   });
 });

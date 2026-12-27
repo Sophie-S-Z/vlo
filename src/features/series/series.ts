@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { clock } from '@/lib/clock';
-import { db, type Series, type StyleRule } from '@/lib/db';
+import { db, touchProject, type Series, type StyleRule } from '@/lib/db';
 import { newId } from '@/lib/ids';
 import { requiredText } from '@/lib/problem';
 
@@ -83,7 +83,7 @@ export async function moveBook(seriesId: string, from: number, to: number): Prom
 export async function leaveSeries(projectId: string): Promise<void> {
   // The Codex matcher loads here, out of the Library's first load. It must load before the transaction.
   const { codexMatcher } = await import('@/features/codex/codex');
-  await db.transaction('rw', db.series, db.codex, db.itemTexts, async () => {
+  await db.transaction('rw', db.series, db.codex, db.itemTexts, db.projects, async () => {
     const series = await seriesOf(projectId);
     if (!series) return;
     const shared = await db.codex.where('projectId').equals(series.id).toArray();
@@ -95,6 +95,8 @@ export async function leaveSeries(projectId: string): Promise<void> {
       shared.filter((e) => used.has(e.id)).map((e) => ({ ...e, id: newId(), projectId })),
     );
     await dropBook(series, projectId);
+    // The book changed, so folder save and the backup reminder see it.
+    await touchProject(projectId);
   });
 }
 

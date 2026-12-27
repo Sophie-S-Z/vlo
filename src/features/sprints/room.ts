@@ -39,17 +39,20 @@ export const cleanNickname = (text: string): string =>
 
 export const createRoom = (): Promise<string> => rpc<string>('room_create', {}, 'room');
 
-/** Joins the room with a new member id. A wrong code or nickname is a RangeError, and no request goes. */
+/**
+ * Joins the room with a new member id. An empty code makes a new room first. A wrong code or nickname is a
+ * RangeError, and no request goes.
+ */
 export async function joinRoom(
   code: string,
   nickname: string,
 ): Promise<{ room: Room; standings: Standing[] }> {
-  const clean = cleanCode(code);
-  if (!CODE.test(clean)) throw new RangeError('A room code is six letters.');
   const name = cleanNickname(nickname);
   // Code points, as Postgres counts the characters of the nickname.
   if (name === '' || Array.from(name).length > NICKNAME_MAX)
     throw new RangeError(`Type a nickname of 1 to ${String(NICKNAME_MAX)} characters.`);
+  const clean = code.trim() === '' ? await createRoom() : cleanCode(code);
+  if (!CODE.test(clean)) throw new RangeError('A room code is six letters.');
   const room = {
     code: clean,
     member: toBase64Url(crypto.getRandomValues(new Uint8Array(16))),

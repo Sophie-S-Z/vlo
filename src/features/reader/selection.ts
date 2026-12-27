@@ -19,21 +19,33 @@ export interface Picked extends PickedWords {
 const squash = (text: string) => text.replace(/\s+/g, ' ');
 
 /**
- * The offsets of `words` in `text`, at the occurrence `nth` (from 0) or the last one before it. At most
- * MAX_QUOTE characters, and never half a character. Null when the words are not in the text.
+ * The offsets of `words` in `text`, at the occurrence `nth` (from 0) or the last one before it. The match
+ * skips whitespace, because the block's text keeps every space and joins poem lines with one, and a
+ * selection over two lines has none. At most MAX_QUOTE characters, and never half a character. Null when
+ * the words are not in the text.
  */
 export function wordsAt(text: string, words: string, nth: number): PickedWords | null {
-  const want = squash(words).trim();
+  const want = words.replace(/\s+/g, '');
   if (want === '') return null;
-  let start = -1;
-  for (let i = 0; i <= nth; i++) {
-    const next = text.indexOf(want, start + 1);
-    if (next === -1) break;
-    start = next;
+  // The text with no whitespace, and the index in `text` of each of its characters.
+  let bare = '';
+  const at: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (/\s/.test(text.charAt(i))) continue;
+    bare += text.charAt(i);
+    at.push(i);
   }
-  if (start === -1) return null;
-  let end = start + Math.min(want.length, MAX_QUOTE);
-  if (end < start + want.length && /[\uD800-\uDBFF]/.test(text.charAt(end - 1))) end -= 1;
+  let found = -1;
+  for (let i = 0; i <= nth; i++) {
+    const next = bare.indexOf(want, found + 1);
+    if (next === -1) break;
+    found = next;
+  }
+  const start = at[found];
+  const last = at[found + want.length - 1];
+  if (start === undefined || last === undefined) return null;
+  let end = Math.min(last + 1, start + MAX_QUOTE);
+  if (end <= last && /[\uD800-\uDBFF]/.test(text.charAt(end - 1))) end -= 1;
   return { quote: text.slice(start, end), start, end };
 }
 

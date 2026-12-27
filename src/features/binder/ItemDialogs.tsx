@@ -1,3 +1,4 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useId, useState } from 'react';
 import { DATE_HINT, isDate } from '@/features/timeline/dates';
 import { MAX_ITEM_TARGET, type Item } from '@/lib/db';
@@ -13,7 +14,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
 import { Textarea } from '@/ui/textarea';
-import { deleteItem, parseTarget, setItemTarget, setStoryDate, updateItem } from './items';
+import { deleteItem, parseTarget, recordingsUnder, setItemTarget, setStoryDate, updateItem } from './items';
 
 export type FormAction = 'rename' | 'synopsis' | 'story-date' | 'target';
 export type ItemAction = { type: FormAction | 'delete'; item: Item; hasChildren: boolean } | null;
@@ -184,11 +185,14 @@ function DeleteContent({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The recordings of a memory stay in Research, unless the writer picks to delete them too.
+  const recordings = useLiveQuery(() => recordingsUnder(item.id), [item.id]) ?? 0;
+  const [withRecordings, setWithRecordings] = useState(false);
 
   async function confirm() {
     setBusy(true);
     try {
-      await deleteItem(item.id);
+      await deleteItem(item.id, { recordings: withRecordings });
       onDeleted(item);
       onClose();
     } catch {
@@ -205,6 +209,19 @@ function DeleteContent({
           ? 'This removes it and everything inside it from this device.'
           : 'This removes it from this device.'}
       </AlertDialogDescription>
+      {recordings > 0 && (
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={withRecordings}
+            onChange={(event) => {
+              setWithRecordings(event.target.checked);
+            }}
+            className="size-5 accent-[var(--accent)]"
+          />
+          {recordings === 1 ? 'Delete its recording too' : `Delete its ${String(recordings)} recordings too`}
+        </label>
+      )}
       {error !== null && (
         <p role="alert" className="text-sm text-accent-text">
           {error}

@@ -59,8 +59,12 @@ export const UpdateContext = createContext<UpdateState>(idle);
 export function UpdateProvider({ children }: { children: ReactNode }) {
   const requestedHere = useRef(false);
   const stopChecks = useRef<(() => void) | null>(null);
-  // True until the writer first types or clicks in this tab.
-  const untouched = useRef(true);
+  // True until the writer first types or clicks in this tab. A page that arrived with a share key (`#k=`),
+  // a pairing link or Google's `?code=` takes it once from the address, so a reload would lose it. This
+  // provider renders before those pages, so it reads the address before they clear it.
+  const untouched = useRef(
+    window.location.hash === '' && !new URLSearchParams(window.location.search).has('code'),
+  );
   // Another tab activated the new version, so a plain reload loads it.
   const activeElsewhere = useRef(false);
   const {

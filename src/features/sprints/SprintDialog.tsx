@@ -10,7 +10,7 @@ import { Label } from '@/ui/label';
 import { Segmented } from '@/ui/segmented';
 import { Switch } from '@/ui/switch';
 import type { CountUnit } from '@/lib/wordcount';
-import { createRoom, joinRoom, NICKNAME_MAX, roomMessage, type Room, type Standing } from './room';
+import { joinRoom, NICKNAME_MAX, roomMessage, type Room, type Standing } from './room';
 import { Standings } from './RoomPanel';
 
 /*
@@ -72,7 +72,7 @@ export function SprintDialog({
     try {
       let room: Room | undefined;
       if (ready && friends) {
-        room = (await joinRoom(code.trim() === '' ? await createRoom() : code, nickname)).room;
+        room = (await joinRoom(code, nickname)).room;
         try {
           localStorage.setItem(NICKNAME_KEY, room.nickname);
         } catch {
