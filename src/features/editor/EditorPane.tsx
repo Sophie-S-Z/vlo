@@ -237,7 +237,7 @@ export function EditorPane({
           if (!marginShown.current) openPanel({ editor: next, panel: 'comment', anchor: 'caret' });
           return;
         }
-        const match = findWords(next.state.doc, what.words, what.block);
+        const match = findWords(next.state.doc, what.words, what.place);
         if (match) next.chain().focus().setTextSelection(match).scrollIntoView().run();
         else setNotice('The words of the reply are not in this text now.');
       };

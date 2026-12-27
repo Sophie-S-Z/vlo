@@ -6,18 +6,21 @@ import {
   EMPTY_QUERY,
   findMatches,
   FindReplace,
+  findWords,
   patternError,
   replaceAll,
   setFindQuery,
   type FindQuery,
 } from '@/features/editor/extensions/findReplace';
 import { proseExtensions } from '@/features/editor/extensions/prose';
+import { docText } from '@/features/editor/itemText';
+import { parsePoemText, poemDataToJSON } from '@/features/editor/poemText';
 import { findInProject, replaceInProject, snapshotLabel } from '@/features/editor/projectFind';
 import { editorSchemas } from '@/features/import/tree';
 import { createProject } from '@/features/library/projects';
 import { db, type ItemKind } from '@/lib/db';
 import { openItemDoc, writeItemUpdate, YFRAGMENT } from '@/lib/ydocs';
-import { item, proseUpdate } from './export-fixtures';
+import { item, poemSchema, poemUpdate, proseSchema, proseUpdate, updateOf } from './export-fixtures';
 
 /* Phase 19, Task B4: patterns in find and replace, and find and replace in the whole project. */
 
@@ -124,7 +127,7 @@ describe('the whole project', () => {
         before: '',
         match: 'Mira',
         after: ' rows to the harbour. Mira waits.',
-        block: 0,
+        nth: 0,
       });
 
       const started = performance.now();
@@ -147,6 +150,7 @@ describe('the whole project', () => {
     await db.open();
     try {
       const { projectId } = await projectWith([['open', 'scene', 'Open scene']]);
+      await writeItemUpdate('open', proseUpdate(['Mira sings.']), 1);
       await db.itemTexts.put({ itemId: 'open', projectId, text: 'Mira sings.', updatedAt: 1 });
       const editor = editorOn('<p>Mira sings.</p>');
       yUndoPluginKey.getState(editor.state)?.undoManager.stopCapturing();
@@ -163,6 +167,56 @@ describe('the whole project', () => {
       expect(await db.snapshots.where('itemId').equals('open').count()).toBe(1);
       editor.commands.undo();
       expect(editor.getText()).toBe('Mira sings. Mira hums.');
+    } finally {
+      await db.delete();
+    }
+  });
+
+  test('the list counts only what Replace all changes: no struck word and no citation', async () => {
+    await db.open();
+    try {
+      const { projectId } = await projectWith([['a', 'scene', 'Harbour']]);
+      const struck = { type: 'suggestion', attrs: { id: 's1', kind: 'delete', pass: 1, at: 1, by: '' } };
+      const json = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'A cat ' },
+              { type: 'text', text: 'cat', marks: [struck] },
+              { type: 'text', text: ' sleeps by ' },
+              { type: 'cite', attrs: { key: 'cat2019' } },
+            ],
+          },
+        ],
+      };
+      await writeItemUpdate('a', updateOf(json, 'prose'), 1);
+      const text = docText(proseSchema.nodeFromJSON(json), 'prose');
+      await db.itemTexts.put({ itemId: 'a', projectId, text, updatedAt: 1 });
+      const query = { ...EMPTY_QUERY, text: 'cat' };
+      const hits = await findInProject(projectId, query);
+      expect(hits[0]?.count).toBe(1);
+      expect(await replaceInProject(hits, query, 'dog', undefined, null)).toEqual({ items: 1, matches: 1 });
+    } finally {
+      await db.delete();
+    }
+  });
+
+  test('a hit in a poem opens at its own match, not at the same words in a near stanza', async () => {
+    await db.open();
+    try {
+      const { projectId } = await projectWith([['p', 'poem', 'Tides']]);
+      const lines = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'a word here'];
+      const poem = `${lines.join('\n')}\n\nsalt\n\nthe word again\n`;
+      await writeItemUpdate('p', poemUpdate(poem), 1);
+      await db.itemTexts.put({ itemId: 'p', projectId, text: poem, updatedAt: 1 });
+      const hits = await findInProject(projectId, { ...EMPTY_QUERY, text: 'word' });
+      const first = hits[0]?.lines[0];
+      expect(first).toMatchObject({ before: 'a ', match: 'word', after: ' here' });
+      const doc = poemSchema.nodeFromJSON(poemDataToJSON(parsePoemText(poem)));
+      const at = first && findWords(doc, first.match, { nth: first.nth });
+      expect(at && doc.resolve(at.from).index(0)).toBe(0);
     } finally {
       await db.delete();
     }

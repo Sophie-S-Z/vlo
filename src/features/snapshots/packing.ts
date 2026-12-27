@@ -44,6 +44,29 @@ export function contentState(doc: Y.Doc): Uint8Array {
 }
 
 /**
+ * `state` with one new change that makes its text the text of `content`. The change goes on top of the
+ * history of `state`, so a device that has that history takes the change and does not undo it.
+ */
+export function withContent(state: Uint8Array, content: Uint8Array): Uint8Array {
+  const doc = new Y.Doc();
+  const from = new Y.Doc();
+  try {
+    Y.applyUpdate(doc, state);
+    Y.applyUpdate(from, content);
+    doc.transact(() => {
+      const fragment = doc.getXmlFragment(YFRAGMENT);
+      fragment.delete(0, fragment.length);
+      fragment.insert(0, copyChildren(from.getXmlFragment(YFRAGMENT)));
+      copyDocSchema(from, doc);
+    });
+    return Y.encodeStateAsUpdate(doc);
+  } finally {
+    doc.destroy();
+    from.destroy();
+  }
+}
+
+/**
  * A snapshot's state in gzip, which takes about half the space on the device. A browser with no
  * CompressionStream keeps the state as it is.
  */

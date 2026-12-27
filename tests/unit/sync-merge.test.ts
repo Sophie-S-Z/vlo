@@ -87,3 +87,20 @@ test('a delete loses to an edit that it never saw, and the row keeps its project
   expect(plan.take).toEqual([{ ...card('b', 9), seen: 5 }]);
   expect(plan.revive).toEqual([edited, mine]);
 });
+
+test('a project delete loses to a row of the project that the delete never saw', () => {
+  const mine = project(6, 'Salt', {});
+  const added = card('new', 7, 'Mine');
+  const plan = mergeRows(side(mine, added, card('old', 5, 'Mine')), [
+    { ...card('old', 9), seen: 5 },
+    { table: 'projects', id: 'p', at: 9, seen: 8 },
+  ]);
+  // The other device never had "new", so its rows blob does not name it.
+  expect(plan.take).toEqual([{ ...card('old', 9), seen: 5 }]);
+  expect(plan.revive).toEqual([added, mine]);
+
+  // A rows blob names no image, research file or version, so such a row does not keep the project.
+  const image: Version = { table: 'images', id: 'g', at: 7, row: { id: 'g', projectId: 'p' } };
+  const gone = { table: 'projects' as const, id: 'p', at: 9, seen: 8 };
+  expect(mergeRows(side(mine, image), [gone]).take).toEqual([gone]);
+});

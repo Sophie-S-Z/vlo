@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { keyPressed, onEditorKey } from '@/features/editor/keyEvents';
 import { SCENES } from '@/features/scenes/scenes';
+import { pause, play, setDucked, setSleep } from '@/features/sound/controller';
 import { SoundEngine } from '@/features/sound/engine';
 import {
   cleanSettings,
@@ -386,5 +387,54 @@ describe('the sound engine', () => {
     e.keyClick('a', 0.5);
     e.keyClick('Enter', 0.5);
     expect(sources(ctx).length).toBe(before + 4);
+  });
+});
+
+describe('the sleep timer', () => {
+  // The controller keeps one engine for the tab, so every test here uses the first audio context.
+  const made: FakeAudioContext[] = [];
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'AudioContext',
+      class extends FakeAudioContext {
+        constructor() {
+          super();
+          made.push(this);
+        }
+      },
+    );
+  });
+  afterEach(() => {
+    pause();
+    setDucked(false);
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('keeps the fade to silence when read-aloud starts during the fade', async () => {
+    await play();
+    const master = made[0]?.nodes.find((n) => n.kind === 'gain') as
+      { gain: ReturnType<typeof fakeParam> } | undefined;
+    expect(master).toBeDefined();
+    setSleep(1);
+    vi.advanceTimersByTime(60_000);
+    expect(master?.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, expect.any(Number), expect.any(Number));
+    master?.gain.setTargetAtTime.mockClear();
+    setDucked(true);
+    await vi.advanceTimersByTimeAsync(250);
+    const lifts = master?.gain.setTargetAtTime.mock.calls.filter(([value]) => (value as number) > 0);
+    expect(lifts).toEqual([]);
+  });
+
+  it('brings the sound back when the writer sets a new timer during the fade', async () => {
+    await play();
+    const master = made[0]?.nodes.find((n) => n.kind === 'gain') as
+      { gain: ReturnType<typeof fakeParam> } | undefined;
+    setSleep(1);
+    vi.advanceTimersByTime(60_000);
+    setSleep(5);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(master?.gain.setTargetAtTime.mock.lastCall?.[0]).toBeGreaterThan(0);
   });
 });

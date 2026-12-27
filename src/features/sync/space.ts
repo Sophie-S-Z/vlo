@@ -53,6 +53,11 @@ export interface SyncSpace {
    * that the sweep removed. A sweep's delete stays on this device, so no delete entry names the blob.
    */
   drop?: string[];
+  /**
+   * True when the last pull read the files in the file store. A pull without the store skips them, so
+   * the first pull with the store reads every blob again. Absent on a record from an older Vlo.
+   */
+  files?: boolean;
 }
 
 /** A blob of another device as the relay knows it: its device, its key and its relay time. */
@@ -72,7 +77,7 @@ export async function readSpace(): Promise<SyncSpace | null> {
 export async function updateSpace(
   spaceId: string,
   changes: Partial<
-    Pick<SyncSpace, 'cursor' | 'seen' | 'pushedAt' | 'syncedAt' | 'blocked' | 'names' | 'resend'>
+    Pick<SyncSpace, 'cursor' | 'seen' | 'pushedAt' | 'syncedAt' | 'blocked' | 'names' | 'resend' | 'files'>
   >,
 ): Promise<void> {
   await db.appMeta

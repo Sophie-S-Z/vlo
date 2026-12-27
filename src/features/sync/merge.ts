@@ -26,6 +26,16 @@ export interface Plan {
   revive: Version[];
 }
 
+/**
+ * The rows that go in a blob of their own, by table, so a few large ones cannot pass the relay's blob
+ * limit: research files, images and the Yjs state of item versions. A rows blob names only their deletes.
+ */
+export const OWN_BLOB: Partial<Record<SyncTable, string>> = {
+  research: 'file',
+  itemVersions: 'version',
+  images: 'image',
+};
+
 type Days = Record<string, number>;
 
 /** The day records of a project: the words in Vlo, and the words from writing pages (Phase 22). */
@@ -72,12 +82,20 @@ export function mergeRows(local: ReadonlyMap<string, Version>, remote: readonly 
     if (winner === theirs) plan.take.push(next);
     else if (next !== mine) plan.keep.push(next);
   }
-  // A row that stays keeps its project too, so a delete of the whole project does not take it.
+  // A row that stays keeps its project too, so a delete of the whole project does not take it. The rows
+  // blob of the delete names each row of the project that the other device had. A row that it does not
+  // name is a change that the delete never saw, so that row stays too.
   const dropped = plan.take.find((v) => v.table === 'projects' && !v.row);
   const project = dropped && local.get(clockKey('projects', dropped.id));
-  if (plan.revive.length > 0 && dropped && project?.row) {
-    plan.take = plan.take.filter((v) => v !== dropped);
-    plan.revive.push(project);
+  if (dropped && project?.row) {
+    const named = new Set(remote.map((v) => clockKey(v.table, v.id)));
+    const unseen = [...local.values()].filter(
+      (v) => v.row && OWN_BLOB[v.table] === undefined && !named.has(clockKey(v.table, v.id)),
+    );
+    if (plan.revive.length > 0 || unseen.length > 0) {
+      plan.take = plan.take.filter((v) => v !== dropped);
+      plan.revive.push(...unseen, project);
+    }
   }
   return plan;
 }

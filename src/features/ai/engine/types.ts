@@ -38,6 +38,7 @@ export interface Engine {
  * - refused: the model declined the request.
  * - no-gpu: this browser has no WebGPU for the in-browser engine.
  * - server: any other answer that is not a success.
+ * - cancelled: Vlo stopped the load of the in-browser model. The panel shows no message.
  */
 export type EngineErrorKind =
   'key' | 'limit' | 'blocked' | 'offline' | 'refused' | 'no-gpu' | 'server' | 'cancelled';

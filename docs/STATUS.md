@@ -4,6 +4,22 @@ Last update: 2026-12-27
 
 ## Done
 
+- The rest of the fourth code review (2026-12-27), each fix with a test that failed first:
+  - Replace from a backup writes the backup's text as a new change on top of the text on this device, so
+    the next sync does not undo the restore (`snapshots/packing.ts` `withContent`).
+  - A project delete from another device loses to a row of the project that the delete never saw. The row
+    and its project come back on both devices.
+  - A device that gets the file store (`VITE_FILES_URL`) reads every sync blob once more, so the files that
+    it skipped before arrive. Each device does this once, so the first sync after the switch costs more
+    egress.
+  - Viewing mode hides Replace, Replace all in project, Accept, Reject, the grammar fixes and Remove link.
+  - Find in project counts in the stored document of each item, as Replace all does. Struck words are not
+    found, and text in an equation or a citation is not counted. A hit opens at its own match.
+  - A change of the project templates builds the open editor again, so the / menu and the writer's keys
+    show the new tools.
+  - The sleep timer fade goes on to silence when the sound changes or read aloud starts.
+  - A worker answers each call in turn.
+
 - The Vlo buddy extension 1.0.0, ready for the Chrome Web Store (2026-12-27, ADR 0024):
   - The extension no longer runs on all sites. It asks for one site when the writer marks a page there, and it
     gives the access back when the last mark of the site goes.
@@ -410,16 +426,6 @@ Last update: 2026-12-27
 - The Vlo buddy extension waits for the owner to submit it to the Chrome Web Store, and to decide on the Mac App
   Store (the Apple Developer Program). `docs/extension-setup.md`, part 4, has the steps. By hand: Google Docs in
   Chrome, and the Safari build on the MacBook Air.
-- From the fourth code review (2026-12-27), not fixed yet:
-  - Sync: Replace from a backup on a synced project is undone by the next sync, with no notice.
-  - Sync: a project delete from another device can remove a new item that that device never saw.
-  - Sync: when `VITE_FILES_URL` goes live, a device on an older build skips the files in R2 and never reads
-    them again. Fix this before the Worker's address goes in `.env`.
-  - Viewing mode: Replace, Accept and Reject and the grammar fixes still change the text.
-  - Find in project: the count and Replace all read different texts (struck words, equations, citations),
-    and a click on a hit in a poem can go to another match.
-  - The / menu and the writer's keys keep the templates from when the item opened.
-  - Small: the sleep timer fade stops when the sound changes; worker calls run at the same time, not in turn.
 - Phase 21: the owner runs migrations 0018 to 0024, in that order, before the pull request merges. Then the
   owner checks the Supabase Auth settings by hand: leaked password protection on, a sign-in code that expires
   in 10 minutes or less, the exact redirect URLs, and MFA for the owner's account. After some real use, check

@@ -23,11 +23,21 @@ interface ProjectFindProps {
   language: string | undefined;
   query: FindQuery;
   replacement: string;
+  /** False in viewing mode, so the list then has no Replace all. */
+  editable: boolean;
 }
 
 const plural = (n: number, one: string, many: string) => `${String(n)} ${n === 1 ? one : many}`;
 
-export function ProjectFind({ editor, itemId, projectId, language, query, replacement }: ProjectFindProps) {
+export function ProjectFind({
+  editor,
+  itemId,
+  projectId,
+  language,
+  query,
+  replacement,
+  editable,
+}: ProjectFindProps) {
   const navigate = useNavigate();
   const [hits, setHits] = useState<readonly ProjectHit[] | null>(null);
   const [asking, setAsking] = useState(false);
@@ -90,11 +100,11 @@ export function ProjectFind({ editor, itemId, projectId, language, query, replac
                   const first = hit.lines[0];
                   // The item is open here already, so its editor shows the words at once.
                   if (hit.item.id === itemId) {
-                    const match = first && findWords(editor.state.doc, first.match, first.block);
+                    const match = first && findWords(editor.state.doc, first.match, { nth: first.nth });
                     if (match) editor.chain().focus().setTextSelection(match).scrollIntoView().run();
                     return;
                   }
-                  if (first) showWordsOnOpen(hit.item.id, first.match, first.block);
+                  if (first) showWordsOnOpen(hit.item.id, first.match, { nth: first.nth });
                   void navigate(`/p/${projectId}?${new URLSearchParams({ item: hit.item.id }).toString()}`);
                 }}
               >
@@ -114,7 +124,7 @@ export function ProjectFind({ editor, itemId, projectId, language, query, replac
           ))}
         </ol>
       )}
-      {hits !== null && hits.length > 0 && !asking && (
+      {editable && hits !== null && hits.length > 0 && !asking && (
         <div>
           <Button
             variant="outline"
@@ -128,7 +138,7 @@ export function ProjectFind({ editor, itemId, projectId, language, query, replac
           </Button>
         </div>
       )}
-      {asking && (
+      {editable && asking && (
         <div
           role="group"
           aria-label="Replace all in project"

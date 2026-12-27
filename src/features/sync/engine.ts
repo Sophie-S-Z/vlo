@@ -28,7 +28,7 @@ import {
 } from './blobs';
 import { clockKey, onLocalChange, remoteTransaction, SYNC_TABLES } from './clock';
 import { filesReady, getFile, inFileStore, putFile, storedFile } from './files';
-import { mergeRows, type Version } from './merge';
+import { mergeRows, OWN_BLOB, type Version } from './merge';
 import {
   ACCOUNT_SYNC_PAUSED,
   dropped,
@@ -117,16 +117,6 @@ async function dropBlobs({ space, keys }: Sync, names: string[]): Promise<void> 
     call('sync_drop', space, { p_device: space.deviceId, p_key: await blobKey(keys, name) }),
   );
 }
-
-/**
- * The rows that go in a blob of their own, by table, so a few large ones cannot pass the relay's blob
- * limit: research files, images and the Yjs state of item versions.
- */
-const OWN_BLOB: Partial<Record<Version['table'], string>> = {
-  research: 'file',
-  itemVersions: 'version',
-  images: 'image',
-};
 
 /** The name of the blob of an item's text, a research file or a version, or null for a row with no blob. */
 const blobName = (v: Pick<Version, 'table' | 'id'>) => {
@@ -240,9 +230,11 @@ const seenId = (b: Seen) => `${b.device} ${b.key} ${b.at}`;
  * payload. A read goes on only when the relay stopped it at its limit.
  */
 async function listNew(space: SyncSpace): Promise<{ listed: Listed[]; seen: Seen[] }> {
-  let since = space.cursor === '' ? null : new Date(Date.parse(space.cursor) - OVERLAP).toISOString();
-  // A device with no cursor reads everything again, so it names nothing as seen.
-  const seen = new Map((space.cursor === '' ? [] : (space.seen ?? [])).map((b) => [seenId(b), b]));
+  // A device that skipped the files of the store before reads everything again once (`files`).
+  const restart = space.cursor === '' || (filesReady() && space.files !== true);
+  let since = restart ? null : new Date(Date.parse(space.cursor) - OVERLAP).toISOString();
+  // A device that reads everything again names nothing as seen.
+  const seen = new Map((restart ? [] : (space.seen ?? [])).map((b) => [seenId(b), b]));
   const listed: Listed[] = [];
   for (;;) {
     const page = await call<Listed[]>('sync_list', space, {
@@ -474,6 +466,7 @@ async function pull(sync: Sync, since: number): Promise<Omit<SyncResult, 'pushed
     seen,
     names,
     resend: [...new Set(resend)],
+    files: filesReady(),
   });
   return { pulled: taken + merged };
 }
