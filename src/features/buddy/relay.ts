@@ -1,5 +1,6 @@
 import { db } from '@/lib/db';
 import { addElsewhere, ELSEWHERE_DAY_CAP } from './elsewhere';
+import type { BuddyChoice } from './scene';
 
 /*
  * The page side of the relay (design 8.5). The extension's content script on Vlo's own page posts the counts
@@ -46,6 +47,10 @@ export const postHost = (on: boolean) => {
 };
 export const postAck = (id: string) => {
   post({ type: 'ack', id });
+};
+/** Gives the extension the writer's buddy and its room, so the menu and the writing pages show the same. */
+export const postLook = (look: BuddyChoice) => {
+  post({ type: 'look', look });
 };
 
 const TAKEN_KEY = 'vlo:buddy-batches';

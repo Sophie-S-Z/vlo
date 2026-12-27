@@ -1,3 +1,4 @@
+import { readChoice, type BuddyChoice } from '@/features/buddy/scene';
 import { ack, addWords, nextBatch, todayWords } from './ledger';
 import type { Mark } from './marks';
 import type { MarkAnswer, PopupState, ToWorker } from './messages';
@@ -16,6 +17,15 @@ async function value<T>(key: string, empty: T): Promise<T> {
 }
 const marks = () => value<Record<string, Mark>>('marks', {});
 const host = () => value<{ tabId: number; windowId: number } | null>('host', null);
+const look = () => value<BuddyChoice | null>('look', null);
+const onPage = () => value('onPage', true);
+
+/** Each page checks its mark, the pause and the buddy again. */
+async function tellPages() {
+  for (const tab of await chrome.tabs.query({}))
+    if (tab.id !== undefined)
+      await chrome.tabs.sendMessage(tab.id, { type: 'mark-changed' }).catch(() => undefined);
+}
 
 /** Sends the waiting words to the buddy tab. The tab acks the batch after it writes it. */
 async function deliver() {
@@ -36,6 +46,8 @@ async function answer(message: ToWorker, sender: chrome.runtime.MessageSender): 
       const reply: MarkAnswer = {
         mark: message.key === null ? null : (all[message.key] ?? null),
         paused: await value('paused', false),
+        look: await look(),
+        onPage: await onPage(),
       };
       return reply;
     }
@@ -63,6 +75,8 @@ async function answer(message: ToWorker, sender: chrome.runtime.MessageSender): 
       const reply: PopupState = {
         mark: message.key === null ? null : (all[message.key] ?? null),
         paused: await value('paused', false),
+        look: await look(),
+        onPage: await onPage(),
         today: await todayWords(store, message.day),
         marks: all,
       };
@@ -79,12 +93,21 @@ async function answer(message: ToWorker, sender: chrome.runtime.MessageSender): 
     }
     case 'pause': {
       await store.set({ paused: message.paused });
-      // Each page checks its mark and the pause again, so a page that opened during the pause counts now.
-      for (const tab of await chrome.tabs.query({}))
-        if (tab.id !== undefined)
-          await chrome.tabs.sendMessage(tab.id, { type: 'mark-changed' }).catch(() => undefined);
+      // A page that opened during the pause counts now.
+      await tellPages();
       return undefined;
     }
+    case 'look': {
+      const next = readChoice(message.look);
+      if (!next || JSON.stringify(next) === JSON.stringify(await look())) return undefined;
+      await store.set({ look: next });
+      await tellPages();
+      return undefined;
+    }
+    case 'on-page':
+      await store.set({ onPage: message.on });
+      await tellPages();
+      return undefined;
     case 'open-buddy': {
       const tab = await host();
       const shown =

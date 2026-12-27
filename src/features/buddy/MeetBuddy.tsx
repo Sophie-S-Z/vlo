@@ -4,15 +4,13 @@ import { Button } from '@/ui/button';
 import { cn } from '@/ui/cn';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
-import { BUDDIES, buddyOf, type BuddyId } from './buddies';
+import { BUDDIES, buddyOf, cleanName, NAME_MAX, type BuddyId } from './buddies';
 import { BuddySprite } from './BuddySprite';
-import { cleanName, NAME_MAX, setBuddySettings, type BuddySettings } from './settings';
-
-const TONE_NAMES = ['Light', 'Medium light', 'Medium deep', 'Deep'];
-const TONE_SWATCH = ['#f3cfb0', '#d9a074', '#a8693f', '#6b4127'];
+import { setBuddySettings, type BuddySettings } from './settings';
+import { sceneOf, useCareer } from './works';
 
 /**
- * The first meeting (design 8.2a): the writer picks one of the six buddies, then names it. Vlo suggests no
+ * The first meeting (design 8.2a): the writer picks one of the five buddies, then names it. Vlo suggests no
  * name. It sits in the page, not in a dialog, so it also works in the always-on-top window.
  */
 export function MeetBuddy({
@@ -25,12 +23,11 @@ export function MeetBuddy({
   onLater: () => void;
 }) {
   const id = useId();
-  const [buddy, setBuddy] = useState<BuddyId>(settings.buddy ?? 'poet');
-  const [tone, setTone] = useState(settings.tone);
+  const [buddy, setBuddy] = useState<BuddyId>(settings.buddy ?? 'bunny');
   const [step, setStep] = useState<'pick' | 'name'>('pick');
   const [name, setName] = useState(settings.name);
   const chosen = buddyOf(buddy);
-  const shownTone = tone < chosen.tones ? tone : 0;
+  const career = useCareer();
   const clean = cleanName(name);
   const nameField = useRef<HTMLInputElement>(null);
 
@@ -47,7 +44,7 @@ export function MeetBuddy({
         </h2>
         <p className="text-sm text-muted">
           {step === 'pick'
-            ? 'Your buddy types when you type, and naps when you stop. Pick the one that you like.'
+            ? 'Your buddy writes when you write, and dozes when you stop. Pick the one that you like.'
             : `Give ${chosen.label.replace(/^The /, 'the ')} a name. You can change it later.`}
         </p>
       </header>
@@ -60,57 +57,30 @@ export function MeetBuddy({
             onValueChange={(value) => {
               setBuddy(value as BuddyId);
             }}
-            className="grid grid-cols-3 gap-2"
+            className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2"
           >
             {BUDDIES.map((b) => (
               <RadioGroup.Item
                 key={b.id}
                 value={b.id}
-                aria-label={`${b.label}: ${b.looks}`}
+                aria-label={`${b.label}: ${b.looks}. ${b.writes}`}
                 className={cn(
-                  'grid justify-items-center gap-1.5 rounded-[var(--radius-card)] border border-rule p-2 text-sm transition-colors duration-(--dur-micro)',
+                  'grid content-start justify-items-center gap-1.5 rounded-[var(--radius-card)] border border-rule p-2 text-sm transition-colors duration-(--dur-micro)',
                   'hover:border-muted data-[state=checked]:border-text data-[state=checked]:bg-surface',
                 )}
               >
                 <BuddySprite
-                  buddy={b.id}
-                  tone={b.tones > shownTone ? shownTone : 0}
+                  scene={sceneOf(career, b.id)}
                   name={b.label}
                   mood={b.id === buddy ? 'typing' : 'idle'}
-                  size={64}
+                  view="desk"
                   decorative
                 />
-                <span className="font-medium capitalize">{b.label.replace(/^The /, '')}</span>
+                <span className="font-medium first-letter:uppercase">{b.label.replace(/^The /, '')}</span>
+                <span className="text-xs text-muted">{b.writes}</span>
               </RadioGroup.Item>
             ))}
           </RadioGroup.Root>
-
-          {chosen.tones > 1 && (
-            <div className="grid gap-2">
-              <p id={`${id}-tone`} className="text-sm font-medium">
-                Skin tone
-              </p>
-              <RadioGroup.Root
-                aria-labelledby={`${id}-tone`}
-                value={String(shownTone)}
-                onValueChange={(value) => {
-                  setTone(Number(value));
-                }}
-                className="flex gap-2"
-              >
-                {TONE_NAMES.map((toneName, i) => (
-                  <RadioGroup.Item
-                    key={toneName}
-                    value={String(i)}
-                    aria-label={toneName}
-                    className="grid size-11 place-items-center rounded-full border border-rule data-[state=checked]:border-text data-[state=checked]:ring-2 data-[state=checked]:ring-text/20"
-                  >
-                    <span className="size-7 rounded-full" style={{ background: TONE_SWATCH[i] }} />
-                  </RadioGroup.Item>
-                ))}
-              </RadioGroup.Root>
-            </div>
-          )}
 
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -131,12 +101,12 @@ export function MeetBuddy({
           onSubmit={(event) => {
             event.preventDefault();
             if (clean === null) return;
-            setBuddySettings({ buddy, tone: shownTone, name: clean });
+            setBuddySettings({ buddy, name: clean });
             onDone();
           }}
         >
           <div className="justify-self-center">
-            <BuddySprite buddy={buddy} tone={shownTone} name={chosen.label} mood="cheer" size={128} />
+            <BuddySprite scene={sceneOf(career, buddy)} name={chosen.label} mood="cheer" view="room" />
           </div>
           <div className="grid gap-2">
             <Label htmlFor={`${id}-name`}>What is your buddy&apos;s name?</Label>

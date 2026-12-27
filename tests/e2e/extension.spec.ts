@@ -65,7 +65,7 @@ test('words on a marked page reach the buddy, and other pages and passwords coun
     .click();
   await expect(vlo.getByRole('heading', { level: 2, name: 'Scene 1' })).toBeVisible();
   await vlo.goto('/buddy');
-  await vlo.getByRole('radio', { name: /^The robot/ }).click();
+  await vlo.getByRole('radio', { name: /^The kitten/ }).click();
   await vlo.getByRole('button', { name: 'Next' }).click();
   await vlo.getByRole('textbox', { name: "What is your buddy's name?" }).fill('Bolt');
   await vlo.getByRole('button', { name: 'Done' }).click();
@@ -78,17 +78,22 @@ test('words on a marked page reach the buddy, and other pages and passwords coun
   await essay.getByLabel('Password').pressSequentially('not these words ');
   await essay.frameLocator('#frame').locator('body').pressSequentially('four five ');
   await expect(fromPages).toHaveText('5', { timeout: 15_000 });
+  // The buddy sits in a corner of the marked page.
+  await expect(essay.locator('vlo-buddy')).toHaveCount(1);
 
   const other = await context.newPage();
   await other.goto(OTHER);
   await other.getByRole('textbox', { name: 'Essay' }).pressSequentially('six seven eight ');
   await other.waitForTimeout(4_000);
   await expect(fromPages).toHaveText('5');
+  await expect(other.locator('vlo-buddy')).toHaveCount(0);
 
   const id = new URL(worker.url()).host;
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${id}/popup.html`);
   await expect(popup.locator('#today')).toHaveText('5');
+  // The buddy of the Vlo page also shows in the menu, with its name.
+  await expect(popup.getByRole('img', { name: 'Bolt, your writing buddy' })).toBeVisible();
   await expect(popup.getByRole('listitem')).toContainText('writing.example/essay');
   await popup.getByRole('button', { name: 'Remove writing.example/essay' }).click();
   await expect(popup.getByText('No page is marked yet.')).toBeVisible();

@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/ui/cn';
-import { buddyFrames, buddyOf, SIZE, type BuddyId, type Mood } from './buddies';
-
-/** The wall behind the desk, the same in every theme. */
-const SCENE_WALL = '#d8dce8';
+import { actionAt, drawScene, TICK_MS, VIEWS, type Mood, type Scene, type View } from './scene';
 
 const STATE_TEXT: Record<Mood, string> = {
-  idle: 'is waiting',
-  typing: 'is typing',
+  idle: 'is resting',
+  typing: 'is writing',
   sleeping: 'is asleep',
   cheer: 'is happy',
 };
-/** Typing steps fast, so quick typing makes a quick buddy. The other moods breathe slowly. */
-const STEP_MS: Record<Mood, number> = { idle: 1_800, typing: 160, sleeping: 900, cheer: 300 };
+/** A still frame for Calm mode and for less motion. */
+const STILL_TICK = 3;
 
 /** True when the writer asked for less motion: Calm mode or the system setting. */
 function stillIn(view: Window | null): boolean {
@@ -24,70 +21,72 @@ function stillIn(view: Window | null): boolean {
 }
 
 /**
- * The buddy's picture: a 32 by 32 canvas on its own scene card, scaled with crisp pixels. The card keeps
- * the same colors in every theme, so the art always has its contrast.
+ * The buddy at its desk, scaled with crisp pixels. The room keeps the same colors in every theme, so the art
+ * always has its contrast. `showWord` adds what the buddy does, such as "Humming", under the picture.
  */
 export function BuddySprite({
-  buddy,
-  tone,
+  scene,
   name,
   mood,
-  size,
+  view,
+  scale = 3,
+  still = false,
   decorative = false,
+  showWord = false,
   className,
 }: {
-  buddy: BuddyId;
-  tone: number;
+  scene: Scene;
   name: string;
   mood: Mood;
-  /** The width and height in CSS pixels. */
-  size: number;
+  view: View;
+  /** The CSS pixels of one pixel of the art. */
+  scale?: number;
+  /** One frame with no motion, for a small preview. */
+  still?: boolean;
   /** A picture inside a control that has its own label: screen readers skip it. */
   decorative?: boolean;
+  showWord?: boolean;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [step, setStep] = useState(0);
-  const frames = buddyFrames(buddy)[mood];
+  const [t, setTick] = useState(STILL_TICK);
+  const { buddy, room, outfit, books, share } = scene;
+  const { w, h } = VIEWS[view];
 
   useEffect(() => {
-    const view = canvas.current?.ownerDocument.defaultView ?? null;
-    if (stillIn(view) || frames.length < 2) return;
+    if (still || stillIn(canvas.current?.ownerDocument.defaultView ?? null)) return;
     const timer = setInterval(() => {
-      setStep((n) => n + 1);
-    }, STEP_MS[mood]);
+      setTick((n) => n + 1);
+    }, TICK_MS);
     return () => {
       clearInterval(timer);
     };
-  }, [frames, mood]);
+  }, [still]);
 
   useEffect(() => {
     const context = canvas.current?.getContext('2d');
-    const view = canvas.current?.ownerDocument.defaultView ?? null;
-    const frame = frames[stillIn(view) ? 0 : step % frames.length];
-    if (!context || !frame) return;
-    const palette = buddyOf(buddy).palette(tone);
-    context.clearRect(0, 0, SIZE, SIZE);
-    frame.forEach((row, y) => {
-      for (let x = 0; x < SIZE; x++) {
-        const color = palette[row.charAt(x)];
-        if (!color) continue;
-        context.fillStyle = color;
-        context.fillRect(x, y, 1, 1);
-      }
-    });
-  }, [buddy, tone, frames, step]);
+    if (context) drawScene(context, { buddy, room, outfit, books, share }, view, mood, t);
+  }, [buddy, room, outfit, books, share, view, mood, t]);
 
-  return (
+  const picture = (
     <canvas
       ref={canvas}
-      width={SIZE}
-      height={SIZE}
+      width={w}
+      height={h}
       {...(decorative
         ? { 'aria-hidden': true }
         : { role: 'img', 'aria-label': `${name} ${STATE_TEXT[mood]}` })}
-      className={cn('rounded-[6px] shadow-[inset_0_0_0_1px_rgb(43_34_53/0.18)]', className)}
-      style={{ width: size, height: size, imageRendering: 'pixelated', background: SCENE_WALL }}
+      className={cn('max-w-full rounded-[6px]', className)}
+      style={{ width: w * scale, aspectRatio: `${String(w)} / ${String(h)}`, imageRendering: 'pixelated' }}
     />
+  );
+  if (!showWord) return picture;
+  return (
+    <figure className="m-0 grid justify-items-center gap-1.5">
+      {picture}
+      <figcaption aria-hidden="true" className="text-sm font-medium text-muted">
+        {actionAt(buddy, mood, t).word}
+      </figcaption>
+    </figure>
   );
 }

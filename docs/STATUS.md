@@ -10,6 +10,20 @@ Last update: 2026-12-27
   caret back. The caret now moves on the click (`handleClick`), after ProseMirror records it. This was the
   cause of the Chromium failure of the library test "Continue writing ... where the writer left it". A
   new test in `editor-tools.spec.ts` checks Home at once after a click under the text.
+- Phase 22, part 2: new buddies with their own works (2026-12-27, `docs/plans/phase-22-part-2.md`, ADR 0023):
+  - Five cute buddies at a small desk: a bunny with one floppy ear, a calico kitten, a honey bear cub in a
+    slate scarf, a round little ghost and a penguin. The people and the robot are gone. A writer who had one
+    of them gets a new buddy with the same name.
+  - The buddy types in a loop while the writer types. While the writer rests, it has six small habits of its
+    own, such as "Frolicking" or "Dreaming of fish". Calm mode and less motion show a still picture.
+  - Each buddy writes its own poems, stories and essays. The words of the writer in Vlo and on writing pages
+    move the work. The title is a surprise until the work is finished. Then the buddy cheers and shows a
+    small cover with the title, the first line and the word count.
+  - The new Works panel has the shelf and the shop: six rooms and six outfits, for coins or for a number of
+    finished works. The state is `vlo:buddy-works` in `localStorage`.
+  - The editor corner, the pop-out window, the extension menu and the marked pages show the same buddy, room
+    and outfit. The extension menu can turn off the buddy on pages.
+  - Privacy page version 26. Help version 38. No migration, no new package. `BACKUP_VERSION` stays at 17.
 - Package fixes for the CI audit step (2026-12-27). parse5 goes to 8.1.1 (high advisory GHSA-wp8c-jm64-5g84),
   and Vite goes from 8.4.4 to 8.4.6 (Rolldown 1.6.0). `npm audit --audit-level=high` passes again. Ten
   moderate advisories stay: they need typescript-eslint 8.77.0, or a vite-plugin-pwa downgrade to 1.1.0.
