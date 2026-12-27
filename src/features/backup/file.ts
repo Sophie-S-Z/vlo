@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import * as Y from 'yjs';
 import { isPoemForm } from '@/features/craft/forms';
 import { isDate } from '@/features/timeline/dates';
+import { cleanShared, isEmptyBuddy, type SharedBuddy } from '@/features/buddy/shared';
 import { DOC_SCHEMA, docSchema } from '@/features/editor/docSchema';
 import { cleanAnchor, cleanItemId } from '@/features/editor/format/itemLink';
 import { cleanParagraphStyles } from '@/features/editor/format/paragraphStyles';
@@ -146,6 +147,8 @@ export interface Backup {
   views: ViewRows;
   /** The series of the book and its shared Codex entries (F59), when the book is in one. */
   series?: { row: Series; codex: CodexEntry[] };
+  /** The writer's buddy (ADR 0025). An import joins it with the buddy on the device. */
+  buddy?: SharedBuddy;
 }
 
 const KINDS: readonly ItemKind[] = ['part', 'chapter', 'scene', 'memory', 'poem', 'page', 'script', 'note'];
@@ -192,6 +195,7 @@ export async function writeBackup(backup: Backup): Promise<Uint8Array> {
     images: backup.images.map((i) => i.info),
     ...backup.views,
     ...(backup.series ? { series: backup.series.row, seriesCodex: backup.series.codex } : {}),
+    ...(backup.buddy ? { buddy: backup.buddy } : {}),
   };
   zip.file('project.json', JSON.stringify(manifest, null, 2));
   // The readable copy of an item points at each image file of the backup.
@@ -735,6 +739,7 @@ export async function readBackup(bytes: Uint8Array): Promise<Backup> {
     images.push({ info, data: data.slice().buffer });
   }
 
+  const buddy = manifest.buddy === undefined ? null : cleanShared(manifest.buddy);
   return {
     createdAt: typeof manifest.createdAt === 'number' ? manifest.createdAt : 0,
     project,
@@ -750,6 +755,8 @@ export async function readBackup(bytes: Uint8Array): Promise<Backup> {
     images,
     views,
     ...(manifest.series === undefined ? {} : { series: checkSeries(manifest, project.id) }),
+    // A damaged buddy cleans to an empty one, which the import skips, so it never stops the writing.
+    ...(buddy && !isEmptyBuddy(buddy) ? { buddy } : {}),
   };
 }
 

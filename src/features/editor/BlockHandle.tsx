@@ -2,7 +2,7 @@ import type { Editor } from '@tiptap/core';
 import DragHandle from '@tiptap/extension-drag-handle-react';
 import type { Mark, Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { NodeSelection, Selection } from '@tiptap/pm/state';
-import { Copy, GripVertical, MoveDown, MoveUp, Trash2 } from 'lucide-react';
+import { Copy, GripVertical, Link2, MoveDown, MoveUp, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import {
   DropdownMenu,
@@ -14,7 +14,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/ui/dropdown-menu';
-import { runCommand } from './commands/editorBus';
+import { paragraphLink, runCommand } from './commands/editorBus';
+import { tokenOfPosition } from './lastPlace';
 import { COMMANDS, styleCommand } from './commands/registry';
 import { useParagraphStyles } from './format/paragraphStyleStore';
 import { IMAGE } from '@/features/images/attrs';
@@ -81,7 +82,16 @@ interface Target {
   pos: number;
 }
 
-export function BlockHandle({ editor }: { editor: Editor }) {
+export function BlockHandle({
+  editor,
+  itemId,
+  onNote,
+}: {
+  editor: Editor;
+  itemId: string | undefined;
+  /** Shows a quiet line over the text, such as after a copied link. */
+  onNote: (text: string) => void;
+}) {
   const [target, setTarget] = useState<Target | null>(null);
   const [open, setOpen] = useState(false);
   const styles = useParagraphStyles();
@@ -113,6 +123,19 @@ export function BlockHandle({ editor }: { editor: Editor }) {
   const turns = target !== null && !target.node.isAtom;
   // A paragraph or a heading can take a paragraph style (Phase 19, Task E2).
   const styled = target !== null && target.node.isTextblock && styles.length > 0;
+  // A link opens the item with the caret at the start of the block (Phase 23, Task E2).
+  const copyLink = (block: Target) => {
+    const token = itemId === undefined ? null : tokenOfPosition(editor, block.pos + 1);
+    if (itemId === undefined || token === null) return;
+    navigator.clipboard.writeText(paragraphLink(itemId, token)).then(
+      () => {
+        onNote('Link copied. It opens this item at this paragraph.');
+      },
+      () => {
+        onNote('Vlo could not copy the link. The browser refused it.');
+      },
+    );
+  };
 
   return (
     <DragHandle
@@ -225,6 +248,12 @@ export function BlockHandle({ editor }: { editor: Editor }) {
               <MoveDown aria-hidden="true" className="size-4" />
               Move down
             </DropdownMenuItem>
+            {itemId !== undefined && (
+              <DropdownMenuItem onSelect={act(copyLink)}>
+                <Link2 aria-hidden="true" className="size-4" />
+                Copy link to this paragraph
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onSelect={act((block) => {

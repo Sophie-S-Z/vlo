@@ -1,6 +1,6 @@
 # Vlo privacy
 
-Version 28, 27 December 2026. The app shows these words at `/privacy` (`src/features/policy/privacy.ts`). A unit test keeps this file and the page the same. The page also lists the hosts that the network module allows for each purpose (`HOSTS` in `src/lib/net.ts`).
+Version 29, 27 December 2026. The app shows these words at `/privacy` (`src/features/policy/privacy.ts`). A unit test keeps this file and the page the same. The page also lists the hosts that the network module allows for each purpose (`HOSTS` in `src/lib/net.ts`).
 
 ## What stays on this device
 
@@ -14,7 +14,7 @@ Version 28, 27 December 2026. The app shows these words at `/privacy` (`src/feat
 - A provider key stays in memory until you close the tab, unless you save it on this device with a passphrase. It goes only to its own provider.
 - The key of each share link stays in the link and on this device. A backup file leaves out the key and the owner token.
 - The network log stays in this browser.
-- Your writing buddy, its name, its works and its coins stay in this browser. The buddy counts your words, and it never reads them.
+- Your writing buddy, its name, its works and its coins stay in this browser. A backup file holds them too, and sync takes them encrypted to your other devices. The buddy counts your words, and it never reads them.
 - The Vlo buddy browser extension runs only on the sites that you allow, and only after you agree on its welcome page. It counts keys and words only on the pages that you mark as creative writing or an essay. It keeps the word and character counts, the addresses of the marked pages, and your buddy with its name, room, outfit, progress, place and size in the browser. It gives the counts only to your open Vlo tab. It never keeps or sends your text, and it makes no network request. Its use of data follows the Chrome Web Store User Data Policy, with the Limited Use rules.
 - Vlo loads no third-party script, font, analytics or tracking pixel. You need no account to write. An account is only for sync between your devices and for your profile.
 
@@ -54,7 +54,7 @@ Up to 6 short phrases from the open item. A phrase that holds a private name sta
 
 Only after you turn on sync, on the Account page or in Settings, and only between the devices that you sign in on or pair.
 
-Your projects, encrypted in the browser: the text, the binder, the planning tables, and research files and images up to 2 MB each. Snapshots, sound files, the recordings of a memory, the network log and share links stay on each device. With a pairing link, only your devices have the key, and the server sees sizes, times and a random id for each device, never a title or a word. With an account, your account keeps the key on the server too. The encrypted research files, images and saved versions go to Cloudflare R2 through a Cloudflare Worker of Vlo, and the sync server keeps only their ids and sizes. A copy that no device uses leaves R2 within about 2 days. When you set up sync, the server keeps a scrambled key of your internet address for 1 day to stop spam, never the address itself.
+Your projects, encrypted in the browser: the text, the binder, the planning tables, your writing buddy with its works and coins, and research files and images up to 2 MB each. Snapshots, sound files, the recordings of a memory, the network log and share links stay on each device. With a pairing link, only your devices have the key, and the server sees sizes, times and a random id for each device, never a title or a word. With an account, your account keeps the key on the server too. The encrypted research files, images and saved versions go to Cloudflare R2 through a Cloudflare Worker of Vlo, and the sync server keeps only their ids and sizes. A copy that no device uses leaves R2 within about 2 days. When you set up sync, the server keeps a scrambled key of your internet address for 1 day to stop spam, never the address itself.
 
 ### Sprint rooms
 

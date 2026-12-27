@@ -4,6 +4,7 @@ import type { HeadingRef } from '@/features/editor/format/itemLink';
 import type { ParagraphStyle } from '@/features/editor/format/paragraphStyles';
 import { clock } from './clock';
 import { CLOCK_TABLE, syncClockMiddleware, type ClockEntry } from '@/features/sync/clock';
+import type { BuddyRow } from '@/features/buddy/shared';
 import { LIBRARY } from './library';
 import { recountItems } from './wordcount';
 
@@ -696,6 +697,8 @@ export class VloDb extends Dexie {
   series!: Table<Series, string>;
   sources!: Table<Source, string>;
   images!: Table<ImageFile, string>;
+  /** The writer's buddy, one row with the id `buddy` (ADR 0025). */
+  buddy!: Table<BuddyRow, string>;
 
   constructor(name = 'vlo') {
     super(name);
@@ -765,6 +768,8 @@ export class VloDb extends Dexie {
       });
     // Version 15 (Phase 16, Task G1): the images in the text. A new table only.
     this.version(15).stores({ images: 'id, projectId' });
+    // Version 16 (Phase 23, Task A2): the buddy that goes with the writer. A new table only.
+    this.version(16).stores({ buddy: 'id' });
     this.use(syncClockMiddleware);
   }
 }

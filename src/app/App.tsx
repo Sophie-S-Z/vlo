@@ -26,6 +26,18 @@ export function App() {
       stop?.();
     };
   }, [syncing]);
+  // The buddy goes into the library, so the backup and sync carry it (ADR 0025).
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let ended = false;
+    void import('@/features/buddy/keeper').then(({ startKeeper }) => {
+      if (!ended) stop = startKeeper();
+    });
+    return () => {
+      ended = true;
+      stop?.();
+    };
+  }, []);
   // A signed-in device with no sync turns on the account's sync (decision A1), as after a sign-in. The
   // check stops at once when the writer paused sync here or syncs with a pairing link.
   const signedIn = useLiveQuery(async () => (await readSession().catch(() => null)) !== null);

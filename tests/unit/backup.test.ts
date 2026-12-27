@@ -9,6 +9,8 @@ import { BACKUP_VERSION, BackupError, backupFileName, writeBackup } from '@/feat
 import { backupDue, backupLabel, daysBetween } from '@/features/backup/reminder';
 import { safariDevice } from '@/features/backup/safari';
 import { DEFAULT_BOOK } from '@/features/book/book';
+import { cleanShared } from '@/features/buddy/shared';
+import { coinsOf } from '@/features/buddy/works';
 import { addEntry } from '@/features/codex/codex';
 import { sceneKey } from '@/features/codex/continuity';
 import { DOC_SCHEMA } from '@/features/editor/docSchema';
@@ -411,6 +413,41 @@ describe('Backup round trip', () => {
     expect(await db.projects.count()).toBe(1);
     const names = (await indexedDB.databases()).map((d) => d.name).filter((n) => n?.startsWith('vlo-item-'));
     expect(names.sort()).toEqual(scenes.map((s) => `vlo-item-${s.id}`).sort());
+  });
+});
+
+describe('The buddy in a backup (ADR 0025)', () => {
+  const buddy = (earned: Record<string, number>, name = 'Clover', namedAt = 1) =>
+    cleanShared({ buddy: 'bunny', name, namedAt, career: { earned } });
+
+  test('a backup holds the buddy, and an import joins it with the buddy here', async () => {
+    const { project } = await novelWithText();
+    await db.buddy.put({ id: 'buddy', ...buddy({ 'work:bunny:0': 30, gift: 10 }) });
+    const { bytes } = await backUpProject(project.id, { music: false });
+    const backup = await readBackup(bytes);
+    expect(backup.buddy).toEqual(buddy({ 'work:bunny:0': 30, gift: 10 }));
+
+    await db.buddy.put({ id: 'buddy', ...buddy({ 'work:bunny:0': 30, other: 40 }, 'Pip', 5) });
+    await importBackup(backup, 'copy');
+    const row = await db.buddy.get('buddy');
+    expect(row?.name).toBe('Pip');
+    expect(row && coinsOf(row.career)).toBe(80);
+  });
+
+  test('a backup with no buddy, or a damaged one, opens and leaves the buddy here as it was', async () => {
+    const { project } = await novelWithText();
+    const { bytes } = await backUpProject(project.id, { music: false });
+    const zip = await JSZip.loadAsync(bytes);
+    const manifest = JSON.parse((await zip.file('project.json')?.async('string')) ?? '{}') as Record<
+      string,
+      unknown
+    >;
+    expect(manifest.buddy).toBeUndefined();
+    zip.file('project.json', JSON.stringify({ ...manifest, buddy: { buddy: 'dragon', career: 'x' } }));
+    const damaged = await readBackup(await zip.generateAsync({ type: 'uint8array' }));
+    await db.buddy.put({ id: 'buddy', ...buddy({ gift: 25 }) });
+    await importBackup(damaged, 'copy');
+    expect(await db.buddy.get('buddy')).toEqual({ id: 'buddy', ...buddy({ gift: 25 }) });
   });
 });
 

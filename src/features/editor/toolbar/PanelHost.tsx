@@ -211,19 +211,21 @@ export function PanelHost({
 }) {
   const request = usePanelRequest();
   const mine = request?.editor === editor ? request : null;
-  const popover = mine && !DIALOGS.includes(mine.panel) ? mine : null;
+  const sheet = mine?.sheet === true ? mine : null;
+  const popover = mine && !sheet && !DIALOGS.includes(mine.panel) ? mine : null;
   const anchor = useMemo(() => (popover ? measurable(editor, popover.anchor) : null), [editor, popover]);
   const keyboard = useMathKeyboard();
   const styleMode = mine?.panel === 'style-new' ? 'new' : mine?.panel === 'style-edit' ? 'edit' : null;
 
   // The selected text stays marked while the panel has focus, so the writer sees what the panel changes.
+  const held = popover ?? sheet;
   useEffect(() => {
-    if (!popover || editor.isDestroyed) return;
+    if (!held || editor.isDestroyed) return;
     editor.view.dispatch(editor.state.tr.setMeta(heldKey, { hold: true }));
     return () => {
       if (!editor.isDestroyed) editor.view.dispatch(editor.state.tr.setMeta(heldKey, { release: true }));
     };
-  }, [editor, popover]);
+  }, [editor, held]);
 
   // The panel closes with its editor.
   useEffect(
@@ -310,6 +312,39 @@ export function PanelHost({
           </PopoverContent>
         )}
       </Popover>
+      {/* A sheet from the bottom (Phase 23, Task E1). On close, the dialog gives the focus back to the count. */}
+      <Dialog
+        open={sheet !== null}
+        onOpenChange={(open) => {
+          if (!open) closePanel();
+        }}
+      >
+        {sheet && (
+          <DialogContent
+            className="top-auto bottom-0 left-0 max-h-[60dvh] w-full max-w-none translate-x-0 translate-y-0 rounded-b-none pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+            data-vlo-sheet=""
+          >
+            <DialogClose asChild>
+              <Button variant="ghost" aria-label="Close" className="absolute top-3 right-3 size-11 px-0">
+                <X aria-hidden="true" className="size-4" />
+              </Button>
+            </DialogClose>
+            <div className="grid gap-1 pr-12">
+              <DialogTitle>{PANEL_NAMES[sheet.panel]}</DialogTitle>
+              <DialogDescription className="sr-only">
+                The words of the comment stay marked above.
+              </DialogDescription>
+            </div>
+            <PanelBody
+              editor={editor}
+              panel={sheet.panel}
+              form={form}
+              language={language}
+              itemId={item?.id}
+            />
+          </DialogContent>
+        )}
+      </Dialog>
       <Dialog
         open={mine?.panel === 'shortcuts'}
         onOpenChange={(open) => {

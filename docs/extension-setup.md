@@ -84,7 +84,7 @@ Each store step costs money or makes the extension public, so do it only when yo
 ### Chrome Web Store, step by step
 
 Before you start: merge the pull request of this version, and open https://vlo-eight.vercel.app/privacy. It must
-show version 28 or later, because the store's reviewer reads it.
+show version 29 or later, because the store's reviewer reads it.
 
 1. Choose the Google account that will own the extension. You cannot change its email address later.
 2. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/two-step-verification) for that

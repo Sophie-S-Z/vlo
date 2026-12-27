@@ -10,7 +10,12 @@ import { useMediaQuery } from '@/app/useMediaQuery';
 import { Binder } from '@/features/binder/Binder';
 import { cardTransitionName, FROM_CARD } from '@/features/board/useBoard';
 import { STATUS_LABEL } from '@/features/binder/BinderItem';
-import { runCommand, showCommentOnOpen, useActiveEditor } from '@/features/editor/commands/editorBus';
+import {
+  runCommand,
+  showCommentOnOpen,
+  showPlaceOnOpen,
+  useActiveEditor,
+} from '@/features/editor/commands/editorBus';
 import { shortcutLabel } from '@/features/editor/commands/keys';
 import { commandsFor, keysOf } from '@/features/editor/commands/registry';
 import { openParagraphStyles } from '@/features/editor/format/paragraphStyleStore';
@@ -100,6 +105,11 @@ const ITEM_TOOLS: readonly { id: string; label: string; keywords: readonly strin
     keywords: ['rain', 'cafe', 'fire', 'noise', 'music', 'audio', 'headphones'],
   },
   {
+    id: 'target',
+    label: 'Set a word target…',
+    keywords: ['goal', 'words', 'aim', 'length', 'count'],
+  },
+  {
     id: 'timer',
     label: 'Start a session timer…',
     keywords: ['timer', 'stopwatch', 'pomodoro', 'session', 'minutes'],
@@ -187,20 +197,24 @@ export function ProjectPage() {
   const { projectId = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const state = useProject(projectId);
-  // A comment link (Phase 19, Task C1) opens its item at the thread, once.
+  // A comment link (Phase 19, Task C1) opens its item at the thread, once. A paragraph link (Phase 23,
+  // Task E2) opens it at the paragraph.
   const linkedItem = params.get('item');
   const linkedComment = params.get('comment');
+  const linkedPlace = params.get('at');
   useEffect(() => {
-    if (linkedItem === null || linkedComment === null) return;
-    showCommentOnOpen(linkedItem, linkedComment);
+    if (linkedItem === null || (linkedComment === null && linkedPlace === null)) return;
+    if (linkedComment !== null) showCommentOnOpen(linkedItem, linkedComment);
+    else if (linkedPlace !== null) showPlaceOnOpen(linkedItem, linkedPlace);
     setParams(
       (now) => {
         now.delete('comment');
+        now.delete('at');
         return now;
       },
       { replace: true },
     );
-  }, [linkedItem, linkedComment, setParams]);
+  }, [linkedItem, linkedComment, linkedPlace, setParams]);
   useDocumentTitle(
     state.status === 'ready'
       ? state.project.title

@@ -7,6 +7,8 @@ export interface BuddySettings {
   /** Null until the first meeting ends. */
   buddy: BuddyId | null;
   name: string;
+  /** When the writer chose the buddy and its name (ADR 0025). Zero for a choice from before Phase 23. */
+  namedAt: number;
   /** The writer saw the introduction and chose "Not now", so Vlo does not open it again. */
   introduced: boolean;
   /** The zoom of the buddy panel in percent, 75 to 200. */
@@ -34,6 +36,7 @@ const ZOOM_STEP = 25;
 const DEFAULTS: BuddySettings = {
   buddy: null,
   name: '',
+  namedAt: 0,
   introduced: false,
   zoom: 100,
   size: 'expanded',
@@ -70,6 +73,10 @@ export function cleanBuddySettings(raw: unknown): BuddySettings {
   return {
     buddy: BUDDIES.find((b) => b.id === id)?.id ?? null,
     name: typeof value.name === 'string' ? (cleanName(value.name) ?? '') : '',
+    namedAt:
+      typeof value.namedAt === 'number' && Number.isSafeInteger(value.namedAt) && value.namedAt > 0
+        ? value.namedAt
+        : 0,
     introduced: value.introduced === true,
     zoom:
       typeof value.zoom === 'number' && Number.isFinite(value.zoom) ? clampZoom(value.zoom) : DEFAULTS.zoom,
@@ -83,18 +90,19 @@ export function cleanBuddySettings(raw: unknown): BuddySettings {
   };
 }
 
-const store = localStore('vlo:buddy', cleanBuddySettings);
+/** The working copy on this device. The keeper (`keeper.ts`) copies its buddy and name to the library. */
+export const buddyStore = localStore('vlo:buddy', cleanBuddySettings);
 
 export function setBuddySettings(change: Partial<BuddySettings>): void {
-  store.set({ ...store.get(), ...change });
+  buddyStore.set({ ...buddyStore.get(), ...change });
 }
 
 /** True until the writer picks a buddy or chooses "Not now". */
 export function needsIntroduction(): boolean {
-  const { buddy, introduced } = store.get();
+  const { buddy, introduced } = buddyStore.get();
   return buddy === null && !introduced;
 }
 
 export function useBuddySettings(): BuddySettings {
-  return useLocalStore(store);
+  return useLocalStore(buddyStore);
 }

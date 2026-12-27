@@ -1,9 +1,10 @@
+import { cleanShared, mergeShared } from '@/features/buddy/shared';
 import { clockKey, type SyncTable } from './clock';
 
 /*
  * The merge of synced rows (decision R6, ADR 0008). Pure: no database, no clock. For each row the newer
  * change wins, except that a delete loses to an edit that it never saw. A project row also keeps the larger
- * word count of each day from both devices.
+ * word count of each day from both devices, and the buddy row joins both copies (ADR 0025).
  */
 
 /** A row as one device has it, with the time of its last change. No `row` means that a delete removed it. */
@@ -59,6 +60,14 @@ function withDays(winner: Version, a: Record<string, unknown>, b: Record<string,
   return { ...winner, row: { ...row, settings: { ...(row.settings as object), ...changed } } };
 }
 
+/** `winner` with both copies of the buddy joined, or `winner` itself when it has all of both. */
+function withBuddy(winner: Version, a: Record<string, unknown>, b: Record<string, unknown>): Version {
+  const joined = { id: 'buddy', ...mergeShared(cleanShared(a), cleanShared(b)) };
+  const row = winner.row ?? {};
+  if (JSON.stringify({ id: row.id, ...cleanShared(row) }) === JSON.stringify(joined)) return winner;
+  return { ...winner, row: joined };
+}
+
 export function mergeRows(local: ReadonlyMap<string, Version>, remote: readonly Version[]): Plan {
   const plan: Plan = { take: [], keep: [], revive: [] };
   for (const theirs of remote) {
@@ -75,10 +84,13 @@ export function mergeRows(local: ReadonlyMap<string, Version>, remote: readonly 
       continue;
     }
     const winner = !mine || theirs.at > mine.at ? theirs : mine;
+    const both = mine?.row && theirs.row ? ([mine.row, theirs.row] as const) : null;
     const next =
-      theirs.table === 'projects' && mine?.row && theirs.row
-        ? withDays(winner, mine.row, theirs.row)
-        : winner;
+      both && theirs.table === 'projects'
+        ? withDays(winner, ...both)
+        : both && theirs.table === 'buddy'
+          ? withBuddy(winner, ...both)
+          : winner;
     if (winner === theirs) plan.take.push(next);
     else if (next !== mine) plan.keep.push(next);
   }

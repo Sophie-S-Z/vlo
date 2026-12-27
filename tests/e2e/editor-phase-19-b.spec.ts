@@ -112,6 +112,49 @@ test('Alt-Shift-Up and the block handle move paragraphs', async ({ page, isMobil
   await expect(scene(page)).toBeFocused();
 });
 
+test('Copy link to this paragraph gives a link that opens the item at that paragraph', async ({
+  page,
+  context,
+  isMobile,
+  browserName,
+}) => {
+  test.skip(isMobile, 'The block handle needs a pointer.');
+  test.skip(browserName !== 'chromium', 'Only Chromium lets a test read the clipboard.');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await newNovel(page);
+  await write(page, [
+    'The harbour lights came on.',
+    'Mara counted them from the sea wall.',
+    'The tide turned.',
+  ]);
+  await scene(page).getByText('Mara counted them from the sea wall.').hover();
+  await page.getByRole('button', { name: 'Drag to move, or press for the block menu' }).click();
+  await page.getByRole('menuitem', { name: 'Copy link to this paragraph' }).click();
+  await expect(page.locator('[data-vlo-note-line]')).toHaveText(
+    'Link copied. It opens this item at this paragraph.',
+  );
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(link).searchParams.get('at')).toMatch(/^[\w-]+$/);
+  expect(link).not.toContain('Mara');
+
+  // A new line above the paragraph does not move the link.
+  await page.keyboard.press('ControlOrMeta+Home');
+  await page.keyboard.type('A first line.');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status').filter({ hasText: /Saved/ })).toHaveText('Saved');
+  await page.goto(link);
+  await expect(scene(page)).toBeFocused();
+  await expect
+    .poll(() =>
+      scene(page).evaluate((root) => {
+        const node = window.getSelection()?.anchorNode;
+        return root.contains(node ?? null) ? (node?.parentElement?.closest('p')?.textContent ?? '') : '';
+      }),
+    )
+    .toBe('Mara counted them from the sea wall.');
+  expect(new URL(page.url()).searchParams.get('at')).toBeNull();
+});
+
 test('find takes a pattern, gives its error, and finds in the whole project', async ({ page }) => {
   await newNovel(page);
   await write(page, ['Mira rows to the harbour.', 'The harbor waits.']);
