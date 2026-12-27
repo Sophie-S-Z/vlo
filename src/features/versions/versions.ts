@@ -36,7 +36,7 @@ export const BEFORE_TAKE = 'Before Use this';
 type Kind = EditorForm;
 type ItemRef = Pick<Item, 'id' | 'projectId'>;
 
-export class VersionError extends HistoryError {}
+class VersionError extends HistoryError {}
 
 export function activeName(item: Pick<Item, 'versionName'>): string {
   return item.versionName ?? MAIN;

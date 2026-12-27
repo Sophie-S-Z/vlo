@@ -50,7 +50,7 @@ export interface ReadSettings {
 }
 
 const SETTINGS_KEY = 'vlo:readAloud';
-export const READ_DEFAULTS: ReadSettings = { voice: NATURAL_DEFAULT, rate: 1 };
+const READ_DEFAULTS: ReadSettings = { voice: NATURAL_DEFAULT, rate: 1 };
 export const MIN_RATE = 0.5;
 export const MAX_RATE = 2;
 

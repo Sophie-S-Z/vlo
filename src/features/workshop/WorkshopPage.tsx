@@ -29,7 +29,7 @@ export interface TextItem {
 }
 
 /** The items that hold text, in binder order, with their stored text. It updates as the writer types. */
-export function useTextItems(project: Project | null, items: readonly Item[]): TextItem[] | undefined {
+function useTextItems(project: Project | null, items: readonly Item[]): TextItem[] | undefined {
   const ordered = useMemo(() => {
     if (!project) return [];
     const def = projectDef(project);

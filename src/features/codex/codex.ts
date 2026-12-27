@@ -22,8 +22,8 @@ export const CODEX_KINDS: readonly { id: CodexKind; label: string; heading: stri
 
 export const MAX_CODEX_NAME = 80;
 export const MAX_CODEX_NOTE = 5000;
-export const MAX_ALIASES = 20;
-export const MAX_CHANGES = 200;
+const MAX_ALIASES = 20;
+const MAX_CHANGES = 200;
 export const MAX_CHANGE_TEXT = 500;
 
 /**

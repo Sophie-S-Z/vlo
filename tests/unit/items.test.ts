@@ -7,6 +7,7 @@ import {
   nextTitle,
   recordingsUnder,
   setStoryDate,
+  setWorkingTitle,
   updateItem,
 } from '@/features/binder/items';
 import { createProject } from '@/features/library/projects';
@@ -116,6 +117,23 @@ test('setStoryDate gives a scene its story date (F67), and null takes the date o
   const item = await db.items.get(firstItemId);
   expect(item && 'storyDate' in item).toBe(false);
   expect((await db.projects.get(project.id))?.updatedAt).toBeGreaterThanOrEqual(project.updatedAt);
+});
+
+test('setWorkingTitle marks a title as a working label, and false takes the mark off', async () => {
+  const { firstItemId } = await createProject({ title: 'Debt', templates: ['novel'] });
+  await setWorkingTitle(firstItemId, true);
+  expect((await db.items.get(firstItemId))?.workingTitle).toBe(true);
+  await setWorkingTitle(firstItemId, false);
+  const item = await db.items.get(firstItemId);
+  expect(item && 'workingTitle' in item).toBe(false);
+});
+
+test('a change to an item that is gone changes nothing', async () => {
+  const { project } = await createProject({ title: 'Debt', templates: ['novel'] });
+  const before = await db.projects.get(project.id);
+  await setStoryDate('gone', '1994-07');
+  expect(await db.items.get('gone')).toBeUndefined();
+  expect(await db.projects.get(project.id)).toEqual(before);
 });
 
 test('a memory keeps its recordings, unless the writer picks to delete them too', async () => {
