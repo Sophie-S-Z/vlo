@@ -59,6 +59,15 @@ test('the first meeting asks for a name and suggests none, and the name stays af
   await expect(panel(page).getByRole('heading', { level: 1, name: 'Quill' })).toBeVisible();
 });
 
+test('Not now closes the first meeting, and the buddy page asks again later', async ({ page }) => {
+  await newProject(page);
+  await page.goto('/buddy');
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await expect(page.getByRole('heading', { name: 'Meet your writing buddy' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Meet your buddy' }).click();
+  await expect(page.getByRole('heading', { name: 'Meet your writing buddy' })).toBeVisible();
+});
+
 test('the buddy types while the writer types, and the zoom buttons scale the panel', async ({ page }) => {
   await newProject(page);
   await meet(page);
@@ -178,9 +187,15 @@ test('Pop out opens the window that stays on top, and the panel comes back when 
   await page.getByRole('textbox', { name: "What is your buddy's name?" }).fill('Quill');
   await page.getByRole('button', { name: 'Done' }).click();
 
+  // A sprint that runs moves into the window with the panel.
+  await page.getByRole('button', { name: 'Sprint', exact: true }).click();
+  await page.getByRole('button', { name: 'Start a sprint' }).click();
+  await expect(page.getByRole('button', { name: 'End the sprint' })).toBeVisible();
+
   const opened = context.waitForEvent('page');
   await page.getByRole('button', { name: 'Pop out' }).click();
   const floating = await opened;
+  await expect(floating.getByRole('button', { name: 'End the sprint' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your buddy is in its own window.' })).toBeVisible();
   await expect(floating.getByRole('heading', { level: 1, name: 'Quill' })).toBeVisible();
   await expect(floating).toHaveTitle('Vlo buddy');

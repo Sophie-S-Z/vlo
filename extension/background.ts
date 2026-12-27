@@ -77,9 +77,14 @@ async function answer(message: ToWorker, sender: chrome.runtime.MessageSender): 
         await chrome.tabs.sendMessage(message.tabId, { type: 'mark-changed' }).catch(() => undefined);
       return undefined;
     }
-    case 'pause':
+    case 'pause': {
       await store.set({ paused: message.paused });
+      // Each page checks its mark and the pause again, so a page that opened during the pause counts now.
+      for (const tab of await chrome.tabs.query({}))
+        if (tab.id !== undefined)
+          await chrome.tabs.sendMessage(tab.id, { type: 'mark-changed' }).catch(() => undefined);
       return undefined;
+    }
     case 'open-buddy': {
       const tab = await host();
       const shown =

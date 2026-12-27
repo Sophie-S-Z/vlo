@@ -23,7 +23,7 @@ const PAGE = `<!doctype html><html lang="en"><head><title>Essay</title></head><b
 const test = base.extend<{ context: BrowserContext; worker: Worker }>({
   // eslint-disable-next-line no-empty-pattern -- Playwright needs the object pattern here.
   context: async ({}, use) => {
-    execFileSync('node', ['scripts/build-extension.mjs'], { stdio: 'ignore' });
+    execFileSync('node', ['scripts/build-extension.mjs', '--dev'], { stdio: 'ignore' });
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],

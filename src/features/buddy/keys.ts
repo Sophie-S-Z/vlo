@@ -45,9 +45,9 @@ export class WordTally {
     return false;
   }
 
-  /** An input method gave its text: the letters before it make one word. */
-  compositionEnd(): void {
-    if (this.inWord) this.endWord();
+  /** An input method ended. When it gave text, that text and the letters before it make one word. */
+  compositionEnd(gaveText: boolean): void {
+    if (gaveText || this.inWord) this.endWord();
   }
 
   take(): { words: number; keys: number } {

@@ -28,7 +28,7 @@ declare namespace chrome {
       url?: string;
       windowId?: number;
     }
-    function query(filter: { active: boolean; currentWindow: boolean }): Promise<Tab[]>;
+    function query(filter: { active?: boolean; currentWindow?: boolean }): Promise<Tab[]>;
     function sendMessage(tabId: number, message: unknown): Promise<unknown>;
     function update(tabId: number, change: { active: boolean }): Promise<Tab>;
     function create(options: { url: string }): Promise<Tab>;

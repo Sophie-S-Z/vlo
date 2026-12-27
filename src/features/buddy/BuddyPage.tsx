@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PictureInPicture2, X } from 'lucide-react';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router';
 import { db, type Project } from '@/lib/db';
@@ -10,7 +10,7 @@ import { canFloat, openBuddyWindow, openPlainWindow, WINDOW_SIZE, type BuddySize
 import { useHome } from './home';
 import { postAck, postHost, readBatch, takeBatch } from './relay';
 import { useBuddySettings } from './settings';
-import { useTypingPulse } from './useTypingPulse';
+import { BUDDY_CHANNEL, useTypingPulse } from './useTypingPulse';
 
 const AssistantPanel = lazy(() => import('@/features/ai/AssistantPanel'));
 
@@ -54,28 +54,48 @@ export function BuddyPage() {
   const homeId = data?.home?.id ?? null;
   const [floating, setFloating] = useState<Window | null>(null);
   const [problem, setProblem] = useState('');
-  const [brainstorm, setBrainstorm] = useState<{ project: Project; topic: string } | null>(null);
+  const [brainstorm, setBrainstorm] = useState<{ projectId: string; topic: string } | null>(null);
   const windows = useMemo(() => [window, floating], [floating]);
   const { lastKeyAt, pulse } = useTypingPulse(windows);
-  const seen = useRef(new Set<string>());
+  // One node holds the panel in the tab and in the buddy window, so a move between them keeps its state.
+  const [slot] = useState(() => document.createElement('div'));
+  const inTab = useRef<HTMLDivElement>(null);
 
-  // The relay (design 8.5): this page tells the extension that it hosts the buddy, and takes its counts.
+  // The relay (design 8.5): this page tells the extension that it hosts the buddy, and takes its counts. The
+  // small window of Safari leaves that to the tab that opened it, and gets the keys over the channel.
   useEffect(() => {
+    if (plain) return;
+    const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(BUDDY_CHANNEL);
     const onMessage = (event: MessageEvent) => {
       const batch = readBatch(event, window.location.origin);
       if (!batch) return;
       pulse(batch.keys);
-      void takeBatch(batch, homeId, seen.current).then((taken) => {
-        if (taken) postAck(batch.id);
-      });
+      channel?.postMessage({ keys: batch.keys });
+      takeBatch(batch, homeId)
+        .then((taken) => {
+          if (taken) postAck(batch.id);
+        })
+        // With no ack, the extension keeps the words and sends them again.
+        .catch(() => undefined);
     };
     window.addEventListener('message', onMessage);
-    postHost(true);
     return () => {
       window.removeEventListener('message', onMessage);
+      channel?.close();
+    };
+  }, [plain, pulse, homeId]);
+
+  useEffect(() => {
+    if (plain) return;
+    postHost(true);
+    return () => {
       postHost(false);
     };
-  }, [homeId, pulse]);
+  }, [plain]);
+
+  useLayoutEffect(() => {
+    (floating ? floating.document.body : inTab.current)?.append(slot);
+  }, [floating, slot]);
 
   // The buddy window closes with this tab. When the writer closes it, the panel comes back to the tab.
   useEffect(() => {
@@ -108,22 +128,25 @@ export function BuddyPage() {
     target?.resizeTo(WINDOW_SIZE[size].width, WINDOW_SIZE[size].height);
   };
 
-  const panel = (host: Window) => (
+  const host = floating ?? window;
+  const panel = (
     <BuddyPanel
       settings={settings}
       data={data}
       host={host}
-      floating={host !== window || plain}
+      floating={floating !== null || plain}
       lastKeyAt={lastKeyAt}
       onSize={resize}
       onFleshOut={(project, topic) => {
-        setBrainstorm({ project, topic });
+        setBrainstorm({ projectId: project.id, topic });
         window.focus();
       }}
     />
   );
+  // The brainstorm reads the project as it is now, so it closes when the project leaves Drafting mode.
+  const brainstormProject = brainstorm && data?.projects.find((p) => p.id === brainstorm.projectId);
 
-  if (plain) return <main className="min-h-dvh bg-bg text-text">{panel(window)}</main>;
+  if (plain) return <main className="min-h-dvh bg-bg text-text">{panel}</main>;
 
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-xl content-start gap-6 px-4 py-6">
@@ -157,20 +180,19 @@ export function BuddyPage() {
           >
             Bring it back
           </Button>
-          {createPortal(panel(floating), floating.document.body)}
         </div>
-      ) : (
-        <div className="rounded-[var(--radius-card)] border border-rule">{panel(window)}</div>
-      )}
+      ) : null}
+      <div ref={inTab} className={floating ? 'hidden' : 'rounded-[var(--radius-card)] border border-rule'} />
+      {createPortal(panel, slot)}
       {!floating && settings.buddy !== null && !canFloat() && (
         <p className="text-sm text-muted">
           This browser has no window that stays on top. Pop out opens a small window that you can put beside
           your writing.
         </p>
       )}
-      {brainstorm && (
+      {brainstorm && brainstormProject?.aiMode === 'cowriter' && (
         <Brainstorm
-          project={brainstorm.project}
+          project={brainstormProject}
           topic={brainstorm.topic}
           onClose={() => {
             setBrainstorm(null);

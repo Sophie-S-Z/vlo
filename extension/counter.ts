@@ -29,8 +29,9 @@ function onKey(event: KeyboardEvent) {
   if (kind) tally.add(kind);
 }
 
-function onComposed() {
-  tally.compositionEnd();
+// Only whether the composition gave text, never the text itself.
+function onComposed(event: CompositionEvent) {
+  if (isWritingTarget(event.target)) tally.compositionEnd(event.data !== '');
 }
 
 function listen(on: boolean) {

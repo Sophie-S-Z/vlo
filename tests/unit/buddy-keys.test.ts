@@ -60,13 +60,17 @@ describe('WordTally', () => {
     expect(tally.take()).toEqual({ words: 0, keys: 0 });
   });
 
-  it('ends a word at the end of an input method composition', () => {
+  it('counts an input method composition with text as a word', () => {
     const tally = new WordTally();
-    tally.compositionEnd();
+    tally.compositionEnd(false);
     expect(tally.take().words).toBe(0);
-    tally.add('letter');
-    tally.compositionEnd();
+    // The keys of a composition come as "other" (key "Process"), so only the end tells of the text.
+    tally.add('other');
+    tally.compositionEnd(true);
     expect(tally.take()).toEqual({ words: 1, keys: 1 });
+    tally.add('letter');
+    tally.compositionEnd(true);
+    expect(tally.take().words).toBe(1);
   });
 });
 

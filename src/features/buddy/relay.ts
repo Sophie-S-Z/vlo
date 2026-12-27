@@ -16,8 +16,7 @@ export interface Batch {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_KEYS = 100_000;
-const whole = (n: unknown, max: number): n is number =>
-  typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= max;
+const whole = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
 
 export function readBatch(event: MessageEvent, origin: string): Batch | null {
   if (event.origin !== origin) return null;
@@ -25,11 +24,16 @@ export function readBatch(event: MessageEvent, origin: string): Batch | null {
   if (!data || typeof data !== 'object' || data.source !== 'vlo-extension' || data.type !== 'batch')
     return null;
   const { id, words, keys } = data;
-  if (typeof id !== 'string' || id === '' || !whole(keys, MAX_KEYS)) return null;
+  if (typeof id !== 'string' || id === '' || !whole(keys)) return null;
   if (!words || typeof words !== 'object') return null;
   const days = Object.entries(words);
-  if (!days.every(([day, n]) => DAY.test(day) && whole(n, ELSEWHERE_DAY_CAP))) return null;
-  return { id, words: Object.fromEntries(days), keys };
+  if (!days.every(([day, n]) => DAY.test(day) && whole(n))) return null;
+  // Counts that are too large are cut, not refused: a refused batch would wait in the extension for good.
+  return {
+    id,
+    words: Object.fromEntries(days.map(([day, n]) => [day, Math.min(n as number, ELSEWHERE_DAY_CAP)])),
+    keys: Math.min(keys, MAX_KEYS),
+  };
 }
 
 const post = (message: Record<string, unknown>) => {
@@ -44,19 +48,33 @@ export const postAck = (id: string) => {
   post({ type: 'ack', id });
 };
 
+const TAKEN_KEY = 'vlo:buddy-batches';
+const TAKEN_MAX = 50;
+
+/** The ids of the last batches that a buddy tab wrote. Every tab of Vlo reads the same list. */
+function taken(): string[] {
+  try {
+    const list: unknown = JSON.parse(localStorage.getItem(TAKEN_KEY) ?? '[]');
+    return Array.isArray(list) ? list.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
- * Writes a batch to the home project once. False when there is no home project, so the page sends no ack
- * and the extension keeps the words for later.
+ * Writes a batch to the home project once, also when a second buddy tab gets it. False when there is no
+ * home project, so the page sends no ack and the extension keeps the words for later.
  */
-export async function takeBatch(batch: Batch, homeId: string | null, seen: Set<string>): Promise<boolean> {
+export async function takeBatch(batch: Batch, homeId: string | null): Promise<boolean> {
   if (homeId === null || !(await db.projects.get(homeId))) return false;
-  if (seen.has(batch.id)) return true;
+  const before = taken();
+  if (before.includes(batch.id)) return true;
   // The id goes in first, so a copy of the batch that comes during the write does not write again.
-  seen.add(batch.id);
+  localStorage.setItem(TAKEN_KEY, JSON.stringify([...before, batch.id].slice(-TAKEN_MAX)));
   try {
     await addElsewhere(homeId, batch.words);
   } catch (problem) {
-    seen.delete(batch.id);
+    localStorage.setItem(TAKEN_KEY, JSON.stringify(taken().filter((id) => id !== batch.id)));
     throw problem;
   }
   return true;

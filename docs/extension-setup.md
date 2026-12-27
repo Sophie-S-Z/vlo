@@ -16,7 +16,8 @@ npm ci
 npm run extension
 ```
 
-The build goes into `dist-extension/`, and the store file is `dist-extension.zip`. Git ignores both.
+The build goes into `dist-extension/`, and the store file is `dist-extension.zip`. Git ignores both. The store build runs only with Vlo's own site.
+To try it with a Vlo on this computer (`npm run preview`), build with `npm run extension -- --dev`.
 
 ## 2. Try it in Chrome, Edge, Brave or Arc
 

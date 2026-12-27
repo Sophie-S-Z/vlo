@@ -80,14 +80,18 @@ export function BuddyPanel({
   const [cheerUntil, setCheerUntil] = useState(0);
   const [announce, setAnnounce] = useState('');
   const today = home ? todayOf(home, total, dayKey(now)) : null;
-  const [seenWords, setSeenWords] = useState<number | null>(null);
+  const [seen, setSeen] = useState<{ home: string | null; words: number | null } | null>(null);
+  const [starting, setStarting] = useState(false);
 
-  // The live region speaks at each quarter of the goal, and the buddy cheers at the goal (design 8.4).
+  // The live region speaks at each quarter of the goal, and the buddy cheers at the goal (design 8.4). A
+  // change of the home project only sets the new count.
   const words = today?.words ?? null;
-  if (words !== seenWords) {
-    setSeenWords(words);
+  const homeId = home?.id ?? null;
+  if (seen?.home !== homeId || seen.words !== words) {
+    setSeen({ home: homeId, words });
+    const before = seen?.home === homeId ? seen.words : null;
     const crossed =
-      seenWords !== null && words !== null && today?.goal ? milestone(seenWords, words, today.goal) : null;
+      before !== null && words !== null && today?.goal ? milestone(before, words, today.goal) : null;
     if (crossed === 100) {
       setAnnounce('You met the goal of today.');
       setCheerUntil(now + CHEER_MS);
@@ -143,24 +147,27 @@ export function BuddyPanel({
   if (meeting || !buddy) {
     return (
       <div className="p-4" style={zoomStyle}>
-        <MeetBuddy
-          settings={settings}
-          onDone={() => {
-            setMeeting(false);
-          }}
-          onLater={() => {
-            setMeeting(false);
-          }}
-        />
-        {!buddy && !meeting && (
-          <Button
-            className="mt-4"
-            onClick={() => {
-              setMeeting(true);
+        {meeting ? (
+          <MeetBuddy
+            settings={settings}
+            onDone={() => {
+              setMeeting(false);
             }}
-          >
-            Meet your buddy
-          </Button>
+            onLater={() => {
+              setMeeting(false);
+            }}
+          />
+        ) : (
+          <div className="grid justify-items-start gap-3">
+            <p className="text-sm text-muted">A writing buddy types when you type, and naps when you stop.</p>
+            <Button
+              onClick={() => {
+                setMeeting(true);
+              }}
+            >
+              Meet your buddy
+            </Button>
+          </div>
         )}
       </div>
     );
@@ -254,17 +261,27 @@ export function BuddyPanel({
                   onMinutes={setMinutes}
                   last={lastSprint}
                   onStart={() => {
-                    void startSession(home.id, minutes).then((session) => {
-                      setSprint({
-                        sessionId: session.id,
-                        projectId: home.id,
-                        minutes,
-                        endsAt: Date.now() + minutes * 60_000,
-                        startVlo: { ...home.settings.wordsByDay },
-                        startElsewhere: { ...home.settings.elsewhereByDay },
+                    // A second click while the first start saves would start a second session.
+                    if (starting) return;
+                    setStarting(true);
+                    void startSession(home.id, minutes)
+                      .then((session) => {
+                        setSprint({
+                          sessionId: session.id,
+                          projectId: home.id,
+                          minutes,
+                          endsAt: Date.now() + minutes * 60_000,
+                          startVlo: { ...home.settings.wordsByDay },
+                          startElsewhere: { ...home.settings.elsewhereByDay },
+                        });
+                        setAnnounce(`The sprint of ${String(minutes)} minutes started.`);
+                      })
+                      .catch(() => {
+                        setAnnounce('Vlo could not start the sprint on this device.');
+                      })
+                      .finally(() => {
+                        setStarting(false);
                       });
-                      setAnnounce(`The sprint of ${String(minutes)} minutes started.`);
-                    });
                   }}
                   onStop={() => {
                     if (sprint) void endSprint(sprint);

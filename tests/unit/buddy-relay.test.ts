@@ -20,10 +20,18 @@ describe('readBatch', () => {
     expect(readBatch(message({ ...data, source: 'vlo-page' }), ORIGIN)).toBeNull();
     expect(readBatch(message({ ...data, words: { yesterday: 4 } }), ORIGIN)).toBeNull();
     expect(readBatch(message({ ...data, words: { '2026-12-27': 1.5 } }), ORIGIN)).toBeNull();
-    expect(readBatch(message({ ...data, words: { '2026-12-27': 25_001 } }), ORIGIN)).toBeNull();
     expect(readBatch(message({ ...data, keys: -1 }), ORIGIN)).toBeNull();
     expect(readBatch(message({ ...data, id: '' }), ORIGIN)).toBeNull();
     expect(readBatch(message('hello'), ORIGIN)).toBeNull();
+  });
+
+  it('cuts counts that are too large, so a batch that waited many days still goes through', () => {
+    const data = { source: 'vlo-extension', type: 'batch', ...batch, words: { '2026-12-27': 25_001 } };
+    expect(readBatch(message({ ...data, keys: 500_000 }), ORIGIN)).toEqual({
+      id: 'b1',
+      words: { '2026-12-27': 25_000 },
+      keys: 100_000,
+    });
   });
 });
 
@@ -33,20 +41,28 @@ describe('takeBatch', () => {
   });
   afterEach(async () => {
     await db.delete();
+    localStorage.clear();
   });
 
   it('writes each day once, by the day of the keys, even when the batch comes twice', async () => {
     const { project } = await createProject({ title: 'Salt', templates: ['novel'] });
-    const seen = new Set<string>();
-    expect(await takeBatch(batch, project.id, seen)).toBe(true);
-    expect(await takeBatch(batch, project.id, seen)).toBe(true);
+    expect(await takeBatch(batch, project.id)).toBe(true);
+    expect(await takeBatch(batch, project.id)).toBe(true);
+    expect((await db.projects.get(project.id))?.settings.elsewhereByDay).toEqual(batch.words);
+  });
+
+  it('writes a batch once also when a second buddy tab gets it', async () => {
+    const { project } = await createProject({ title: 'Salt', templates: ['novel'] });
+    expect(await takeBatch(batch, project.id)).toBe(true);
+    // A second tab has the same localStorage: it finds the id there.
+    expect(localStorage.getItem('vlo:buddy-batches')).toContain('b1');
+    expect(await takeBatch({ ...batch }, project.id)).toBe(true);
     expect((await db.projects.get(project.id))?.settings.elsewhereByDay).toEqual(batch.words);
   });
 
   it('keeps the batch for later when there is no home project', async () => {
-    const seen = new Set<string>();
-    expect(await takeBatch(batch, null, seen)).toBe(false);
-    expect(await takeBatch(batch, 'gone', seen)).toBe(false);
-    expect(seen.size).toBe(0);
+    expect(await takeBatch(batch, null)).toBe(false);
+    expect(await takeBatch(batch, 'gone')).toBe(false);
+    expect(localStorage.getItem('vlo:buddy-batches')).toBeNull();
   });
 });
