@@ -32,7 +32,17 @@ const networkRules = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-extension', 'dev-dist', 'coverage', 'playwright-report', 'test-results', 'node_modules'] },
+  {
+    ignores: [
+      'dist',
+      'dist-extension',
+      'dev-dist',
+      'coverage',
+      'playwright-report',
+      'test-results',
+      'node_modules',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

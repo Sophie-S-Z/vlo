@@ -1,8 +1,25 @@
 # Vlo status
 
-Last update: 2026-11-29
+Last update: 2026-12-27
 
 ## Done
+
+- Phase 22, part 1: the writing buddy and the Vlo browser extension (2026-12-27, `docs/plans/phase-22.md`,
+  design `docs/superpowers/specs/2026-12-26-writing-buddy-design.md`, ADR 0022):
+  - Six original pixel buddies: the poet, the student, the diarist, the cat, the robot and the author. The
+    four people come in four skin tones. Vlo gives no buddy a name. The first meeting asks the writer to
+    pick one and name it (`src/features/buddy`).
+  - `/buddy` shows the buddy, today's words, and the Today, Note, Sprint and Ideas panels, with zoom from
+    75% to 200% and two sizes. Pop out opens a window that stays on top (Document Picture-in-Picture), or a
+    small window in Safari. The buddy types when the writer types, naps after a minute, and cheers at the
+    goal and at the end of a sprint.
+  - Note saves to the Inbox, typed or spoken. Flesh it out opens the Brainstorm in Drafting mode only.
+  - A small buddy sits in the corner of the editor. Focus, then Show the buddy, turns it off.
+  - The extension (`extension/`, `npm run extension`) counts words only on pages that the writer marks as
+    creative writing or an essay. The counts go to `elsewhereByDay` of the home project, at most 25,000 a
+    day. The goal and streak add them unless a deadline runs. It makes no network request.
+  - Privacy page version 25 (PR #106 takes 24). Help version 37. No migration, no new package.
+    `BACKUP_VERSION` stays at 17, because the new record is optional.
 
 - Phase 20: faster to start, easier to come back to (2026-11-29, `docs/plans/phase-20.md`, ADR 0019), from
   the owner's four briefs (UX, visual design, motion, speed):
@@ -310,6 +327,10 @@ Last update: 2026-11-29
 
 ## Open
 
+- Phase 22: the owner decides on the Chrome Web Store (a one-time fee) and the Mac App Store (the Apple
+  Developer Program). `docs/extension-setup.md` has the steps. By hand: Google Docs in Chrome, and the
+  Safari build on the MacBook Air. Part 2 (the game loop) needs its own plan.
+
 - Security review of 2026-11-29: the anonymous functions have caps for the whole project, such as 20 new
   sync spaces, 120 share links and 60 sprint rooms in an hour. One script can use a cap up for an hour. Add
   a cap for each internet address, keyed as the feedback guard does. Supabase Auth settings to check by
@@ -420,6 +441,7 @@ Last update: 2026-11-29
 | 2026-11-10 | Phase 10 plan approved: decisions J1 to J7 as recommended.                       |
 | 2026-11-10 | Phase 11 plan approved: decisions K1 to K9 as recommended.                       |
 | 2026-11-12 | Phase 17 from beta feedback: S1 to S5, M1 to M3, P1 and D1 as recommended.       |
+| 2026-12-27 | Phase 22 approved: six buddies, named by the writer, writing pages only.         |
 
 ## Spec changes
 

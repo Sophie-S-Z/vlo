@@ -135,7 +135,8 @@ The owner approved the design on 2026-12-27 and made three changes:
 
 ### 8.2 The buddy page and the always-on-top window
 
-- A new lazy route, `/buddy`, in the app shell. It shows the buddy panel and a large "Pop out" button.
+- A new lazy route, `/buddy`, outside the app shell (builder's call, 2026-12-27), so the same page is also the
+  small window of Safari. It shows the buddy panel and a "Pop out" button.
 - In Chrome, Edge, Brave and Arc, "Pop out" opens the Document Picture-in-Picture window. Vlo renders the
   panel into that window with a React portal and copies the style sheets into it. The `/buddy` tab shows
   "The buddy is in its own window" and a "Bring it back" button.
@@ -146,7 +147,8 @@ The owner approved the design on 2026-12-27 and made three changes:
   - Expanded (about 380 by 560): all the panels of 8.3.
   - Zoom out, zoom in and reset, from 75% to 200% in steps of 25%. The keys are Mod and minus, Mod and
     plus, and Mod and 0. Zoom scales the whole panel, the art too.
-  - Back to Vlo: focuses the opener tab.
+  - Back to Vlo: left out (builder's call, 2026-12-27). The browser's own window has a "Back to tab" button,
+    and a page cannot always focus another tab, so a button of Vlo's own could fail.
 - The window uses the size buttons with `resizeTo`, which the browser permits after a click. The browser
   limits the largest size.
 - The buddy page remembers the size, the zoom and the open panel in `localStorage` (`vlo:buddy`).
@@ -228,8 +230,9 @@ The owner approved the design on 2026-12-27 and made three changes:
     Google Docs do not change that total. While one of them runs, the Today panel shows the Vlo goal as
     before and the words from other sites on a line of their own.
   - No: the daily count, the leaderboard and the owner page. They read `wordsByDay` only.
-- The record needs the same care as `wordsByDay`: the backup check (`src/features/backup/file.ts`, with a
-  raised `BACKUP_VERSION`) and the sync merge (`src/features/sync/merge.ts`).
+- The record needs the same care as `wordsByDay`: the backup check (`src/features/backup/file.ts`) and the
+  sync merge (`src/features/sync/merge.ts`). `BACKUP_VERSION` stays at 17 (builder's call, 2026-12-27): the
+  record is optional, so an older Vlo still opens a new backup and leaves the record out.
 - The popup shows today's words from writing pages, the mark of the current page, "Open the buddy" (it
   opens or focuses the `/buddy` tab), the list of writing pages and "Pause counting".
 - Permissions: `storage`, and the content scripts on `<all_urls>`. Chrome warns that the extension can
@@ -239,7 +242,7 @@ The owner approved the design on 2026-12-27 and made three changes:
 - Safari means Safari on the Mac in this phase (builder's call, marked for the owner). The converter can
   also make an iPhone and iPad build. That needs more test devices and App Store steps, so it can come
   later.
-- Safari: Sophie converts the build on her MacBook Air (M5) with `xcrun safari-web-extension-converter`,
+- Safari: Sophie converts the build on her MacBook Air (M5) with `xcrun safari-web-extension-packager` (its old name was `safari-web-extension-converter`),
   in the newest Xcode from the Mac App Store. `docs/extension-setup.md` gives each step, the Develop menu
   option for an unsigned test build, and what the App Store needs (an Apple Developer Program account).
 

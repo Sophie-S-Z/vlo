@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { moodAt, NUDGE_MS, showNudge, SLEEP_MS } from '@/features/buddy/mood';
 
 describe('moodAt', () => {
-  const at = (lastKeyAt: number | null, now: number, cheerUntil = 0) => moodAt({ lastKeyAt, now, cheerUntil });
+  const at = (lastKeyAt: number | null, now: number, cheerUntil = 0) =>
+    moodAt({ lastKeyAt, now, cheerUntil });
 
   it('sleeps before the first key', () => {
     expect(at(null, 5_000)).toBe('sleeping');

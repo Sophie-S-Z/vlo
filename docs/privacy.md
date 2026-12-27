@@ -1,6 +1,6 @@
 # Vlo privacy
 
-Version 23, 29 November 2026. The app shows these words at `/privacy` (`src/features/policy/privacy.ts`). A unit test keeps this file and the page the same. The page also lists the hosts that the network module allows for each purpose (`HOSTS` in `src/lib/net.ts`).
+Version 25, 27 December 2026. The app shows these words at `/privacy` (`src/features/policy/privacy.ts`). A unit test keeps this file and the page the same. The page also lists the hosts that the network module allows for each purpose (`HOSTS` in `src/lib/net.ts`).
 
 ## What stays on this device
 
@@ -14,6 +14,7 @@ Version 23, 29 November 2026. The app shows these words at `/privacy` (`src/feat
 - A provider key stays in memory until you close the tab, unless you save it on this device with a passphrase. It goes only to its own provider.
 - The key of each share link stays in the link and on this device. A backup file leaves out the key and the owner token.
 - The network log stays in this browser.
+- The Vlo buddy browser extension counts keys only on the pages that you mark as creative writing or an essay. It keeps the counts and the marks in the browser, and it gives the counts only to your open Vlo tab. It never reads, keeps or sends your text, and it makes no network request.
 - Vlo loads no third-party script, font, analytics or tracking pixel. You need no account to write. An account is only for sync between your devices and for your profile.
 
 ## What can leave, and when

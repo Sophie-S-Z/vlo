@@ -193,11 +193,11 @@ test('zoom steps stay from 75 to 200', () => {
     style sheet and the `data-theme`, `data-tone`, `data-atmosphere` and `data-calm` of `<html>`, and keeps
     them in step with a `MutationObserver` until the window closes.
   - `openPlainWindow(): Window | null`: `window.open('/buddy?window=1', 'vlo-buddy', 'popup,width=380,height=560')`.
-  - `<BuddyPanel host={Window} />`: the buddy, the size, zoom and "Back to Vlo" buttons, and the panel tabs
+  - `<BuddyPanel host={Window} />`: the buddy, the size and zoom buttons, and the panel tabs
     (Today, Note, Sprint, Ideas). Mod and minus, Mod and plus and Mod and 0 zoom in the host window.
 - [ ] **Step 1: Write the failing tests.** Unit: `canFloat` is false with no API. Browser: `pop out in
   Chromium` with an init script that defines `documentPictureInPicture.requestWindow` to return
-  `window.open('about:blank', '', 'popup')`: click "Pop out"; expect the popup to hold "Back to Vlo" and the
+  `window.open('about:blank', '', 'popup')`: click "Pop out"; expect the popup to hold the buddy and the
   tab to show "The buddy is in its own window"; close the popup; expect the panel back in the tab with no
   page error (review focus 5). `zoom by keyboard`: Mod and plus twice gives 150%, Mod and 0 gives 100%.
   `no float API`: with the API removed, "Pop out" opens `/buddy?window=1` and the page says the window
@@ -290,8 +290,8 @@ test('zoom steps stay from 75 to 200', () => {
 **Files:**
 - Modify: `src/lib/db.ts` (the optional field in the project settings type, no index, so no Dexie version),
   `src/features/progress/progress.ts`, `src/features/progress/Goals.tsx`, `src/features/progress/MonthCalendar.tsx`,
-  `src/features/sprints/sprint.ts` callers, `src/features/backup/file.ts` (`BACKUP_VERSION` 17 to 18 and
-  the check), `src/features/sync/merge.ts`
+  `src/features/sprints/sprint.ts` callers, `src/features/backup/file.ts` (the check; `BACKUP_VERSION`
+  stays at 17, because the field is optional), `src/features/sync/merge.ts`
 - Create: `src/features/buddy/elsewhere.ts`
 - Test: `tests/unit/buddy-elsewhere.test.ts`, `tests/unit/backup.test.ts`, `tests/unit/sync-merge.test.ts`
 
@@ -431,7 +431,7 @@ test('zoom steps stay from 75 to 200', () => {
 
 - [ ] **Step 1:** Write `docs/extension-setup.md` for Sophie's MacBook Air (Apple M5, macOS): install the
   newest Xcode from the Mac App Store; `npm ci && npm run extension`;
-  `xcrun safari-web-extension-converter dist-extension --app-name "Vlo Buddy" --macos-only`; build and run
+  `xcrun safari-web-extension-packager dist-extension --app-name "Vlo Buddy" --macos-only`; build and run
   in Xcode; Safari, Settings, Advanced, "Show features for web developers"; Develop, "Allow unsigned
   extensions"; turn on the extension in Safari Settings, Extensions. Then the Chrome steps: `chrome://extensions`,
   Developer mode, "Load unpacked". End with what each store needs (Chrome: a one-time fee of $5; App Store: an
