@@ -2,14 +2,39 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 /* Code review fix (spec section 10): a model load that ends after Pen mode or a cancel frees its model. */
 
-const created: { unload: ReturnType<typeof vi.fn>; finish: () => void }[] = [];
+const created: {
+  unload: ReturnType<typeof vi.fn>;
+  reload: ReturnType<typeof vi.fn>;
+  finish: () => void;
+}[] = [];
+/** Ends the answer that the mocked engine streams now. */
+let endAnswer: (() => void) | null = null;
 
 vi.mock('@mlc-ai/web-llm', () => ({
   CreateMLCEngine: () =>
     new Promise((resolve) => {
-      const engine = { unload: vi.fn(() => Promise.resolve()), setInitProgressCallback: vi.fn() };
+      const engine = {
+        unload: vi.fn(() => Promise.resolve()),
+        reload: vi.fn(() => Promise.resolve()),
+        setInitProgressCallback: vi.fn(),
+        interruptGenerate: vi.fn(),
+        chat: {
+          completions: {
+            create: () =>
+              Promise.resolve({
+                async *[Symbol.asyncIterator]() {
+                  await new Promise<void>((done) => {
+                    endAnswer = done;
+                  });
+                  yield { choices: [{ delta: { content: 'Tide.' } }] };
+                },
+              }),
+          },
+        },
+      };
       created.push({
         unload: engine.unload,
+        reload: engine.reload,
         finish: () => {
           resolve(engine);
         },
@@ -31,6 +56,7 @@ class NoObserver {
 
 beforeEach(() => {
   created.length = 0;
+  endAnswer = null;
   vi.stubGlobal('PerformanceObserver', NoObserver);
   Object.defineProperty(navigator, 'gpu', {
     configurable: true,
@@ -76,5 +102,27 @@ describe('loadWebLlm', () => {
     expect(created[2]?.unload).not.toHaveBeenCalled();
     await unloadWebLlm();
     expect(created[2]?.unload).toHaveBeenCalledTimes(1);
+  });
+
+  test('a load of another model during an answer fails, and the engine does not reload', async () => {
+    const { loadWebLlm, loadWebLlmScorer, unloadWebLlm, WEBLLM_MODELS } =
+      await import('@/features/ai/engine/webllm');
+    const load = loadWebLlm(WEBLLM_MODELS[0]?.id ?? '', () => undefined);
+    await started(1);
+    created[0]?.finish();
+    const engine = await load;
+    const answer = engine.generate({ system: 'Write.', messages: [], maxTokens: 10 })[Symbol.asyncIterator]();
+    const first = answer.next();
+    await vi.waitFor(() => {
+      expect(endAnswer).not.toBeNull();
+    });
+    await expect(loadWebLlmScorer(WEBLLM_MODELS[1]?.id ?? '', () => undefined)).rejects.toThrow(
+      'The co-writer is using the model.',
+    );
+    expect(created[0]?.reload).not.toHaveBeenCalled();
+    endAnswer?.();
+    expect(await first).toEqual({ done: false, value: 'Tide.' });
+    await answer.return?.(undefined);
+    await unloadWebLlm();
   });
 });

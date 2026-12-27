@@ -50,7 +50,11 @@ function wrap(text: string, style: RunStyle): string {
   if (style.strike) core = `~~${core}~~`;
   if (style.italic) core = `*${core}*`;
   if (style.bold) core = `**${core}**`;
-  if (style.link) core = `[${core}](${style.link.replace(/[()\s]/g, encodeURIComponent)})`;
+  if (style.link) {
+    // encodeURIComponent keeps ( and ) as they are, but a ) ends the link. So they get their codes here.
+    const href = style.link.replace(/\s/g, encodeURIComponent).replace(/\(/g, '%28').replace(/\)/g, '%29');
+    core = `[${core}](${href})`;
+  }
   return lead + core + trail;
 }
 
@@ -103,7 +107,8 @@ function blockMarkdown(block: Block, paths: ReadonlyMap<string, string>, depth =
   const indent = '   '.repeat(depth);
   switch (block.type) {
     case 'paragraph':
-      return guardLineStart(inline(block.runs, { poem: false }));
+      // A hard break starts a new line, so each line gets the guard.
+      return inline(block.runs, { poem: false }).split('\n').map(guardLineStart).join('\n');
     case 'heading':
       return `${'#'.repeat(Math.min(block.level + shift, 6))} ${inline(block.runs, { poem: false })}`;
     case 'sceneBreak':

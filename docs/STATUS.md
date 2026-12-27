@@ -4,6 +4,28 @@ Last update: 2026-12-27
 
 ## Done
 
+- Fourth code review: 16 fixes, each with a test that failed first (2026-12-27):
+  - Share-safe exports put the aliases in the page lines (the project title and the writer's own header and
+    footer) and in comment replies. The name check reads them too.
+  - A Word file of an editor's changes keeps every change after a linked heading.
+  - Markdown: a link with brackets keeps its whole address, and a line after a hard break that starts like
+    a list or a heading stays text.
+  - "Paste as plain text" from a menu keeps the stanza breaks of a poem.
+  - In a script, a character line shows one name ghost, and Tab changes its role again.
+  - A project opens to its first scene in binder order. Mod-K with no query and the Plot Grid move list use
+    binder order too.
+  - A book that leaves its series is marked as changed, so folder save and the backup reminder see it.
+  - A rows blob that is too large for the relay stops the sync round, so the error shows.
+  - The microphone goes off when a recording or a listening cannot start.
+  - A change of AI engine drops the request that waits in the drawer.
+  - A nickname of only spaces makes no sprint room on the server.
+  - The in-browser model does not reload under a running co-writer answer or deep check.
+  - A reader can comment on words over two poem lines, a double space or an indent.
+  - A page that arrived with a key in its address (share link, pairing link, Google sign-in) waits for the
+    writer before it reloads for an update.
+  - The Research view and Help say that sync sends research files up to 2 MB. The Network page and Help say
+    that the daily count and the weekly usage counts go in every AI mode. AGENTS.md section 2 says the same.
+
 - Fix of the lost caret in Continue writing (2026-12-27). A click on the blank page under the text
   (`extensions/clickBelow.ts`) took the mousedown, so ProseMirror did not record the click. Home on the
   first line within 200 ms of that focus then looked like a browser reset, and ProseMirror put the old
@@ -369,6 +391,20 @@ Last update: 2026-12-27
 
 ## Open
 
+- From the fourth code review (2026-12-27), not fixed yet:
+  - Decision: the AI policy (statement 3) and `ai/modes.ts` say that Pen mode "sends nothing". The daily
+    count and the weekly usage counts still go. The owner approved the policy words, so the owner picks the
+    new words, and the policy version goes up.
+  - Sync: Replace from a backup on a synced project is undone by the next sync, with no notice.
+  - Sync: a project delete from another device can remove a new item that that device never saw.
+  - Sync: when `VITE_FILES_URL` goes live, a device on an older build skips the files in R2 and never reads
+    them again. Fix this before the Worker's address goes in `.env`.
+  - Viewing mode: Replace, Accept and Reject and the grammar fixes still change the text.
+  - Find in project: the count and Replace all read different texts (struck words, equations, citations),
+    and a click on a hit in a poem can go to another match.
+  - The / menu and the writer's keys keep the templates from when the item opened.
+  - Decision: a deleted memory keeps its recordings in Research.
+  - Small: the sleep timer fade stops when the sound changes; worker calls run at the same time, not in turn.
 - Phase 22: the owner decides on the Chrome Web Store (a one-time fee) and the Mac App Store (the Apple
   Developer Program). `docs/extension-setup.md` has the steps. By hand: Google Docs in Chrome, and the
   Safari build on the MacBook Air. Part 2 (the game loop) needs its own plan.

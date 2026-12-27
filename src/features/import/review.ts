@@ -9,6 +9,12 @@ import { ImportError } from './tree';
  * changes, and each tracked change and comment as offsets in that text.
  */
 
+/**
+ * The bookmark of a heading that a link goes to, such as vlo_h3f9a01bc. It does not start a section. An
+ * item id is a UUID, so its bookmark never has this form.
+ */
+const HEADING_MARK = /^vlo_h[a-z0-9]{8}$/;
+
 export type ReviewChange =
   | { kind: 'insert'; at: number; text: string; by: string; date: number }
   | { kind: 'delete'; from: number; to: number; by: string; date: number }
@@ -175,7 +181,7 @@ export async function readReview(bytes: Uint8Array): Promise<Review> {
       }
       const mark = Array.from(part.getElementsByTagNameNS(W, 'bookmarkStart'))
         .map((b) => attr(b, 'name') ?? '')
-        .find((name) => name.startsWith('vlo_'));
+        .find((name) => name.startsWith('vlo_') && !HEADING_MARK.test(name));
       if (mark !== undefined) {
         section = sections.get(mark) ?? [];
         sections.set(mark, section);

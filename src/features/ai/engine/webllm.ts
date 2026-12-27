@@ -85,6 +85,8 @@ async function logDownloads<T>(work: () => Promise<T>): Promise<T> {
 /** True while the deep check reads a text, and the count of co-writer answers that run now. */
 let scoring = false;
 let generating = 0;
+const COWRITER_BUSY = 'The co-writer is using the model. Wait for it to end, then try again.';
+const CHECK_BUSY = 'The deep AI check is using the model. Wait for it to end, or stop it.';
 
 /** One load at a time, so two callers never make two engines and leave one in GPU memory. */
 let loading: Promise<unknown> = Promise.resolve();
@@ -145,6 +147,11 @@ async function engineFor(
       'no-gpu',
       'This browser has no WebGPU, so it cannot run a model. Use a recent Chrome or Edge, or pick your own key or a server on your computer.',
     );
+  // A load of another model must not reload the engine under a running answer or check.
+  if (loaded && loaded.model !== modelId) {
+    if (generating > 0) throw new EngineError('server', COWRITER_BUSY);
+    if (scoring) throw new EngineError('server', CHECK_BUSY);
+  }
   const engine = loaded?.model === modelId ? loaded.engine : await switchTo(modelId, onProgress);
   return { model, engine };
 }
@@ -164,11 +171,7 @@ export async function loadWebLlm(
       const stop = () => {
         void engine.interruptGenerate();
       };
-      if (scoring)
-        throw new EngineError(
-          'server',
-          'The deep AI check is using the model. Wait for it to end, or stop it.',
-        );
+      if (scoring) throw new EngineError('server', CHECK_BUSY);
       generating += 1;
       request.signal?.addEventListener('abort', stop, { once: true });
       try {
@@ -221,11 +224,7 @@ export async function loadWebLlmScorer(
     label: model.label,
     tokenize: (text) => Array.from(pipeline.tokenizer.encode(text)),
     async read(ids, signal, onStep) {
-      if (generating > 0)
-        throw new EngineError(
-          'server',
-          'The co-writer is using the model. Wait for it to end, then try again.',
-        );
+      if (generating > 0) throw new EngineError('server', COWRITER_BUSY);
       if (scoring) throw new EngineError('server', 'The deep AI check is already running.');
       scoring = true;
       const before = pipeline.logitProcessor;

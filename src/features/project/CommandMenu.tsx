@@ -1,6 +1,7 @@
 import { Command } from 'cmdk';
 import type { MatchInfo } from 'minisearch';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flattenTree } from '@/features/binder/tree';
 import type { Item, ItemText, Project } from '@/lib/db';
 import { db } from '@/lib/db';
 import { cn } from '@/ui/cn';
@@ -93,7 +94,9 @@ export function CommandMenu({ project, items, canOpen, actions, onOpenItem, onDo
   };
   const titleHits =
     trimmed === ''
-      ? items.filter(canOpen)
+      ? flattenTree(items)
+          .map((n) => n.item)
+          .filter(canOpen)
       : found
           .filter((r) => matchedIn(r, 'title'))
           .map((r) => openable(r.id))

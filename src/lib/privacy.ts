@@ -409,11 +409,21 @@ export function shareSafe(doc: ExportDoc, people: readonly PrivatePerson[], on: 
   const lookup = lookupOf(people);
   if (!on || lookup.all.length === 0) return doc;
   const handlers: RunHandlers = {
-    // A comment that a Word export keeps (F45) gets the aliases in its text too.
+    // A comment that a Word export keeps (F45) gets the aliases in its text and in its replies too.
     group: (group) =>
       aliasGroup(group, lookup).map((run) =>
         run.comment
-          ? { ...run, comment: { ...run.comment, text: aliasText(run.comment.text, lookup.all) } }
+          ? {
+              ...run,
+              comment: {
+                ...run.comment,
+                text: aliasText(run.comment.text, lookup.all),
+                replies: run.comment.replies.map((reply) => ({
+                  ...reply,
+                  text: aliasText(reply.text, lookup.all),
+                })),
+              },
+            }
           : run,
       ),
     // A note's runs are read as one text too, so a name in two styles is still found.
@@ -422,6 +432,7 @@ export function shareSafe(doc: ExportDoc, people: readonly PrivatePerson[], on: 
     text: (text) => aliasText(text, lookup.all),
   };
   const book = doc.book;
+  const page = doc.page;
   return {
     ...doc,
     title: aliasText(doc.title, lookup.all),
@@ -434,6 +445,22 @@ export function shareSafe(doc: ExportDoc, people: readonly PrivatePerson[], on: 
       book: {
         ...book,
         ...Object.fromEntries(BOOK_TEXTS.map((key) => [key, aliasText(book[key], lookup.all)])),
+      },
+    }),
+    // The page lines print the project title and the writer's own text on each page.
+    ...(page && {
+      page: {
+        ...page,
+        project: aliasText(page.project, lookup.all),
+        setup: {
+          ...page.setup,
+          ...(page.setup.headerText !== undefined && {
+            headerText: aliasText(page.setup.headerText, lookup.all),
+          }),
+          ...(page.setup.footerText !== undefined && {
+            footerText: aliasText(page.setup.footerText, lookup.all),
+          }),
+        },
       },
     }),
   };
@@ -480,7 +507,9 @@ export function nameCheck(doc: ExportDoc, people: readonly PrivatePerson[]): Nam
       for (const run of group) {
         if (!run.comment || comments.has(run.comment.id)) continue;
         comments.add(run.comment.id);
-        for (const m of findMatches(run.comment.text, lookup.all)) add(unmarked, m.name);
+        for (const message of [run.comment, ...run.comment.replies]) {
+          for (const m of findMatches(message.text, lookup.all)) add(unmarked, m.name);
+        }
       }
       for (const piece of piecesOf(group, lookup)) {
         const text = piece.runs.map((r) => r.text).join('');
@@ -511,8 +540,14 @@ export function nameCheck(doc: ExportDoc, people: readonly PrivatePerson[]): Nam
       handlers,
     );
   }
-  for (const key of BOOK_TEXTS) {
-    for (const m of findMatches(doc.book?.[key] ?? '', lookup.all)) add(unmarked, m.name);
+  // The writer's own page lines are plain text, as the front and back matter is.
+  const setup = doc.page?.setup;
+  const own = [
+    setup?.header === 'own' ? setup.headerText : undefined,
+    setup?.footer === 'own' ? setup.footerText : undefined,
+  ];
+  for (const text of [...BOOK_TEXTS.map((key) => doc.book?.[key]), ...own]) {
+    for (const m of findMatches(text ?? '', lookup.all)) add(unmarked, m.name);
   }
   return { unmarked: counted(unmarked, true), changed: counted(changed, false) };
 }

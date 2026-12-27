@@ -12,6 +12,7 @@ import {
   mentionsFor,
 } from '@/features/editor/extensions/codexCompletion';
 import { proseExtensions } from '@/features/editor/extensions/prose';
+import { scriptExtensions } from '@/features/editor/extensions/script';
 import { setWritingPrefs } from '@/features/editor/writingPrefs';
 import type { CodexEntry } from '@/lib/db';
 import { item } from './export-fixtures';
@@ -37,10 +38,11 @@ afterEach(() => {
   setWritingPrefs({ codexCompletion: true });
 });
 
-function mount(): Editor {
+function mount(form: 'prose' | 'script' = 'prose'): Editor {
   const element = document.createElement('div');
   document.body.append(element);
-  const editor = new Editor({ element, extensions: [...proseExtensions(new Y.Doc()), CodexCompletion] });
+  const base = form === 'script' ? scriptExtensions(new Y.Doc()) : proseExtensions(new Y.Doc());
+  const editor = new Editor({ element, extensions: [...base, CodexCompletion] });
   editors.push(editor);
   editor.view.dom.focus();
   return editor;
@@ -95,6 +97,18 @@ describe('completion', () => {
     editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 5)));
     await vi.advanceTimersByTimeAsync(COMPLETION_PAUSE_MS);
     expect(ghost(editor)).toBeNull();
+  });
+
+  test('a character line in a script shows only the script ghost, and Tab still changes the role', async () => {
+    const editor = mount('script');
+    editor.commands.setContent('<p data-role="character">Mari</p>');
+    editor.commands.focus('end');
+    await vi.advanceTimersByTimeAsync(COMPLETION_PAUSE_MS);
+    expect(ghost(editor)).toBeNull();
+    expect(editor.view.dom.querySelector('.vlo-script-ghost')?.textContent).toBe('gold');
+    press(editor, 'Tab');
+    expect(editor.state.doc.textContent).toBe('Mari');
+    expect(editor.state.doc.firstChild?.attrs.role).not.toBe('character');
   });
 
   test('the switch in Settings turns it off', async () => {

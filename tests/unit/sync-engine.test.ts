@@ -260,6 +260,22 @@ describe('push', () => {
     expect(await mine('text:s2')).toBeUndefined();
   });
 
+  test('a text too large for the relay stays here, but a rows blob too large stops the round', async () => {
+    const { ShareError } = await import('@/features/share/rpc');
+    const call = fake.call.bind(fake);
+    let refuse = await blobKey(keys, 'text:s1');
+    vi.spyOn(fake, 'call').mockImplementation((name, args) => {
+      if (name === 'sync_put' && args.p_key === refuse) throw new ShareError('too-large');
+      return call(name, args);
+    });
+    now = 2000;
+    expect(await syncOnce()).toEqual({ pushed: 1, pulled: 0 });
+    refuse = await blobKey(keys, 'rows:p1');
+    await db.items.update('ch', { title: 'Two' });
+    now = 3000;
+    await expect(syncOnce()).rejects.toMatchObject({ kind: 'too-large' });
+  });
+
   // Review Focus 3: a memoir real name goes to the relay only in sealed blobs.
   test('a real name in a person, a deleted word and a comment reaches the relay only sealed', async () => {
     await db.people.add({

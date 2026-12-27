@@ -339,6 +339,8 @@ export default function AssistantPanel({
             choice={choice}
             onSaved={(next) => {
               setChoice(next);
+              // The drawer named the old engine and its host, so its request goes away.
+              setPending(null);
               setEditing(false);
             }}
             onCancel={() => {

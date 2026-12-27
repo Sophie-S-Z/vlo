@@ -37,18 +37,19 @@ export async function startListening(write: (samples: Float32Array) => Promise<v
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   });
   const context = new AudioContext();
+  let node: AudioWorkletNode;
   try {
     await context.audioWorklet.addModule(captureUrl);
+    node = new AudioWorkletNode(context, 'vlo-capture');
+    context.createMediaStreamSource(stream).connect(node);
+    // The node writes no sound. The link to the speakers only keeps it running in every browser.
+    node.connect(context.destination);
   } catch (problem) {
     for (const track of stream.getTracks()) track.stop();
     void context.close();
     throw problem;
   }
   const rate = context.sampleRate;
-  const node = new AudioWorkletNode(context, 'vlo-capture');
-  context.createMediaStreamSource(stream).connect(node);
-  // The node writes no sound. The link to the speakers only keeps it running in every browser.
-  node.connect(context.destination);
   // The clips that are not written yet. After a clip fails, Vlo writes no more clips.
   let waiting = 0;
   let failed: { problem: unknown } | null = null;

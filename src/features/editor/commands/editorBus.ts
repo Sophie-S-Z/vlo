@@ -144,7 +144,6 @@ export function focusText(editor: Editor): void {
   if (!editor.isDestroyed && !editor.view.hasFocus()) editor.view.focus();
 }
 
-/** Runs a registry command from any surface. Run commands act at once; panel commands open their panel. */
 /**
  * The review margin of each editor that shows comment cards. Its function opens the card of the comment at
  * the caret, with its reply field, or gives false when it has no card for it.
@@ -161,6 +160,7 @@ export function showCommentCard(editor: Editor): boolean {
   return commentCards.get(editor)?.() ?? false;
 }
 
+/** Runs a registry command from any surface. Run commands act at once; panel commands open their panel. */
 export function runCommand(editor: Editor, cmd: EditorCommand, anchor: PanelAnchor = 'caret'): boolean {
   if (editor.isDestroyed) return false;
   if (cmd.kind === 'panel') {
