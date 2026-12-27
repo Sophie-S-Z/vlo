@@ -387,3 +387,27 @@ export function Meter({ label, used, of }: { label: string; used: number; of: nu
     </div>
   );
 }
+
+/** The box around a wide table. It takes focus, so a keyboard can scroll it on a narrow screen. */
+export function TableBox({
+  name,
+  className = 'overflow-x-auto',
+  children,
+}: {
+  name: { labelledBy: string } | { label: string };
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      tabIndex={0}
+      role="region"
+      aria-labelledby={'labelledBy' in name ? name.labelledBy : undefined}
+      aria-label={'label' in name ? name.label : undefined}
+      className={`${className} rounded-md focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none`}
+    >
+      {children}
+    </div>
+  );
+}

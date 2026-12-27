@@ -65,8 +65,8 @@ export class FakeAccounts {
   >();
   /** The writer's toolbar and keys of each account (migration 0015). */
   readonly writerSettings = new Map<string, { settings: unknown; changed_at: number }>();
-  /** The accounts that left the leaderboard (migration 0012). */
-  readonly offBoard = new Set<string>();
+  /** The accounts that joined the leaderboard. A new profile starts off it (migration 0022). */
+  readonly onBoard = new Set<string>();
   private readonly tokens = new Map<string, string>();
   /** The emails that asked for a code, in order. */
   readonly codesSent: string[] = [];
@@ -352,6 +352,34 @@ export class FakeAccounts {
           },
         };
       }
+      case 'owner_returns': {
+        owner();
+        // The weeks and windows of migration 0024, from the counts of the fake. Day 0 is a Thursday.
+        const at = (day: string) => Date.parse(`${day}T00:00:00Z`) / 86_400_000;
+        const text = (day: number) => new Date(day * 86_400_000).toISOString().slice(0, 10);
+        const now = at(typeof body.p_today === 'string' ? body.p_today : today);
+        const seen = new Map<string, number[]>();
+        for (const p of this.pings.values()) seen.set(p.install, [...(seen.get(p.install) ?? []), at(p.day)]);
+        const devices = [...seen].map(([install, days]) => ({ install, days, first: Math.min(...days) }));
+        const rows = [];
+        for (let i = 0; i < Number(body.p_weeks); i++) {
+          const week = now - ((now + 3) % 7) - 7 * i;
+          const fresh = devices.filter((d) => d.first >= week && d.first < week + 7 && d.first <= now);
+          const back = (from: number, to: number) =>
+            fresh.filter((d) => d.days.some((x) => x >= d.first + from && x <= d.first + to)).length;
+          const newest = fresh.length ? Math.max(...fresh.map((d) => d.first)) : week + 6;
+          const after = (end: number, value: number) => (now > newest + end ? value : null);
+          rows.push({
+            week: text(week),
+            new: fresh.length,
+            wrote: fresh.filter((d) => (this.pings.get(`${d.install}|${text(d.first)}`)?.words ?? 0) > 0).length,
+            day1: after(1, back(1, 1)),
+            day7: after(13, back(7, 13)),
+            day30: after(36, back(30, 36)),
+          });
+        }
+        return { value: rows };
+      }
       case 'owner_accounts':
         owner();
         return {
@@ -392,7 +420,7 @@ export class FakeAccounts {
       case 'leaderboard': {
         // The fake keeps no calendar: "day" is the day that the app sends, and each longer period is every day.
         const me = signedIn();
-        const words = new Map<string, number>();
+        const totals = new Map<string, { days: number; words: number }>();
         const best = new Map<string, number>();
         for (const p of this.pings.values()) {
           if (!p.user_id || (body.p_period === 'day' && p.day !== body.p_today)) continue;
@@ -401,20 +429,22 @@ export class FakeAccounts {
         }
         for (const [key, n] of best) {
           const id = key.split('|')[0] ?? '';
-          words.set(id, (words.get(id) ?? 0) + n);
+          const total = totals.get(id) ?? { days: 0, words: 0 };
+          totals.set(id, { days: total.days + (n > 0 ? 1 : 0), words: total.words + n });
         }
-        const rows = [...words]
-          .filter(([id, n]) => n > 0 && this.profiles.has(id) && !this.offBoard.has(id))
-          .sort((a, b) => b[1] - a[1]);
+        const rows = [...totals]
+          .filter(([id, t]) => t.words > 0 && this.profiles.has(id) && this.onBoard.has(id))
+          .sort(([, a], [, b]) => b.days - a.days || b.words - a.words);
         return {
-          value: rows.map(([id, n]) => {
+          value: rows.map(([id, t]) => {
             const profile = this.profiles.get(id);
             const names = [profile?.pen_name, profile?.called, profile?.name.split(' ')[0]];
             return {
-              place: rows.findIndex(([, m]) => m === n) + 1,
+              place: rows.findIndex(([, u]) => u.days === t.days && u.words === t.words) + 1,
               name: names.find((name) => name !== undefined && name !== '') ?? '',
               photo: profile?.photo ?? null,
-              words: n,
+              days: t.days,
+              words: t.words,
               me: id === me,
             };
           }),
@@ -422,9 +452,9 @@ export class FakeAccounts {
       }
       case 'leaderboard_show': {
         const me = signedIn();
-        if (body.p_on === false) this.offBoard.add(me);
-        if (body.p_on === true) this.offBoard.delete(me);
-        return { value: this.profiles.has(me) && !this.offBoard.has(me) };
+        if (body.p_on === true) this.onBoard.add(me);
+        if (body.p_on === false) this.onBoard.delete(me);
+        return { value: this.profiles.has(me) && this.onBoard.has(me) };
       }
       case 'owner_block_sender': {
         owner();

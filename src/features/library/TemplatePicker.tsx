@@ -16,7 +16,8 @@ import type { Template } from '@/lib/db';
 import { cn } from '@/ui/cn';
 import { TEMPLATE_ORDER, TEMPLATES } from './templates';
 
-const ICONS: Record<Template, LucideIcon> = {
+/** The icon of each template, on its card. */
+export const TEMPLATE_ICONS: Record<Template, LucideIcon> = {
   novel: BookOpen,
   memoir: Hourglass,
   poetry: Feather,
@@ -29,7 +30,7 @@ const ICONS: Record<Template, LucideIcon> = {
 };
 
 /** The order of the cards: stories, poems, scripts and comedy, then the nonfiction modes, then open writing. */
-const CARD_ORDER: readonly Template[] = [
+export const CARD_ORDER: readonly Template[] = [
   'novel',
   'memoir',
   'poetry',
@@ -45,7 +46,7 @@ const CARD_ORDER: readonly Template[] = [
 const SUGGESTED_TEMPLATE: Template = 'novel';
 
 export interface TemplatePick {
-  /** The picked templates, in `TEMPLATE_ORDER`. Empty until the writer picks one, or after the last goes. */
+  /** The picked templates, in `TEMPLATE_ORDER`. Empty after the writer takes the last one away. */
   value: Template[];
   /** True while the value is only the suggestion, so the writer's first pick replaces it. */
   suggested: boolean;
@@ -62,20 +63,20 @@ export function togglePick(pick: TemplatePick, template: Template): TemplatePick
   return { value: TEMPLATE_ORDER.filter((t) => next.includes(t)), suggested: false };
 }
 
-/** A new pick: the suggestion, or no template when the writer must pick, as on the welcome. */
-export function newPick(suggest = true): TemplatePick {
-  return suggest ? { value: [SUGGESTED_TEMPLATE], suggested: true } : { value: [], suggested: false };
+/** A new pick: the suggestion. */
+export function newPick(): TemplatePick {
+  return { value: [SUGGESTED_TEMPLATE], suggested: true };
 }
 
 /** The state of a template picker: the pick, a toggle for one card and a reset. */
-export function useTemplatePick(suggest = true) {
-  const [pick, setPick] = useState<TemplatePick>(() => newPick(suggest));
+export function useTemplatePick() {
+  const [pick, setPick] = useState<TemplatePick>(newPick);
   const toggle = useCallback((template: Template) => {
     setPick((prev) => togglePick(prev, template));
   }, []);
   const reset = useCallback(() => {
-    setPick(newPick(suggest));
-  }, [suggest]);
+    setPick(newPick());
+  }, []);
   return { pick, toggle, reset };
 }
 
@@ -96,7 +97,7 @@ export function TemplatePicker({ pick, onToggle, label = 'Template' }: TemplateP
       <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
         {CARD_ORDER.map((template) => {
           const def = TEMPLATES[template];
-          const Icon = ICONS[template];
+          const Icon = TEMPLATE_ICONS[template];
           const checked = pick.value.includes(template);
           return (
             <button
