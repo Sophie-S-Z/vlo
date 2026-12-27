@@ -1,8 +1,12 @@
 # Vlo status
 
-Last update: 2026-12-18
+Last update: 2026-12-27
 
 ## Done
+
+- Package fixes for the CI audit step (2026-12-27). parse5 goes to 8.1.1 (high advisory GHSA-wp8c-jm64-5g84),
+  and Vite goes from 8.4.4 to 8.4.6 (Rolldown 1.6.0). `npm audit --audit-level=high` passes again. Ten
+  moderate advisories stay: they need typescript-eslint 8.77.0, or a vite-plugin-pwa downgrade to 1.1.0.
 
 - Phase 21: revamp part 1, the front door (2026-12-18, `docs/plans/phase-21.md`, ADRs 0020 and 0021), from
   the revamp audit of 2026-12-17:
