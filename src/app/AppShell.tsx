@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowUpRight, Trophy } from 'lucide-react';
+import { ArrowUpRight, Cat, Trophy } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigation } from 'react-router';
 import { AccountMenu } from '@/features/account/AccountMenu';
@@ -17,7 +17,7 @@ const BuddyCorner = lazy(async () => ({
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'inline-flex min-h-11 items-center rounded-md px-3 text-sm no-underline',
+    'inline-flex min-h-11 items-center rounded-md px-2 text-sm whitespace-nowrap no-underline sm:px-3',
     isActive ? 'bg-surface text-text' : 'text-muted hover:text-text',
   );
 
@@ -90,10 +90,10 @@ export function AppShell() {
           >
             Vlo
           </NavLink>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center sm:gap-1">
             <SafetyBadge />
             <nav aria-label="Main">
-              <ul className="flex items-center gap-1">
+              <ul className="flex items-center sm:gap-1">
                 <li>
                   <NavLink to="/" end className={navClass}>
                     Library
@@ -102,6 +102,12 @@ export function AppShell() {
                 <li>
                   <NavLink to="/settings" className={navClass}>
                     Settings
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/buddy" className={navClass} aria-label="Buddy">
+                    <Cat aria-hidden="true" strokeWidth={1.5} className="size-4 sm:hidden" />
+                    <span className="hidden sm:inline">Buddy</span>
                   </NavLink>
                 </li>
                 {sharingReady() && account && (

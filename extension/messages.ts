@@ -22,10 +22,11 @@ export type ToWorker =
 /** What a page or a Vlo tab hears: check the mark again, or say again that the buddy is here. */
 export type ToPage = { type: 'mark-changed' } | { type: 'hello' };
 
-/** Where the small buddy sits on each writing page, and if it shows. */
+/** Where the small buddy sits on each writing page, and if it shows. A tucked buddy shows only its face. */
 export interface Place {
   frame: Frame;
   hidden: boolean;
+  tucked: boolean;
 }
 
 export interface MarkAnswer {

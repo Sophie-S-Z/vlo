@@ -6,6 +6,7 @@ import { Link } from 'react-router';
 import { db, type Project } from '@/lib/db';
 import { Button } from '@/ui/button';
 import { cn } from '@/ui/cn';
+import { BuddyFace } from './BuddyFace';
 import { BuddyPanel } from './BuddyPanel';
 import { canFloat, openBuddyWindow, openPlainWindow, WINDOW_SIZE, type BuddySize } from './buddyWindow';
 import { useHome } from './home';
@@ -256,6 +257,20 @@ export function BuddyHost({ where, onClose }: { where: 'page' | 'window' | 'edit
         )}
       />
       {createPortal(panel, slot)}
+      {floating &&
+        where === 'editor' &&
+        buddy &&
+        createPortal(
+          <BuddyFace
+            settings={settings}
+            buddy={buddy}
+            label={`${name} is in its own window. Bring it back`}
+            onClick={() => {
+              floating.close();
+            }}
+          />,
+          document.body,
+        )}
       {!floating && met && !canFloat() && where !== 'window' && (
         <p className="text-sm text-muted">
           This browser has no window that stays on top. Pop out opens a small window that you can put beside

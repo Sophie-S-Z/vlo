@@ -115,6 +115,7 @@ the Privacy tab.
 
 - Google Docs in Chrome: mark a document, type, and see the count on the buddy page.
 - Drag the buddy, pull its corner, reload the page, and see it in the same place. Click it, then choose Close.
+- Choose × on the small buddy, then click its face. The buddy comes back.
 - A page with no mark counts nothing, and a password field never counts.
 - Remove the last page of a site. Then `chrome://extensions`, Details, no longer lists the site.
 - Pause counting stops the count.

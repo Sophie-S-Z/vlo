@@ -89,9 +89,9 @@ export function FocusControls({ onFocusMode }: { onFocusMode: () => void }) {
         </DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
         <DropdownMenuCheckboxItem
-          checked={buddy.showInEditor}
+          checked={buddy.showInEditor && !buddy.hidden}
           onCheckedChange={(checked) => {
-            setBuddySettings({ showInEditor: checked });
+            setBuddySettings(checked ? { showInEditor: true, hidden: false } : { showInEditor: false });
           }}
         >
           Show the buddy

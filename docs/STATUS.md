@@ -4,6 +4,14 @@ Last update: 2026-12-27
 
 ## Done
 
+- The small buddy always shows its counts, and one click brings it back (2026-12-27, ADR 0026):
+  - The small buddy shows the words and characters of today and the progress of its work, in the editor and on
+    writing pages. Before, the counts were only in the full buddy, and in the extension only under the pointer.
+  - The cross leaves the face of the buddy in the same place. One click on the face brings the buddy back, also
+    after a reload. While the buddy is in its own window, its face in the editor closes that window and brings it back.
+  - The header has a "Buddy" link. On a phone, the header shows icons for Safe and Buddy, so it fits 360 px.
+  - In the extension, a click on the small buddy opens a minimized buddy window again.
+  - The extension is 1.2.0. Help version 43. No migration, no new package.
 - The buddy moves, resizes, opens and closes, and it shows more (2026-12-27, ADR 0026):
   - Drag the small buddy to any place, and pull its corner to resize it, in the editor and on writing pages. The
     arrow keys do the same. One click opens the full buddy over the text. Close or Escape goes back to the text.

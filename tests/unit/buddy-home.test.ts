@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homeProjectId, milestone, todayOf, wordsSince, writtenIn } from '@/features/buddy/home';
+import { homeProjectId, milestone, todayOf, wordsSince, writtenIn, writtenOn } from '@/features/buddy/home';
 import { writeItemText } from '@/features/editor/itemText';
 import { createProject } from '@/features/library/projects';
 import { db, type Project } from '@/lib/db';
@@ -47,12 +47,11 @@ describe('todayOf', () => {
       project({
         wordsByDay: { '2026-12-26': 600, '2026-12-27': 100 },
         elsewhereByDay: { '2026-12-27': 450 },
-        charsByDay: { '2026-12-27': 2_900 },
       }),
       0,
       '2026-12-27',
     );
-    expect(today).toEqual({ words: 550, vlo: 100, elsewhere: 450, chars: 2_900, goal: 500, streak: 2 });
+    expect(today).toEqual({ words: 550, vlo: 100, elsewhere: 450, goal: 500, streak: 2 });
   });
 
   it('gives no goal and no streak when the project has goals off', () => {
@@ -61,7 +60,21 @@ describe('todayOf', () => {
       0,
       '2026-12-27',
     );
-    expect(today).toEqual({ words: 40, vlo: 0, elsewhere: 40, chars: 0, goal: null, streak: null });
+    expect(today).toEqual({ words: 40, vlo: 0, elsewhere: 40, goal: null, streak: null });
+  });
+});
+
+describe('writtenOn', () => {
+  it('adds the words of a day in Vlo and on writing pages, and a net loss takes nothing away', () => {
+    const settings = {
+      wordsByDay: { '2026-12-26': -30, '2026-12-27': 100 },
+      elsewhereByDay: { '2026-12-26': 12, '2026-12-27': 450 },
+      charsByDay: { '2026-12-26': -160, '2026-12-27': 2_900 },
+    };
+    const project = { settings } as unknown as Project;
+    expect(writtenOn(project, '2026-12-27')).toEqual({ words: 550, chars: 2_900 });
+    expect(writtenOn(project, '2026-12-26')).toEqual({ words: 12, chars: 0 });
+    expect(writtenOn(project, '2026-12-25')).toEqual({ words: 0, chars: 0 });
   });
 });
 

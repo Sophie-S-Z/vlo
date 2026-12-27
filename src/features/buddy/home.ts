@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { recentItemIds } from '@/features/editor/places';
+import { useMatch } from 'react-router';
 import { goalDays, todayGoal } from '@/features/progress/progress';
 import { goalRecord, streakOf } from '@/features/progress/streaks';
 import { db, type Project } from '@/lib/db';
@@ -52,9 +53,25 @@ export function useHome(chosen: string | null): { projects: Project[]; home: Pro
   }, [chosen]);
 }
 
+/** The project that this tab shows. The buddy counts it, also when its notes go to another project. */
+export const useOpenProjectId = (): string | undefined => useMatch('/p/:projectId/*')?.params.projectId;
+
+export interface Written {
+  words: number;
+  chars: number;
+}
+
+/** What the writer wrote in the project on a day, in Vlo and on writing pages. */
+export function writtenOn({ settings }: Project, day: string): Written {
+  return {
+    words: Math.max(0, settings.wordsByDay?.[day] ?? 0) + (settings.elsewhereByDay?.[day] ?? 0),
+    chars: Math.max(0, settings.charsByDay?.[day] ?? 0),
+  };
+}
+
 /** The words and the characters of the whole project. The count of a text stays until the text changes. */
 const counted = new Map<string, { updatedAt: number; chars: number }>();
-export async function writtenIn(projectId: string): Promise<{ words: number; chars: number }> {
+export async function writtenIn(projectId: string): Promise<Written> {
   const items = await db.items.where('projectId').equals(projectId).toArray();
   const texts = await db.itemTexts.bulkGet(items.map((item) => item.id));
   let chars = 0;
@@ -76,8 +93,6 @@ export interface Today {
   words: number;
   vlo: number;
   elsewhere: number;
-  /** The characters of today, in Vlo and on writing pages. */
-  chars: number;
   /** Null when the project has goals off. */
   goal: number | null;
   streak: number | null;
@@ -88,10 +103,9 @@ export function todayOf(project: Project, total: number, day: string): Today {
   const { settings } = project;
   const vlo = Math.max(0, settings.wordsByDay?.[day] ?? 0);
   const elsewhere = settings.elsewhereByDay?.[day] ?? 0;
-  const chars = Math.max(0, settings.charsByDay?.[day] ?? 0);
   const goal = todayGoal(settings, total, day);
-  if (!goal) return { words: vlo + elsewhere, vlo, elsewhere, chars, goal: null, streak: null };
+  if (!goal) return { words: vlo + elsewhere, vlo, elsewhere, goal: null, streak: null };
   const record = goalRecord(settings.deadline, total, goalDays(settings), day);
   const streak = streakOf(record, { goal: goal.goal, restDays: settings.restDays, cut: goal.cut }, day);
-  return { words: goal.done, vlo, elsewhere, chars, goal: goal.goal, streak: streak.current };
+  return { words: goal.done, vlo, elsewhere, goal: goal.goal, streak: streak.current };
 }

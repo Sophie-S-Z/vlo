@@ -284,13 +284,50 @@ test('the writer drags, resizes, opens and hides the buddy on a writing page', a
   const full = await opened;
   await expect(full).toHaveURL('https://vlo-eight.vercel.app/buddy?window=1');
 
-  // The button in the corner hides the buddy, and the menu shows it again.
+  // A click opens a minimized buddy window again. The real page tells the worker that it shows the buddy.
+  const stateOf = (change?: 'minimized') =>
+    worker.evaluate(async (state) => {
+      const { tabs, windows, storage } = (
+        globalThis as unknown as {
+          chrome: {
+            tabs: { query: (filter: object) => Promise<{ id: number; windowId: number }[]> };
+            windows: {
+              get: (id: number) => Promise<{ state: string }>;
+              update: (id: number, change: object) => Promise<unknown>;
+            };
+            storage: { local: { set: (values: object) => Promise<void> } };
+          };
+        }
+      ).chrome;
+      const [tab] = await tabs.query({ url: 'https://vlo-eight.vercel.app/buddy*' });
+      if (!tab) return null;
+      if (state) {
+        await storage.local.set({ hosts: [tab.id] });
+        await windows.update(tab.windowId, { state });
+      }
+      return (await windows.get(tab.windowId)).state;
+    }, change);
+  await stateOf('minimized');
+  await expect.poll(() => stateOf()).toBe('minimized');
+  await essay.mouse.click(last.x + 100, last.y + 100);
+  await expect.poll(() => stateOf()).toBe('normal');
+
+  // The button in the corner leaves only the face, also after a reload. A click on it brings the buddy back.
   await essay.bringToFront();
   const outer = last.x + 100 > w / 2 ? last.x + 200 - 16 : last.x + 16;
   await essay.mouse.click(outer, last.y + 16);
-  await expect(buddy).toHaveCount(0);
+  const boxNow = () => box().catch(() => null);
+  await expect.poll(boxNow).toMatchObject({ width: 48, height: 48 });
+  await essay.reload();
+  await expect.poll(boxNow).toMatchObject({ width: 48, height: 48 });
+  const face = await box();
+  await essay.mouse.click(face.x + 24, face.y + 24);
+  await expect.poll(boxNow).toEqual(last);
+
+  // Each corner of the menu shows the buddy again too.
   await menu.reload();
-  await expect(menu.getByRole('button', { name: 'Hidden' })).toHaveAttribute('aria-pressed', 'true');
+  await menu.getByRole('button', { name: 'Hidden' }).click();
+  await expect(buddy).toHaveCount(0);
   await menu.getByRole('button', { name: 'Right corner' }).click();
   await expect(buddy).toBeVisible();
   expect(await box()).toMatchObject({ width: 200, x: w - 16 - 200, y: h - 16 - 200 });

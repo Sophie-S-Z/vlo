@@ -17,7 +17,7 @@ export interface BuddySettings {
   panel: BuddyPanelId;
   /** The project that takes the notes, the sprints and the words from writing pages. */
   homeProjectId: string | null;
-  /** The small buddy in the editor. */
+  /** The small buddy in the editor. When it is off, a button with its face brings it back. */
   showInEditor: boolean;
   /** The place and the size of the small buddy, and of the buddy window in the page (ADR 0026). */
   small: Frame;

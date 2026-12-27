@@ -69,7 +69,8 @@ declare namespace chrome {
     const onRemoved: { addListener(listener: (tabId: number) => void): void };
   }
   namespace windows {
-    function update(windowId: number, change: { focused: boolean }): Promise<unknown>;
+    function get(windowId: number): Promise<{ state?: string }>;
+    function update(windowId: number, change: { focused: boolean; state?: 'normal' }): Promise<unknown>;
     function create(options: { url: string; type: 'popup'; width: number; height: number }): Promise<unknown>;
   }
 }

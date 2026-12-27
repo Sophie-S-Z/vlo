@@ -31,6 +31,9 @@ Before, the small buddy had a fixed corner, and its link left the editor for `/b
   the same.
 - Prices go from 10 to 100 coins, and the shop has 12 rooms and 12 outfits. The first short work (300 words, 30
   coins) pays for an item at once.
+- The small buddy always shows the counts of today and the bar. Its cross leaves its face (48 px) in the same
+  place, and a click on the face brings it back. Before, only a menu brought it back, and the owner found no way.
+  "Hidden" in the menu of the extension still takes the buddy off each page.
 
 ## Consequences
 

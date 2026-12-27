@@ -1,9 +1,9 @@
 import { dayKey } from '@/features/progress/streaks';
 import { keyKind, WordTally, writes } from '@/features/buddy/keys';
 import { moodAt } from '@/features/buddy/mood';
-import { placeBuddy } from './corner';
+import { placeBuddy, placeFace, type Corner } from './corner';
 import { markKey } from './marks';
-import type { MarkAnswer, ToWorker } from './messages';
+import type { MarkAnswer, Place, ToWorker } from './messages';
 
 /*
  * The counter (design 8.5) runs in each frame of the sites that the writer allowed. It listens to keys only
@@ -51,9 +51,10 @@ function onKey(event: KeyboardEvent) {
   else window.top?.postMessage({ source: KEY_NOTE }, '*');
 }
 
-let corner: ReturnType<typeof placeBuddy> | null = null;
+let corner: Corner | null = null;
+let tucked = false;
 
-/** Shows the buddy on a page that counts, changes it, or takes it away. */
+/** Shows the buddy or its face on a page that counts, changes it, or takes it away. */
 function showBuddy(answer: MarkAnswer | null) {
   if (!answer?.look || answer.place.hidden) {
     corner?.remove();
@@ -61,19 +62,28 @@ function showBuddy(answer: MarkAnswer | null) {
     return;
   }
   const view = { ...answer, look: answer.look };
-  if (corner) corner.update(view);
-  else
-    corner = placeBuddy(view, () => moodAt({ lastKeyAt, now: Date.now(), cheerUntil: 0 }), {
-      open: () => {
-        tell({ type: 'open-buddy' });
-      },
-      peek: () => {
-        void check();
-      },
-      keep: (place) => {
-        tell({ type: 'place', ...place });
-      },
-    });
+  const nextTucked = answer.place.tucked;
+  if (corner && nextTucked === tucked) {
+    corner.update(view);
+    return;
+  }
+  // The writer hid the buddy or brought it back.
+  corner?.remove();
+  tucked = nextTucked;
+  const act = {
+    open: () => {
+      tell({ type: 'open-buddy' });
+    },
+    peek: () => {
+      void check();
+    },
+    keep: (place: Partial<Place>) => {
+      tell({ type: 'place', ...place });
+    },
+  };
+  corner = tucked
+    ? placeFace(view, act)
+    : placeBuddy(view, () => moodAt({ lastKeyAt, now: Date.now(), cheerUntil: 0 }), act);
 }
 
 function onNote(event: MessageEvent) {
@@ -118,7 +128,11 @@ const timer = setInterval(() => {
   // The writer removed or updated the extension: its buddy leaves the page.
   if (!alive()) stop();
   else if (markKey(pageHref()) !== pageKey) void check();
-  else flush();
+  else {
+    flush();
+    // The buddy shows the new counts while the writer types here, or in a frame of the page.
+    if (corner && lastKeyAt !== null && Date.now() - lastKeyAt < 3 * SEND_MS) void check();
+  }
 }, SEND_MS);
 
 // The last words before the writer leaves the page.

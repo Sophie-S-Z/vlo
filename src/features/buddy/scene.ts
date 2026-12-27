@@ -13,6 +13,7 @@ export const TICK_MS = 125;
 export const VIEWS = {
   room: { x: 0, y: 0, w: 80, h: 60 },
   desk: { x: 27, y: 17, w: 40, h: 40 },
+  face: { x: 44, y: 24, w: 16, h: 16 },
 } as const;
 export type View = keyof typeof VIEWS;
 

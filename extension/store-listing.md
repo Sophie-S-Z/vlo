@@ -24,12 +24,12 @@ Your words count
 Open a page that you write on, such as a Google Doc. Choose Vlo buddy in the toolbar, then Creative writing or Essay. The words that you write there count toward your daily goal and your streak in Vlo, a free writing app. They also help your buddy finish its own poems, stories and essays. A bar shows how near it is to the end. Finished works give coins for 24 rooms and outfits.
 
 Put it where you want it
-Drag the buddy to any place on the page, and pull its corner to resize it. Click it to open the full buddy in its own window, with your words and characters. Close goes back to your page.
+The small buddy shows your words and characters of today and the progress of its work. Drag it to any place on the page, and pull its corner to resize it. Click it to open the full buddy in its own window, with your words and characters. Close goes back to your page.
 
 You stay in control
 - Only the pages that you mark count. Every other page counts nothing.
 - Your browser asks you before Vlo buddy can run on a site.
-- Hide the buddy with one click.
+- Hide the buddy with one click. Its face stays on the page, and one more click brings it back.
 - Pause the count at any time.
 
 Private by design
@@ -117,6 +117,6 @@ No account is necessary.
 3. Open a page with a text field, for example a new Google Doc.
 4. Open the Vlo buddy menu in the toolbar. Choose "Essay". Chrome asks for access to that site. Choose "Allow".
 5. Type a few words. The buddy in the corner types too. After about 2 seconds, the Vlo window shows the words in the row "Today".
-6. Drag the buddy to a new place. Pull the small corner mark to resize it. Click it to open the full buddy, and choose "Close" there.
+6. Drag the buddy to a new place. Pull the small corner mark to resize it. Click it to open the full buddy, and choose "Close" there. Choose × on the small buddy to hide it, and click its face to bring it back.
 7. Choose "Neither" in the menu. The count stops, and the extension gives the access to the site back.
 ```
