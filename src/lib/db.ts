@@ -779,7 +779,7 @@ export function touchProject(projectId: string, now = clock.now()): Promise<numb
  * The view tables (Phase 3, the Codex of Phase 8 and the sources of Phase 13). Each row has an `id` and a
  * `projectId`.
  */
-export const VIEW_TABLE_NAMES = [
+const VIEW_TABLE_NAMES = [
   'cards',
   'threads',
   'cardLinks',

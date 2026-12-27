@@ -38,7 +38,7 @@ export type AccountSyncState =
   | { kind: 'stopped' }
   | { kind: 'move'; space: SyncSpace; vault: Vault };
 
-export async function readVault(): Promise<Vault | null> {
+async function readVault(): Promise<Vault | null> {
   const rows = await accountRpc<Vault[]>('vault_get');
   return rows[0] ?? null;
 }
@@ -91,7 +91,7 @@ export async function pauseAccountSyncHere(): Promise<void> {
   await db.appMeta.put({ key: PAUSED, value: true });
 }
 
-export async function accountSyncPaused(): Promise<boolean> {
+async function accountSyncPaused(): Promise<boolean> {
   return (await db.appMeta.get(PAUSED))?.value === true;
 }
 

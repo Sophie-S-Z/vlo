@@ -24,7 +24,7 @@ export interface PdfLine {
 }
 
 /** The lines of a page from the text pieces of PDF.js, in the order that the page draws them. */
-export function pageLines(items: readonly TextItem[]): PdfLine[] {
+function pageLines(items: readonly TextItem[]): PdfLine[] {
   const lines: PdfLine[] = [];
   let line: PdfLine | null = null;
   let ended = false;

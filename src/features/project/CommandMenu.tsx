@@ -23,7 +23,7 @@ export interface CommandAction {
 }
 
 /** True when every query word is in the action's label or keywords. */
-export function actionMatches(action: CommandAction, query: string): boolean {
+function actionMatches(action: CommandAction, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const haystack = [action.label, ...(action.keywords ?? [])].join(' ').toLowerCase();
   return words.every((w) => haystack.includes(w));
