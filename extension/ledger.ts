@@ -73,3 +73,11 @@ export async function ack(store: Store, id: string): Promise<void> {
 export async function todayWords(store: Store, day: string): Promise<number> {
   return (await read<Record<string, number>>(store, TOTALS, {}))[day] ?? 0;
 }
+
+/** The words that no buddy page has taken yet. */
+export async function waitingWords(store: Store): Promise<number> {
+  const flying = await read<Batch | null>(store, IN_FLIGHT, null);
+  const pending = await read<Days>(store, PENDING, {});
+  const words = [...Object.values(flying?.words ?? {}), ...Object.values(pending).map((day) => day.words)];
+  return words.reduce((sum, n) => sum + n, 0);
+}

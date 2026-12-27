@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Welcome to Vlo buddy</title>
+    <link rel="icon" href="icons/icon-32.png" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <div id="buddies" role="img" aria-label="Five pixel buddies type at their desks"></div>
+    <main>
+      <h1>Your buddy writes when you write</h1>
+      <p class="lead">
+        Vlo buddy counts the words that you write on the pages that you choose, and adds them to your goal in
+        Vlo.
+      </p>
+
+      <section aria-labelledby="counts">
+        <h2 id="counts">What it counts and keeps</h2>
+        <dl>
+          <dt>It counts</dt>
+          <dd>
+            Your keys and your words, only on a page that you mark as creative writing or an essay. It never
+            keeps which keys you press, and it never keeps your text. Password fields never count.
+          </dd>
+          <dt>It keeps</dt>
+          <dd>
+            The counts, the addresses of the pages that you mark, and the name and look of your buddy. They
+            stay in this browser.
+          </dd>
+          <dt>It shares</dt>
+          <dd>
+            Only the counts, and only with your open Vlo tab. It makes no network request, and it sells
+            nothing.
+          </dd>
+          <dt>It asks</dt>
+          <dd>
+            Your browser asks you before Vlo buddy can run on a site. When you remove the last marked page of
+            a site, Vlo buddy gives that access back.
+          </dd>
+        </dl>
+      </section>
+
+      <section id="consent">
+        <button type="button" id="agree" class="primary">Agree and start</button>
+        <p class="quiet">
+          Until you agree, Vlo buddy counts and keeps nothing. If you do not agree, remove it from your
+          browser. The <a href="https://vlo-eight.vercel.app/privacy">privacy page</a> has the full text.
+        </p>
+      </section>
+
+      <section id="steps" aria-labelledby="start" hidden>
+        <h2 id="start" tabindex="-1">Start in three steps</h2>
+        <ol>
+          <li>
+            Meet your buddy in Vlo and give it a name. Keep that tab open while you write.
+            <button type="button" id="open" class="primary">Open the buddy</button>
+          </li>
+          <li>Pin Vlo buddy to your toolbar. In Chrome, choose the puzzle icon, then the pin.</li>
+          <li>
+            Open a page that you write on, such as a Google Doc. Choose Vlo buddy in the toolbar, then
+            Creative writing or Essay.
+          </li>
+        </ol>
+      </section>
+    </main>
+    <script src="welcome.js"></script>
+  </body>
+</html>

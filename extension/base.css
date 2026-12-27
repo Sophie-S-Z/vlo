@@ -1,0 +1,93 @@
+/* The colors and the controls of the extension's menu and its welcome page. */
+
+:root {
+  color-scheme: light dark;
+  --bg: #fbfaf7;
+  --text: #22202a;
+  --muted: #5f5b69;
+  --rule: #dedbe4;
+  --control: #85808f;
+  --accent: #3d4f7a;
+  --on-accent: #ffffff;
+  font:
+    14px/1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1b21;
+    --text: #edeaf2;
+    --muted: #aaa5b4;
+    --rule: #38353f;
+    --control: #7d7888;
+    --accent: #a9b8e3;
+    --on-accent: #16151b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  /* Chrome gives each extension page a smaller font of its own. */
+  font: inherit;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  min-height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--control);
+  background: transparent;
+  color: var(--text);
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+button:hover:enabled {
+  border-color: var(--text);
+}
+
+button:disabled {
+  color: var(--muted);
+  border-color: var(--rule);
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+canvas {
+  image-rendering: pixelated;
+  border-radius: 8px;
+}
+
+[hidden] {
+  display: none !important;
+}

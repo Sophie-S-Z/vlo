@@ -1,35 +1,118 @@
 # Store listing of the Vlo buddy extension
 
-The text for the Chrome Web Store and the App Store (`docs/extension-setup.md`, part 4).
+Copy each text into the field with the same name in the Chrome Web Store dashboard. `docs/extension-setup.md`,
+part 4, has the steps. The App Store can use the same words.
 
-## Name
+## Package tab
 
-Vlo buddy
+The store reads the name, the version and the short description from the package.
 
-## Short description
+- Name: Vlo buddy
+- Short description: A small pixel buddy that writes when you write. It counts your words on the pages that you
+  choose, for your goal in Vlo.
 
-Your Vlo writing buddy types along with you on the pages that you mark as creative writing or an essay.
+## Store listing tab
 
-## Description
+### Description
 
-Vlo buddy is the browser half of Vlo's writing buddy. You pick a small pixel buddy in Vlo and give it a
-name. When you type, it types too. When you stop, it naps.
+```text
+Vlo buddy is a small pixel buddy that writes when you write.
 
-With the extension, your words on other sites count toward your goal and your streak in Vlo. Open a page
-that you write on, such as a Google Doc. Choose the Vlo buddy button, then Creative writing or Essay. Only
-the pages that you mark count. Every other page counts nothing.
+Pick a bunny, a kitten, a bear cub, a little ghost or a penguin, and give it a name. Your buddy sits at its desk in the corner of the page. When you type, it types too. When you stop, it hums, stretches or takes a nap.
 
-The extension counts keys, not text. It never reads, keeps or sends what you write. It keeps the counts
-and the marks in your browser, and it gives the counts only to your open Vlo tab. It makes no network
-request. Password fields never count. Pause counting stops it at any time.
+Your words count
+Open a page that you write on, such as a Google Doc. Choose Vlo buddy in the toolbar, then Creative writing or Essay. The words that you write there count toward your daily goal and your streak in Vlo, a free writing app. They also help your buddy finish its own poems, stories and essays.
 
-## Privacy answers
+You stay in control
+- Only the pages that you mark count. Every other page counts nothing.
+- Your browser asks you before Vlo buddy can run on a site.
+- Move the buddy to the left or the right corner, or hide it.
+- Pause the count at any time.
 
-- Single purpose: count the words that the writer types on the pages that the writer marks, for the
-  writer's own Vlo goal.
-- Data that it collects: none. It keeps counts of words and keys, and the addresses of the marked pages, in
-  the browser's extension storage.
-- Data that it sends: none. It makes no network request and loads no remote code.
-- Why it needs to run on all sites: the writer can mark any site as a writing page. On a page with no mark,
-  the script only asks for the mark when the page loads, and listens to nothing.
-- Privacy policy: https://vlo-eight.vercel.app/privacy
+Private by design
+- Vlo buddy counts keys and words. It never keeps which keys you press, and it never keeps your text.
+- Password fields never count.
+- The counts, the addresses of the pages that you mark, and the name and look of your buddy stay in your browser.
+- It gives the counts only to your open Vlo tab. It makes no network request.
+
+How to start
+1. Add Vlo buddy, and read the welcome page.
+2. Meet your buddy at vlo-eight.vercel.app/buddy. Keep that tab open while you write. You need no account.
+3. Mark a page as Creative writing or Essay, and write.
+```
+
+### Other fields
+
+- Category: Workflow & Planning
+- Language: English
+- Store icon: `extension/icons/icon-128.png`
+- Homepage URL: https://vlo-eight.vercel.app/buddy
+- Support URL: https://vlo-eight.vercel.app/send-feedback
+- Mature content: off
+
+## Privacy tab
+
+### Single purpose
+
+```text
+Vlo buddy counts the words that a writer types on the pages that the writer marks as writing, and shows a small buddy that writes along. The counts go toward the writer's own goal in the Vlo writing app.
+```
+
+### Reasons for the permissions
+
+`activeTab`
+
+```text
+When the writer opens the menu, it reads the address of the current tab. The menu needs the address to show if that page is marked, and to mark it as Creative writing or Essay.
+```
+
+`scripting`
+
+```text
+After the writer marks a page and allows its site, the extension puts its word counter (counter.js, a file in the package) into the pages of that site only. It uses chrome.scripting because the list of sites is the writer's own choice.
+```
+
+`storage`
+
+```text
+The extension keeps the word counts, the addresses of the marked pages, the buddy's name and look, and the settings on this device. The counts wait there until a Vlo tab takes them.
+```
+
+Host permission
+
+```text
+The content script on https://vlo-eight.vercel.app gives the counts to the writer's own Vlo tab and reads the name and look of the buddy. Every other site is optional. The writer can write on any site, so the package lists http and https as optional, but the extension asks for one site at a time, only when the writer marks a page there. When the writer removes the last marked page of a site, the extension gives the access back.
+```
+
+### Remote code
+
+No, I am not using remote code.
+
+### Data usage
+
+The store counts data that stays on the device too, so do not leave all boxes empty. Select these two:
+
+- Web history: the extension keeps the addresses of the pages that the writer marks.
+- User activity: the extension counts keys on those pages. It never keeps which keys.
+
+Leave the other boxes empty. Then select the three statements below them. All three are true:
+
+- The extension does not sell or give the data to third parties.
+- It does not use the data for anything apart from its single purpose.
+- It does not use the data for credit or lending.
+
+### Privacy policy
+
+https://vlo-eight.vercel.app/privacy
+
+## Test instructions tab
+
+```text
+No account is necessary.
+1. After the install, the welcome page opens. Choose "Agree and start". Nothing counts before that.
+2. Choose "Open the buddy". On the Vlo page, pick a buddy and give it a name. Keep this tab open.
+3. Open a page with a text field, for example a new Google Doc.
+4. Open the Vlo buddy menu in the toolbar. Choose "Essay". Chrome asks for access to that site. Choose "Allow".
+5. Type a few words. The buddy in the corner types too. After about 2 seconds, the Vlo tab shows the words under "On writing pages".
+6. Choose "Neither" in the menu. The count stops, and the extension gives the access to the site back.
+```

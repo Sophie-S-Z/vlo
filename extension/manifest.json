@@ -1,27 +1,23 @@
 {
   "manifest_version": 3,
   "name": "Vlo buddy",
-  "version": "0.1.0",
-  "description": "Your Vlo writing buddy types along with you on the pages that you mark as creative writing or an essay.",
-  "permissions": ["storage", "activeTab"],
+  "version": "1.0.0",
+  "description": "A small pixel buddy that writes when you write. It counts your words on the pages that you choose, for your goal in Vlo.",
+  "homepage_url": "https://vlo-eight.vercel.app/buddy",
+  "minimum_chrome_version": "119",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
   "background": { "service_worker": "background.js" },
-  "action": {
-    "default_title": "Vlo buddy",
-    "default_popup": "popup.html",
-    "default_icon": { "16": "icons/icon-48.png", "32": "icons/icon-48.png", "48": "icons/icon-48.png" }
+  "action": { "default_title": "Vlo buddy", "default_popup": "popup.html" },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
   },
-  "icons": { "48": "icons/icon-48.png", "128": "icons/icon-192.png" },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "exclude_matches": ["https://vlo-eight.vercel.app/*", "http://localhost/*"],
-      "js": ["counter.js"],
-      "all_frames": true,
-      "match_about_blank": true,
-      "run_at": "document_start"
-    },
-    {
-      "matches": ["https://vlo-eight.vercel.app/*", "http://localhost/*"],
+      "matches": ["https://vlo-eight.vercel.app/*"],
       "js": ["bridge.js"],
       "run_at": "document_start"
     }

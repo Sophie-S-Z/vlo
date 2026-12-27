@@ -4,6 +4,18 @@ Last update: 2026-12-27
 
 ## Done
 
+- The Vlo buddy extension 1.0.0, ready for the Chrome Web Store (2026-12-27, ADR 0024):
+  - The extension no longer runs on all sites. It asks for one site when the writer marks a page there, and it
+    gives the access back when the last mark of the site goes.
+  - A welcome page says what the extension counts, keeps and shares. Nothing counts before "Agree and start".
+  - The menu fits Chrome's 600 pixels. It moves the buddy to the left or the right corner or hides it, shows the
+    words that wait for a Vlo tab, and links to the privacy page and Send feedback. The toolbar button shows
+    "On" on a page that counts.
+  - Fix: a site can change its address with no page load. The new address no longer counts under the mark of
+    the page before it.
+  - New icons at 16, 32, 48 and 128 pixels. `extension/store-listing.md` has each text for the store, and
+    `docs/extension-setup.md`, part 4, has the steps for the owner.
+  - Privacy page version 27. Help version 39. No migration, no new package.
 - Fix of the lost caret in Continue writing (2026-12-27). A click on the blank page under the text
   (`extensions/clickBelow.ts`) took the mousedown, so ProseMirror did not record the click. Home on the
   first line within 200 ms of that focus then looked like a browser reset, and ProseMirror put the old
@@ -369,9 +381,9 @@ Last update: 2026-12-27
 
 ## Open
 
-- Phase 22: the owner decides on the Chrome Web Store (a one-time fee) and the Mac App Store (the Apple
-  Developer Program). `docs/extension-setup.md` has the steps. By hand: Google Docs in Chrome, and the
-  Safari build on the MacBook Air. Part 2 (the game loop) needs its own plan.
+- The Vlo buddy extension waits for the owner to submit it to the Chrome Web Store, and to decide on the Mac App
+  Store (the Apple Developer Program). `docs/extension-setup.md`, part 4, has the steps. By hand: Google Docs in
+  Chrome, and the Safari build on the MacBook Air.
 - Phase 21: the owner runs migrations 0018 to 0024, in that order, before the pull request merges. Then the
   owner checks the Supabase Auth settings by hand: leaked password protection on, a sign-in code that expires
   in 10 minutes or less, the exact redirect URLs, and MFA for the owner's account. After some real use, check

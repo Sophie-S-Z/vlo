@@ -94,7 +94,7 @@ an anonymous daily count that Settings can turn off.
 - `api/geo.ts`: the Vercel function that gives a rough place for the daily count.
 - `workers/files`: the Cloudflare Worker of the sync file store in R2 (ADR 0014). The owner deploys it with
   Wrangler (`docs/files-setup.md`).
-- `extension`: the Vlo buddy browser extension for Chrome and Safari (ADR 0022). It makes no network request.
+- `extension`: the Vlo buddy browser extension for Chrome and Safari (ADR 0022, 0024). It makes no network request.
   `npm run extension` builds `dist-extension/`. `docs/extension-setup.md` has the store steps.
 - `supabase/migrations`: the SQL, numbered `NNNN_name.sql`.
 - `tests/unit`: Vitest tests. `tests/e2e`: Playwright tests, named after a user story where one exists.
