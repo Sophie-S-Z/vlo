@@ -107,7 +107,7 @@ export function usePanelRequest(): PanelRequest | null {
  * What another screen asks an item's editor to show when it opens: some words, such as a reader's quote,
  * or a comment thread from a link.
  */
-type ToShow = { words: string; place: WordsPlace } | { comment: string };
+type ToShow = { words: string; place: WordsPlace } | { comment: string } | { at: string };
 
 let toShow: { itemId: string; what: ToShow } | null = null;
 
@@ -117,6 +117,11 @@ export function showWordsOnOpen(itemId: string, words: string, place: WordsPlace
 
 export function showCommentOnOpen(itemId: string, comment: string): void {
   toShow = { itemId, what: { comment } };
+}
+
+/** A paragraph link (Phase 23, Task E2): `at` is a place from `tokenOfPosition`. */
+export function showPlaceOnOpen(itemId: string, at: string): void {
+  toShow = { itemId, what: { at } };
 }
 
 /** What the editor of this item must show, once. */
@@ -129,8 +134,17 @@ export function takeWordsToShow(itemId: string): ToShow | null {
 
 /** The address of a comment thread, for Copy link. The project page opens the item at the thread. */
 export function commentLink(itemId: string, comment: string): string {
+  return itemAddress({ item: itemId, comment });
+}
+
+/** The address of a paragraph, for Copy link to this paragraph. It holds a place, and no words. */
+export function paragraphLink(itemId: string, at: string): string {
+  return itemAddress({ item: itemId, at });
+}
+
+function itemAddress(params: Record<string, string>): string {
   const url = new URL(window.location.pathname, window.location.origin);
-  url.search = new URLSearchParams({ item: itemId, comment }).toString();
+  url.search = new URLSearchParams(params).toString();
   return url.toString();
 }
 

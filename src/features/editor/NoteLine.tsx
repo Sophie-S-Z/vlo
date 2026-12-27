@@ -5,20 +5,21 @@ import { useEffect } from 'react';
 const SHOW_MS = 12_000;
 
 /**
- * The line "You stopped at" over the text (Phase 23, Task B1). The live region stays in the page, so a screen
- * reader reads the line one time when it shows. The line never takes the focus.
+ * A quiet line over the text, such as "You stopped at" (Phase 23, Task B1) or the note after Copy link to
+ * this paragraph (Task E2). The live region stays in the page, so a screen reader reads each line one time.
+ * The line never takes the focus.
  */
-export function PickUpLine({
+export function NoteLine({
   editor,
-  sentence,
+  text,
   onDone,
 }: {
   editor: Editor;
-  sentence: string | null;
+  text: string | null;
   onDone: () => void;
 }) {
   useEffect(() => {
-    if (sentence === null) return;
+    if (text === null) return;
     const timer = setTimeout(onDone, SHOW_MS);
     const dom = editor.view.dom;
     dom.addEventListener('keydown', onDone);
@@ -26,11 +27,11 @@ export function PickUpLine({
       clearTimeout(timer);
       dom.removeEventListener('keydown', onDone);
     };
-  }, [editor, sentence, onDone]);
+  }, [editor, text, onDone]);
 
   return (
-    <p role="status" className="text-sm text-muted empty:hidden" data-vlo-pick-up="">
-      {sentence !== null && `You stopped at: ${sentence}`}
+    <p role="status" className="text-sm text-muted empty:hidden" data-vlo-note-line="">
+      {text}
     </p>
   );
 }

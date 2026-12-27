@@ -4,7 +4,7 @@ import { skipOnboarding } from './support/onboarding';
 /* Phase 23, Task B1: after 8 hours away, a line over the text shows where the writer stopped. */
 
 const scene = (page: Page) => page.getByRole('textbox', { name: 'Scene 1' });
-const line = (page: Page) => page.locator('[data-vlo-pick-up]');
+const line = (page: Page) => page.locator('[data-vlo-note-line]');
 
 /** Each later page load finds the places of this device 9 hours older, as after a night away. */
 async function awayAtEachLoad(page: Page) {

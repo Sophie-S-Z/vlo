@@ -70,7 +70,7 @@ import { useTracking } from './trackingStore';
 import { getWritingPrefs, useWritingPrefs } from './writingPrefs';
 import { loadPlaces } from './places';
 import { lastSentence, shouldGreet } from './pickUp';
-import { PickUpLine } from './PickUpLine';
+import { NoteLine } from './NoteLine';
 import { clock } from '@/lib/clock';
 import '@/styles/editor.css';
 import '@/styles/fonts.css';
@@ -313,10 +313,10 @@ export function Editor({
   // The text takes the focus when its item opens. A setting that builds the editor again, such as the
   // language, leaves the focus where it was, so a writer in the details panel stays there.
   const focused = useRef(focusOnOpen);
-  // After 8 hours away, the line "You stopped at" shows the sentence before the restored caret (Task B1).
-  const [pickUp, setPickUp] = useState<string | null>(null);
-  const endPickUp = useCallback(() => {
-    setPickUp(null);
+  // A quiet line over the text. After 8 hours away, it shows the sentence before the restored caret (Task B1).
+  const [note, setNote] = useState<string | null>(null);
+  const endNote = useCallback(() => {
+    setNote(null);
   }, []);
   useEffect(() => {
     // A link to a heading opens its item at the heading (Phase 19, Task F1). Else the item opens at the
@@ -332,7 +332,10 @@ export function Editor({
           scrollToCaret(editor.view);
           if (!greet) return;
           const { head } = editor.state.selection;
-          setPickUp(lastSentence(editor.state.doc.textBetween(Math.max(0, head - 1000), head, '\n', '\n')));
+          const sentence = lastSentence(
+            editor.state.doc.textBetween(Math.max(0, head - 1000), head, '\n', '\n'),
+          );
+          if (sentence !== null) setNote(`You stopped at: ${sentence}`);
         });
       } else editor.commands.focus('end');
     }
@@ -462,7 +465,7 @@ export function Editor({
         <ReadAloudBar editor={editor} />
         {english && <PosLegend />}
         <CursorNote editor={editor} itemId={itemId} />
-        <PickUpLine editor={editor} sentence={pickUp} onDone={endPickUp} />
+        <NoteLine editor={editor} text={note} onDone={endNote} />
         {kind === 'prose' && <PasteNotice editor={editor} />}
       </div>
       <div ref={printRoot} className="contents">
@@ -488,7 +491,7 @@ export function Editor({
         </PageFrame>
       </div>
       <ChangesList editor={editor} inMargin={changesInMargin} />
-      {kind === 'prose' && <BlockHandle editor={editor} />}
+      {kind === 'prose' && <BlockHandle editor={editor} itemId={itemId} onNote={setNote} />}
       <SelectionMenu editor={editor} form={kind} templates={templates} />
       <SlashMenuList editor={editor} listId={listId} />
       <MentionMenuList editor={editor} listId={mentionListId} />
