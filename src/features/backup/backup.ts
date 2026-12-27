@@ -10,6 +10,7 @@ import { holdsText } from '@/features/library/templates';
 import { remapNameMarks } from '@/features/people/markAll';
 import { sceneKey } from '@/features/codex/continuity';
 import { remapImageIds } from '@/features/images/images';
+import { cleanShared, mergeShared } from '@/features/buddy/shared';
 import { unpackSnapshot, withContent } from '@/features/snapshots/packing';
 import { copyViews } from './views';
 import {
@@ -50,10 +51,12 @@ export async function collectBackup(
       database.research,
       database.images,
       database.series,
+      database.buddy,
       ...viewTables(database),
     ],
     async () => ({
       project: await database.projects.get(projectId),
+      buddy: await database.buddy.get('buddy'),
       series: await database.series.where('projectIds').equals(projectId).first(),
       items: await database.items.where('projectId').equals(projectId).toArray(),
       snapshots: await database.snapshots.where('projectId').equals(projectId).toArray(),
@@ -110,6 +113,7 @@ export async function collectBackup(
     images,
     views: rows.views,
     ...(series ? { series } : {}),
+    ...(rows.buddy ? { buddy: cleanShared(rows.buddy) } : {}),
   };
 }
 
@@ -315,10 +319,16 @@ async function storeBackup(backup: Backup, database: VloDb = db): Promise<void> 
         database.research,
         database.images,
         database.series,
+        database.buddy,
         ...viewTables(database),
       ],
       async () => {
         if (backup.series) await joinSeries(backup.series, backup.project.id, database);
+        if (backup.buddy) {
+          const here = await database.buddy.get('buddy');
+          const joined = here ? mergeShared(cleanShared(here), backup.buddy) : backup.buddy;
+          await database.buddy.put({ id: 'buddy', ...joined });
+        }
         await database.projects.add(backup.project);
         // A backup made before Chinese and Japanese counted characters (F38), or before count rule 2,
         // holds counts of an older rule, so each item counts again from its text copy.

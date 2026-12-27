@@ -7,6 +7,7 @@ import { commentLink, focusText, openPanel, setCommentCards } from './commands/e
 import { commentAt, commentsOf, selectComment, type CommentEntry } from './extensions/comment';
 import { changeLabel, changesOf, selectChange, type ChangeEntry } from './extensions/suggestion';
 import { shortQuote, ThreadCard } from './ThreadCard';
+import { scrollToCaret } from './lastPlace';
 
 /*
  * The review margin (Phase 19, Tasks C1 and C2). With room right of the page, each open comment thread and
@@ -21,6 +22,8 @@ const GAP = 8;
 const PAUSE_MS = 300;
 /** The room right of the page that a count needs, in pixels: its 24 px and a gap. */
 const COUNT_ROOM = 28;
+/** A count opens its thread in a sheet from the bottom, with its words this far down the screen. */
+const SHEET_WORDS_RATIO = 0.2;
 
 type Card = { kind: 'comment'; entry: CommentEntry } | { kind: 'change'; entry: ChangeEntry };
 
@@ -212,8 +215,10 @@ export function ReviewMargin({ editor, itemId, room }: ReviewMarginProps) {
               }
               onClick={() => {
                 if (!selectComment(editor, first.id)) return;
-                focusText(editor);
-                openPanel({ editor, panel: 'comment', anchor: 'caret' });
+                // The words sit in the top part of the screen, over the sheet. The focus stays on the count,
+                // so it goes back there when the sheet closes.
+                scrollToCaret(editor.view, SHEET_WORDS_RATIO);
+                openPanel({ editor, panel: 'comment', anchor: 'caret', sheet: true });
               }}
             >
               {threads.length === 1 ? (

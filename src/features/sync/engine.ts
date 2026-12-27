@@ -26,7 +26,7 @@ import {
   type SyncKeys,
   type TextBlob,
 } from './blobs';
-import { clockKey, onLocalChange, remoteTransaction, SYNC_TABLES } from './clock';
+import { clockKey, onLocalChange, OWN_SCOPE, remoteTransaction, SYNC_TABLES } from './clock';
 import { filesReady, getFile, inFileStore, putFile, storedFile } from './files';
 import { mergeRows, OWN_BLOB, type Version } from './merge';
 import {
@@ -92,7 +92,7 @@ async function localVersions(projectId: string): Promise<Map<string, Version>> {
     const out = new Map<string, Version>();
     for (const table of SYNC_TABLES) {
       const rows = await syncTable(table)
-        .where(table === 'projects' || table === 'series' ? 'id' : 'projectId')
+        .where(OWN_SCOPE.has(table) ? 'id' : 'projectId')
         .equals(projectId)
         .toArray();
       for (const row of rows) {
@@ -149,6 +149,7 @@ async function push(sync: Sync, started: number): Promise<number> {
         ...new Set([
           ...(await db.projects.toCollection().primaryKeys()),
           ...(await db.series.toCollection().primaryKeys()),
+          ...(await db.buddy.toCollection().primaryKeys()),
           ...changes.map((e) => e.projectId),
         ]),
       ]
@@ -265,7 +266,7 @@ async function dropProject(id: string): Promise<Pick<Version, 'table' | 'id'>[]>
     for (const rowId of await syncTable(table).where('projectId').equals(id).primaryKeys())
       gone.push({ table, id: rowId });
   for (const name of [
-    ...SYNC_TABLES.filter((t) => t !== 'projects' && t !== 'series'),
+    ...SYNC_TABLES.filter((t) => !OWN_SCOPE.has(t)),
     'snapshots',
     'sessions',
     'itemTexts',

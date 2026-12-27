@@ -25,16 +25,21 @@ export const SYNC_TABLES = [
   'series',
   // The images in the text (Phase 16, decision G7).
   'images',
+  // The writer's buddy (Phase 23, ADR 0025).
+  'buddy',
 ] as const;
 
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
 /**
- * The project of a synced row, which groups the rows in sync blobs. A project's own row has its id. A
- * series (F59) is a group of its own: its row and its shared Codex entries have the series id.
+ * The tables whose rows are a group of their own, by their id: a project, a series (F59) with its shared
+ * Codex entries, and the writer's buddy (ADR 0025). Every other row is in the group of its project.
  */
+export const OWN_SCOPE: ReadonlySet<string> = new Set<SyncTable>(['projects', 'series', 'buddy']);
+
+/** The project of a synced row, which groups the rows in sync blobs. */
 const scopeOf = (table: string, row: { id: string; projectId?: string }): string =>
-  table === 'projects' || table === 'series' ? row.id : (row.projectId ?? '');
+  OWN_SCOPE.has(table) ? row.id : (row.projectId ?? '');
 
 /** When a row of a synced table last changed, and whether a delete removed it. */
 export interface ClockEntry {

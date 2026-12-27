@@ -32,14 +32,15 @@ function productionHeaders(supabase: string): Record<string, string> {
 }
 
 /**
- * The interface fonts, which every page needs and the service worker installs: Newsreader, Familjen
- * Grotesk and IBM Plex Mono as `styles/index.css` imports them, and MathLive's KaTeX fonts. Every
- * other font file is a writing font that loads on first use.
+ * The interface fonts that the service worker installs: the Latin and Latin Extended files of Newsreader,
+ * Familjen Grotesk and IBM Plex Mono, as `styles/index.css` imports them. Every other font file loads on first
+ * use and goes under assets/fonts/: the writing fonts, the other alphabets of the interface fonts (the browser
+ * asks for them only for a character in their range) and MathLive's KaTeX fonts (Phase 23, Task C1).
  */
-const APP_FONT = /^(newsreader-|familjen-grotesk-.+-wght-normal|ibm-plex-mono-.+-400-normal|KaTeX_)/;
+const INSTALLED_FONT = /^(newsreader|familjen-grotesk|ibm-plex-mono)-latin(-ext)?-/;
 
-function isWritingFont(name: string): boolean {
-  return /\.(woff2?)$/.test(name) && !APP_FONT.test(name);
+function isLateFont(name: string): boolean {
+  return /\.(woff2?)$/.test(name) && !INSTALLED_FONT.test(name);
 }
 
 /** The app version from package.json, for the usage report (plan Task E5). */
@@ -85,7 +86,7 @@ export default defineConfig({
         // The WordPress.com sign-in comes back to its own page, never to the app (Phase 17 Publish).
         navigateFallbackDenylist: [/^\/wpcom-callback\.html/],
         globPatterns: ['**/*.{js,css,html,png,woff2,webmanifest}'],
-        // The writing fonts are not in the install cache. Each one is cached the first time it loads.
+        // The fonts under assets/fonts/ are not in the install cache. Each one is cached the first time it loads.
         // The pronouncing dictionary of the Craft labels (about 1 MB gzip) is not in the install cache
         // either (plan decision D2). It is cached the first time a poet turns the labels on. The in-browser
         // AI engine (about 2 MB gzip, Phase 4 plan decision P3) is cached the first time a writer picks it.
@@ -249,7 +250,7 @@ export default defineConfig({
             ? 'assets/ai-model/[name]-[hash].js'
             : 'assets/[name]-[hash].js',
         assetFileNames: (asset) =>
-          isWritingFont(asset.names[0] ?? '')
+          isLateFont(asset.names[0] ?? '')
             ? 'assets/fonts/[name]-[hash][extname]'
             : 'assets/[name]-[hash][extname]',
       },

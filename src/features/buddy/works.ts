@@ -33,11 +33,17 @@ export interface Career {
   works: Work[];
   /** The number of finished works that the writer looked at and put on the shelf. */
   seen: number;
-  coins: number;
-  /** The items that the writer bought. */
-  owned: ItemId[];
+  /**
+   * The coins of each reward, by an id such as `work:bunny:3`. Two devices that get the same reward keep it
+   * one time (ADR 0025).
+   */
+  earned: Record<string, number>;
+  /** The items that the writer bought, with the price of the day of the buy. */
+  paid: Partial<Record<ItemId, number>>;
   room: RoomId;
   outfit: OutfitId | null;
+  /** When the writer last changed the room or the outfit, so the newer choice wins on another device. */
+  lookAt: number;
 }
 
 const NEW: Career = {
@@ -46,11 +52,22 @@ const NEW: Career = {
   words: 0,
   works: [],
   seen: 0,
-  coins: 0,
-  owned: [],
+  earned: {},
+  paid: {},
   room: 'study',
   outfit: null,
+  lookAt: 0,
 };
+
+const sum = (values: Readonly<Record<string, number | undefined>>) =>
+  Object.values(values).reduce<number>((total, value) => total + (value ?? 0), 0);
+
+/** The coins that the writer can spend. */
+export const coinsOf = (career: Career): number => Math.max(0, sum(career.earned) - sum(career.paid));
+
+/** The works in one order on every device: by day, then by buddy, then by number. */
+export const sortWorks = (works: readonly Work[]): Work[] =>
+  [...works].sort((a, b) => a.on.localeCompare(b.on) || a.buddy.localeCompare(b.buddy) || a.piece - b.piece);
 
 /** The words of a short, a medium and a long work, in the order in which a buddy writes them. */
 const SIZES = ['short', 'short', 'medium', 'short', 'medium', 'long'] as const;
@@ -111,37 +128,44 @@ export function advance(
     words += more;
   }
   if (words === career.words && since === career.since) return career;
+  return finish({ ...career, counted, since, words }, buddy, today);
+}
+
+/** Puts each work that the words complete on the shelf, with its coins, on `today`. */
+export function finish(career: Career, buddy: BuddyId, today: string): Career {
   const works = [...career.works];
-  let coins = career.coins;
+  const earned = { ...career.earned };
+  let words = career.words;
   for (let piece = finishedBy(career, buddy); words >= targetOf(piece); piece += 1) {
     const target = targetOf(piece);
     works.push({ buddy, piece, words: target, on: today });
-    coins += target / WORDS_PER_COIN;
+    earned[`work:${buddy}:${String(piece)}`] = target / WORDS_PER_COIN;
     words -= target;
   }
-  return { ...career, counted, since, words, works, coins };
+  if (works.length === career.works.length) return career;
+  return { ...career, words, works: sortWorks(works), earned };
 }
 
 /** True when the writer can use the item: bought, or opened by finished works. */
 export function owns(career: Career, id: ItemId): boolean {
   const item = itemOf(id);
   if (!item) return false;
-  return 'works' in item ? career.works.length >= item.works : career.owned.includes(id);
+  return 'works' in item ? career.works.length >= item.works : career.paid[id] !== undefined;
 }
 
-/** Puts on an outfit or moves to a room. The outfit that the buddy wears comes off. */
-export function wear(career: Career, id: ItemId): Career {
+/** Puts on an outfit or moves to a room at the time `at`. The outfit that the buddy wears comes off. */
+export function wear(career: Career, id: ItemId, at: number): Career {
   const item = itemOf(id);
   if (!item || !owns(career, id)) return career;
-  if (item.kind === 'room') return { ...career, room: item.id };
-  return { ...career, outfit: career.outfit === item.id ? null : item.id };
+  if (item.kind === 'room') return { ...career, room: item.id, lookAt: at };
+  return { ...career, outfit: career.outfit === item.id ? null : item.id, lookAt: at };
 }
 
 /** Buys an item with coins and uses it at once. */
-export function buy(career: Career, id: ItemId): Career {
+export function buy(career: Career, id: ItemId, at: number): Career {
   const item = itemOf(id);
-  if (!item || !('price' in item) || owns(career, id) || career.coins < item.price) return career;
-  return wear({ ...career, coins: career.coins - item.price, owned: [...career.owned, id] }, id);
+  if (!item || !('price' in item) || owns(career, id) || coinsOf(career) < item.price) return career;
+  return wear({ ...career, paid: { ...career.paid, [id]: item.price } }, id, at);
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -157,25 +181,50 @@ function isWork(value: unknown): value is Work {
   );
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** The entries of a stored map whose keys pass `key` and whose values are whole numbers. */
+const wholeEntries = (value: unknown, key: (k: string) => boolean): [string, number][] =>
+  isObject(value)
+    ? Object.entries(value).filter((entry): entry is [string, number] => key(entry[0]) && isWhole(entry[1]))
+    : [];
+
+const PRICED: ReadonlySet<string> = new Set(ITEMS.filter((item) => 'price' in item).map((item) => item.id));
+const priceOf = (id: string) => {
+  const item = itemOf(id as ItemId);
+  return item && 'price' in item ? item.price : 0;
+};
+
+/** The coins and the buys of a store from before Phase 23, which kept `coins` and `owned`. */
+function coinsBefore(value: Partial<Record<string, unknown>>): Pick<Career, 'earned' | 'paid'> {
+  const owned = Array.isArray(value.owned) ? value.owned.filter((id) => PRICED.has(String(id))) : [];
+  const paid = Object.fromEntries(owned.map((id) => [String(id), priceOf(String(id))]));
+  const before = (isWhole(value.coins) ? value.coins : 0) + sum(paid);
+  return { earned: before > 0 ? { before } : {}, paid };
+}
+
 export function cleanCareer(raw: unknown): Career {
-  if (!raw || typeof raw !== 'object') return NEW;
-  const value = raw as Partial<Record<keyof Career, unknown>>;
-  const works = Array.isArray(value.works) ? value.works.filter(isWork) : [];
-  const owned = Array.isArray(value.owned) ? value.owned : [];
+  if (!isObject(raw)) return NEW;
+  const value = raw as Partial<Record<keyof Career | 'coins' | 'owned', unknown>>;
+  const works = sortWorks(Array.isArray(value.works) ? value.works.filter(isWork) : []);
+  const coins =
+    value.earned === undefined
+      ? coinsBefore(value)
+      : {
+          earned: Object.fromEntries(wholeEntries(value.earned, (k) => k.length > 0 && k.length <= 80)),
+          paid: Object.fromEntries(wholeEntries(value.paid, (k) => PRICED.has(k))),
+        };
   const career: Career = {
-    counted: Object.fromEntries(
-      Object.entries(value.counted ?? {}).filter(
-        (entry): entry is [string, number] => isDay(entry[0]) && isWhole(entry[1]),
-      ),
-    ),
+    counted: Object.fromEntries(wholeEntries(value.counted, isDay)),
     since: isDay(value.since) ? value.since : null,
     words: isWhole(value.words) ? value.words : 0,
     works,
     seen: isWhole(value.seen) ? Math.min(value.seen, works.length) : 0,
-    coins: isWhole(value.coins) ? value.coins : 0,
-    owned: ITEMS.filter((item) => 'price' in item && owned.includes(item.id)).map((item) => item.id),
+    ...coins,
     room: 'study',
     outfit: null,
+    lookAt: isWhole(value.lookAt) ? value.lookAt : 0,
   };
   const used = (kind: Item['kind'], id: unknown) =>
     ITEMS.find((item) => item.kind === kind && item.id === id && owns(career, item.id));
@@ -186,17 +235,18 @@ export function cleanCareer(raw: unknown): Career {
   };
 }
 
-const store = localStore('vlo:buddy-works', cleanCareer);
+/** The working copy on this device. The keeper (`keeper.ts`) copies it to the library and back. */
+export const careerStore = localStore('vlo:buddy-works', cleanCareer);
 
 /** Changes the works of the buddy. It reads the store again first, because another tab can change it too. */
 export function changeCareer(change: (career: Career) => Career): void {
-  store.reload();
-  const before = store.get();
+  careerStore.reload();
+  const before = careerStore.get();
   const after = change(before);
-  if (after !== before) store.set(after);
+  if (after !== before) careerStore.set(after);
 }
 
-export const useCareer = (): Career => useLocalStore(store);
+export const useCareer = (): Career => useLocalStore(careerStore);
 
 /** The picture of the buddy with its room, its outfit, its shelf and the pages of its work. */
 export function sceneOf(career: Career, buddy: BuddyId): Scene {

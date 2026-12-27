@@ -168,7 +168,25 @@ export const BinderItem = memo(function BinderItem({
             {item.target !== undefined && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{targetLabel(item.wordCount, item.target)}</span>
+                <span
+                  role="progressbar"
+                  aria-label={`Word target of ${item.title}`}
+                  aria-valuemin={0}
+                  aria-valuemax={item.target}
+                  aria-valuenow={Math.min(item.wordCount, item.target)}
+                  aria-valuetext={targetLabel(item.wordCount, item.target)}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <span className="inline-block h-1 w-10 overflow-hidden rounded-full bg-rule">
+                    <span
+                      className="block h-full rounded-full bg-accent"
+                      style={{ width: `${String(Math.min(100, (item.wordCount / item.target) * 100))}%` }}
+                    />
+                  </span>
+                  <span aria-hidden="true" className="tabular-nums">
+                    {targetLabel(item.wordCount, item.target)}
+                  </span>
+                </span>
               </>
             )}
             {label && (

@@ -6,7 +6,7 @@ import { BuddySprite } from './BuddySprite';
 import { ITEMS, type Item } from './items';
 import type { Grid } from './pixels';
 import { FILL, INK, PINK } from './rooms';
-import { buy, changeCareer, owns, pieceOf, sceneOf, wear, type Career, type Work } from './works';
+import { buy, changeCareer, coinsOf, owns, pieceOf, sceneOf, wear, type Career, type Work } from './works';
 
 const number = new Intl.NumberFormat('en');
 const date = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long' });
@@ -96,7 +96,7 @@ function ItemTile({ item, career, buddy }: { item: Item; career: Career; buddy: 
   const id = useId();
   const has = owns(career, item.id);
   const used = item.kind === 'room' ? career.room === item.id : career.outfit === item.id;
-  const enough = 'price' in item && career.coins >= item.price;
+  const enough = 'price' in item && coinsOf(career) >= item.price;
   const state = used
     ? 'In use'
     : has
@@ -112,7 +112,8 @@ function ItemTile({ item, career, buddy }: { item: Item; career: Career; buddy: 
       {...(has && { 'aria-pressed': used })}
       disabled={!has && !enough}
       onClick={() => {
-        changeCareer((now) => (has ? wear(now, item.id) : buy(now, item.id)));
+        const at = Date.now();
+        changeCareer((now) => (has ? wear(now, item.id, at) : buy(now, item.id, at)));
       }}
       className={cn(
         'grid content-start justify-items-center gap-1 rounded-[var(--radius-card)] border border-rule p-2 text-center text-sm transition-colors duration-(--dur-micro) enabled:hover:border-muted',
@@ -188,7 +189,7 @@ export function WorksPanel({ career, buddy, name }: { career: Career; buddy: Bud
               className="size-3 rounded-full border-2"
               style={{ background: '#f2c14e', borderColor: INK, boxShadow: `inset 1px 1px ${FILL}` }}
             />
-            {number.format(career.coins)} {career.coins === 1 ? 'coin' : 'coins'}
+            {number.format(coinsOf(career))} {coinsOf(career) === 1 ? 'coin' : 'coins'}
           </p>
         </div>
         <p className="text-sm text-muted">

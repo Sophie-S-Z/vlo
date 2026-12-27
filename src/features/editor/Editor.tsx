@@ -1,6 +1,6 @@
 import type { AnyExtension } from '@tiptap/core';
 import { EditorContent, useEditor, type Editor as TiptapEditor } from '@tiptap/react';
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { AliasPreview } from '@/features/people/aliasPreview';
 import type { PageFormat, Template } from '@/lib/db';
 import { textDirection } from '@/lib/language';
@@ -67,7 +67,11 @@ import { BlockHandle } from './BlockHandle';
 import { PasteNotice } from './PasteNotice';
 import { watchPhoneTyping } from './phoneTyping';
 import { useTracking } from './trackingStore';
-import { useWritingPrefs } from './writingPrefs';
+import { getWritingPrefs, useWritingPrefs } from './writingPrefs';
+import { loadPlaces } from './places';
+import { lastSentence, shouldGreet } from './pickUp';
+import { NoteLine } from './NoteLine';
+import { clock } from '@/lib/clock';
 import '@/styles/editor.css';
 import '@/styles/fonts.css';
 import type { EditorForm } from '@/features/library/templates';
@@ -309,15 +313,29 @@ export function Editor({
   // The text takes the focus when its item opens. A setting that builds the editor again, such as the
   // language, leaves the focus where it was, so a writer in the details panel stays there.
   const focused = useRef(focusOnOpen);
+  // A quiet line over the text. After 8 hours away, it shows the sentence before the restored caret (Task B1).
+  const [note, setNote] = useState<string | null>(null);
+  const endNote = useCallback(() => {
+    setNote(null);
+  }, []);
   useEffect(() => {
     // A link to a heading opens its item at the heading (Phase 19, Task F1). Else the item opens at the
     // writer's last place on this device (Task A2), else at the end of the text.
     const linked = itemId !== undefined && takeLinkAnchor(itemId, editor);
     if (focused.current && !linked) {
+      const left = itemId === undefined ? undefined : loadPlaces()[itemId];
       if (itemId !== undefined && restorePlace(itemId, editor)) {
         editor.commands.focus();
+        const greet = getWritingPrefs().pickUpLine && shouldGreet(left, clock.now());
         requestAnimationFrame(() => {
-          if (!editor.isDestroyed) scrollToCaret(editor.view);
+          if (editor.isDestroyed) return;
+          scrollToCaret(editor.view);
+          if (!greet) return;
+          const { head } = editor.state.selection;
+          const sentence = lastSentence(
+            editor.state.doc.textBetween(Math.max(0, head - 1000), head, '\n', '\n'),
+          );
+          if (sentence !== null) setNote(`You stopped at: ${sentence}`);
         });
       } else editor.commands.focus('end');
     }
@@ -447,6 +465,7 @@ export function Editor({
         <ReadAloudBar editor={editor} />
         {english && <PosLegend />}
         <CursorNote editor={editor} itemId={itemId} />
+        <NoteLine editor={editor} text={note} onDone={endNote} />
         {kind === 'prose' && <PasteNotice editor={editor} />}
       </div>
       <div ref={printRoot} className="contents">
@@ -472,7 +491,7 @@ export function Editor({
         </PageFrame>
       </div>
       <ChangesList editor={editor} inMargin={changesInMargin} />
-      {kind === 'prose' && <BlockHandle editor={editor} />}
+      {kind === 'prose' && <BlockHandle editor={editor} itemId={itemId} onNote={setNote} />}
       <SelectionMenu editor={editor} form={kind} templates={templates} />
       <SlashMenuList editor={editor} listId={listId} />
       <MentionMenuList editor={editor} listId={mentionListId} />

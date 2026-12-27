@@ -55,6 +55,7 @@ import {
   YearMap,
 } from './ownerCharts';
 import { Returns } from './OwnerReturns';
+import { OwnerSchemaLine } from './OwnerSchemaLine';
 import { readSession } from './session';
 
 /*
@@ -1004,6 +1005,7 @@ function Dashboard({ self }: { self: string }) {
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion={motion ? 'user' : 'always'}>
         <div className="grid gap-6">
+          <OwnerSchemaLine />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Segmented<View>
               label="Owner view"
