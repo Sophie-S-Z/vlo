@@ -322,17 +322,11 @@ test('a saved look comes back in the gradient editor', async ({ page }) => {
   await expect(scene(page).locator('span.vlo-fill-glow')).toHaveText('lights');
 });
 
-test('a click on the blank page under the text puts the caret after the last word', async ({ page }) => {
-  await newNovel(page);
-  // The caret starts before the first word. See editorSelection.
-  await expect(async () => {
-    await page.keyboard.press('ControlOrMeta+Home');
-    await expect.poll(async () => (await editorSelection(scene(page))).from, { timeout: 1_000 }).toBe(1);
-  }).toPass();
+/** Takes the focus from the text, then clicks the blank page under its last line. */
+async function clickBelowText(page: Page) {
   await scene(page).evaluate((root) => {
     root.blur();
   });
-
   // A point under the last line, inside the editor.
   const box = await scene(page).evaluate((root) => {
     const line = root.lastElementChild?.getBoundingClientRect();
@@ -342,8 +336,29 @@ test('a click on the blank page under the text puts the caret after the last wor
   });
   expect(box.y).toBeLessThan(box.bottom);
   await page.mouse.click(box.x, box.y);
+}
+
+test('a click on the blank page under the text puts the caret after the last word', async ({ page }) => {
+  await newNovel(page);
+  // The caret starts before the first word. See editorSelection.
+  await expect(async () => {
+    await page.keyboard.press('ControlOrMeta+Home');
+    await expect.poll(async () => (await editorSelection(scene(page))).from, { timeout: 1_000 }).toBe(1);
+  }).toPass();
+  await clickBelowText(page);
   await expect(scene(page)).toBeFocused();
   await expect.poll(async () => (await editorSelection(scene(page))).from).toBe(LINE.length + 1);
   await page.keyboard.type(' The tide turned.');
   await expect(scene(page)).toHaveText(`${LINE} The tide turned.`);
+});
+
+test('Home at once after a click under the text moves the caret to the start', async ({ page }) => {
+  await newNovel(page);
+  await clickBelowText(page);
+  // ProseMirror puts the old caret back when the caret goes to the start soon after a focus with no
+  // click. The click under the text must count as a click.
+  await page.keyboard.press('Home');
+  await expect.poll(async () => (await editorSelection(scene(page))).from).toBe(1);
+  await page.keyboard.type('At dusk. ');
+  await expect(scene(page)).toHaveText(`At dusk. ${LINE}`);
 });
