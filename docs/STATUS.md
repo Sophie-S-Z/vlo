@@ -4,6 +4,12 @@ Last update: 2026-12-27
 
 ## Done
 
+- Fix of the lost caret in Continue writing (2026-12-27). A click on the blank page under the text
+  (`extensions/clickBelow.ts`) took the mousedown, so ProseMirror did not record the click. Home on the
+  first line within 200 ms of that focus then looked like a browser reset, and ProseMirror put the old
+  caret back. The caret now moves on the click (`handleClick`), after ProseMirror records it. This was the
+  cause of the Chromium failure of the library test "Continue writing ... where the writer left it". A
+  new test in `editor-tools.spec.ts` checks Home at once after a click under the text.
 - Package fixes for the CI audit step (2026-12-27). parse5 goes to 8.1.1 (high advisory GHSA-wp8c-jm64-5g84),
   and Vite goes from 8.4.4 to 8.4.6 (Rolldown 1.6.0). `npm audit --audit-level=high` passes again. Ten
   moderate advisories stay: they need typescript-eslint 8.77.0, or a vite-plugin-pwa downgrade to 1.1.0.
