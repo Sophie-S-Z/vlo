@@ -233,7 +233,8 @@ async function apply(): Promise<void> {
   const settings = getSoundSettings();
   const current = await getEngine();
   if (!state.playing) return;
-  current.setMaster(settings.master * fade * duck);
+  // During the sleep fade, a new master level would stop the fade to silence.
+  if (!fadeTimer) current.setMaster(settings.master * duck);
   current.setNature(currentNature(settings));
   const mood = settings.music === 'own' || settings.music === 'off' ? null : settings.music;
   current.setMusic(mood, settings.musicVolume);
@@ -293,10 +294,12 @@ export function setDucked(on: boolean): void {
 
 /** Fades the sound out after `minutes`, or turns the sleep timer off with 0. */
 export function setSleep(minutes: number): void {
+  const fading = fadeTimer !== null;
   clearSleep();
+  // A change during the fade stops the fade, so the sound comes back to its level.
+  if (fading && state.playing) void apply();
   if (minutes <= 0 || !state.playing) {
     setState({ sleepEndsAt: null, sleepMinutes: 0 });
-    if (state.playing) void apply();
     return;
   }
   const ms = minutes * 60_000;

@@ -1,6 +1,7 @@
 import type { Editor } from '@tiptap/core';
 import { useSyncExternalStore } from 'react';
 import type { EditorForm, EditorCommand, PanelId } from './registry';
+import type { WordsPlace } from '../extensions/findReplace';
 
 /*
  * Two small stores the editor shares with the rest of the project screen: the editor that is open now (in a
@@ -106,18 +107,12 @@ export function usePanelRequest(): PanelRequest | null {
  * What another screen asks an item's editor to show when it opens: some words, such as a reader's quote,
  * or a comment thread from a link.
  */
-type ToShow =
-  | {
-      words: string;
-      /** The top-level block where the words were, so the nearest place of the same words wins. */
-      block: number;
-    }
-  | { comment: string };
+type ToShow = { words: string; place: WordsPlace } | { comment: string };
 
 let toShow: { itemId: string; what: ToShow } | null = null;
 
-export function showWordsOnOpen(itemId: string, words: string, block: number): void {
-  toShow = { itemId, what: { words, block } };
+export function showWordsOnOpen(itemId: string, words: string, place: WordsPlace): void {
+  toShow = { itemId, what: { words, place } };
 }
 
 export function showCommentOnOpen(itemId: string, comment: string): void {

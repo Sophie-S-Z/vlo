@@ -6,7 +6,7 @@
  * PUT /v1/<space>/<device>/<key> stores a file under a new id, then registers it with sync_put_file. A
  * refused put deletes the new file again. GET /v1/<space>/<id> gives a file to a device of its space. Each
  * call sends the space token as a bearer token. Each hour, the sweep deletes the files that no row has used
- * for a day. A file never changes, so a device that reads an older row still gets the blob of that row.
+ * for a day. A file never changes, so a device that reads a row gets the blob of that row while the file stays.
  */
 
 /** The parts of the R2 binding that this Worker uses. */
@@ -29,7 +29,11 @@ export interface Env {
 
 /** The largest file: a sealed blob of 2 MB of data, with room for the JSON around it. */
 export const MAX_FILE = 3_000_000;
-/** A file that no row used for this long goes. A device that read a row a moment before it changed still gets its file. */
+/**
+ * A file older than this that no row uses goes at the next hourly sweep. GRACE counts from the upload, so a
+ * device can read a row just before it changes and then get a 404 for an old file. The device skips the file
+ * and reads the newer row at its next sync, so no data is lost.
+ */
 export const GRACE = 24 * 60 * 60 * 1000;
 /** The files that one sweep reads, in pages of 1,000. The free plan allows 50 calls for each run. */
 const SWEEP_PAGES = 5;

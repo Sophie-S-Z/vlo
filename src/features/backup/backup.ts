@@ -10,7 +10,7 @@ import { holdsText } from '@/features/library/templates';
 import { remapNameMarks } from '@/features/people/markAll';
 import { sceneKey } from '@/features/codex/continuity';
 import { remapImageIds } from '@/features/images/images';
-import { unpackSnapshot } from '@/features/snapshots/packing';
+import { unpackSnapshot, withContent } from '@/features/snapshots/packing';
 import { copyViews } from './views';
 import {
   backupFileName,
@@ -265,9 +265,17 @@ export async function importBackup(source: Backup, mode: ImportMode): Promise<st
     return backup.project.id;
   }
   const before = await collectBackup(backup.project.id, { music: false });
+  // The other devices may have the text of an item here already. The backup's text goes on top of it as a
+  // new change, so the next sync does not undo the restore. A snapshot restore works the same way.
+  const updates = new Map(
+    [...backup.updates].map(([itemId, update]) => {
+      const here = before.updates.get(itemId);
+      return [itemId, here ? withContent(here, update) : update];
+    }),
+  );
   await deleteProject(backup.project.id, { keepShares: true });
   try {
-    await storeBackup(backup);
+    await storeBackup({ ...backup, updates });
   } catch (error) {
     await storeBackup(before);
     throw error;

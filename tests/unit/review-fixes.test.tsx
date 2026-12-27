@@ -2,14 +2,20 @@ import { Editor } from '@tiptap/core';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import * as Y from 'yjs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { ChangesList } from '@/features/editor/ChangesList';
 import { closePanel, getPanelRequest, openPanel } from '@/features/editor/commands/editorBus';
+import { CursorNote } from '@/features/editor/CursorNote';
 import { footnotesOf, selectedFootnote } from '@/features/editor/extensions/footnote';
 import { proseExtensions } from '@/features/editor/extensions/prose';
 import { parseFill } from '@/features/editor/format/fill';
 import { FootnotePanel } from '@/features/editor/toolbar/panels/FootnotePanel';
+import { FindBar } from '@/features/editor/toolbar/FindBar';
 import { GradientPanel } from '@/features/editor/toolbar/panels/GradientPanel';
 
-/* Fixes from the pull request A1 review: the note panel and other tabs, and gradient stops that pass each other. */
+/*
+ * Fixes from the pull request A1 review: the note panel and other tabs, gradient stops that pass each
+ * other, and the tools that change the text in viewing mode.
+ */
 
 const editors: Editor[] = [];
 beforeEach(() => {
@@ -83,4 +89,49 @@ test('a gradient stop moved past its neighbour keeps its color and its focus', (
     { color: '#e8c35a', at: 25 },
     { color: '#8a6316', at: 30 },
   ]);
+});
+
+/** Viewing mode, as the editor sets it: read only, and an empty transaction so each tool sees it. */
+function view(editor: Editor) {
+  act(() => {
+    editor.setEditable(false, false);
+    editor.view.dispatch(editor.state.tr);
+  });
+}
+
+test('viewing mode shows no Accept or Reject for a waiting change', () => {
+  const e = mount();
+  const struck = { type: 'suggestion', attrs: { id: 's1', kind: 'delete', pass: 1, at: 1, by: '' } };
+  e.commands.setContent({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'cold', marks: [struck] }] }],
+  });
+  render(<ChangesList editor={e} inMargin={false} />);
+  expect(screen.getAllByRole('button', { name: /^(Accept|Reject)/ })).toHaveLength(4);
+  view(e);
+  expect(screen.queryAllByRole('button', { name: /^(Accept|Reject)/ })).toEqual([]);
+});
+
+test('viewing mode shows no Replace in the find bar', () => {
+  const e = mount();
+  e.commands.setContent('<p>salt and salt</p>');
+  e.commands.setTextSelection({ from: 1, to: 5 });
+  render(<FindBar editor={e} request={{ editor: e, field: 'find', at: 1 }} itemId={undefined} />);
+  expect(screen.getByRole('button', { name: 'Replace all' })).toBeTruthy();
+  view(e);
+  expect(screen.queryByRole('button', { name: /^Replace/ })).toBeNull();
+  expect(screen.queryByRole('textbox', { name: 'Replace with' })).toBeNull();
+});
+
+test('viewing mode shows no Remove link at a link to an item', () => {
+  const e = mount();
+  e.commands.setContent({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'itemLink', attrs: { item: 'i1', label: 'Tides' } }] }],
+  });
+  e.commands.setTextSelection(2);
+  render(<CursorNote editor={e} itemId={undefined} />);
+  expect(screen.getByRole('button', { name: 'Remove link' })).toBeTruthy();
+  view(e);
+  expect(screen.queryByRole('button', { name: 'Remove link' })).toBeNull();
 });

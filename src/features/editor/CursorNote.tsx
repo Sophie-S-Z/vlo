@@ -63,11 +63,13 @@ export function CursorNote({ editor, itemId }: { editor: Editor; itemId: string 
   const status = useSyncExternalStore(subscribeGrammarStatus, getGrammarStatus, getGrammarStatus);
   // The link text changes with a rename, so the line reads the links too.
   useLinks();
-  const { text, continuity, grammar, link, checking } = useEditorState({
+  // Viewing mode makes the text read only, so the line then has no tool that changes the text.
+  const { text, continuity, grammar, link, checking, editable } = useEditorState({
     editor,
-    selector: ({ editor: e }): Note & { checking: boolean } => ({
+    selector: ({ editor: e }): Note & { checking: boolean; editable: boolean } => ({
       ...noteAt(e.state),
       checking: canCheckGrammar(e.state),
+      editable: e.isEditable,
     }),
   });
 
@@ -168,23 +170,24 @@ export function CursorNote({ editor, itemId }: { editor: Editor; itemId: string 
       </p>
       {grammar && (
         <>
-          {grammar.lint.fixes.map((replacement) => (
-            <Button
-              key={replacement}
-              variant="outline"
-              className="min-h-9 px-2 pointer-coarse:min-h-11"
-              aria-label={
-                replacement === ''
-                  ? `Delete “${grammar.words}”`
-                  : `Change “${grammar.words}” to “${replacement}”`
-              }
-              onClick={() => {
-                fix(grammar, replacement);
-              }}
-            >
-              {replacement === '' ? 'Delete' : replacement}
-            </Button>
-          ))}
+          {editable &&
+            grammar.lint.fixes.map((replacement) => (
+              <Button
+                key={replacement}
+                variant="outline"
+                className="min-h-9 px-2 pointer-coarse:min-h-11"
+                aria-label={
+                  replacement === ''
+                    ? `Delete “${grammar.words}”`
+                    : `Change “${grammar.words}” to “${replacement}”`
+                }
+                onClick={() => {
+                  fix(grammar, replacement);
+                }}
+              >
+                {replacement === '' ? 'Delete' : replacement}
+              </Button>
+            ))}
           {grammar.lint.kind === 'Spelling' && !/\s/.test(grammar.words) && (
             <Button
               variant="ghost"
@@ -259,15 +262,17 @@ export function CursorNote({ editor, itemId }: { editor: Editor; itemId: string 
               Open beside
             </Button>
           )}
-          <Button
-            variant="ghost"
-            className="px-2 pointer-fine:min-h-9"
-            onClick={() => {
-              unlink(editor, link.pos);
-            }}
-          >
-            Remove link
-          </Button>
+          {editable && (
+            <Button
+              variant="ghost"
+              className="px-2 pointer-fine:min-h-9"
+              onClick={() => {
+                unlink(editor, link.pos);
+              }}
+            >
+              Remove link
+            </Button>
+          )}
         </>
       )}
       {problem && (

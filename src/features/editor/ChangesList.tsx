@@ -17,9 +17,10 @@ export function ChangesList({ editor, inMargin }: { editor: Editor; inMargin: bo
   const headingId = useId();
   const passId = useId();
   const tracking = useTracking();
-  const changes = useEditorState({
+  // Viewing mode makes the text read only, so the list then has no Accept and no Reject.
+  const { changes, editable } = useEditorState({
     editor,
-    selector: ({ editor: e }) => changesOf(e.state),
+    selector: ({ editor: e }) => ({ changes: changesOf(e.state), editable: e.isEditable }),
   });
   if (!tracking.on && changes.length === 0) return null;
 
@@ -49,7 +50,7 @@ export function ChangesList({ editor, inMargin }: { editor: Editor; inMargin: bo
             <span className="vlo-pass-swatch" data-pass={tracking.pass} aria-hidden="true" />
           </label>
         )}
-        {changes.length > 0 && (
+        {changes.length > 0 && editable && (
           <div className="flex gap-1">
             <Button variant="ghost" onClick={() => editor.commands.acceptAll()}>
               Accept all
@@ -86,26 +87,30 @@ export function ChangesList({ editor, inMargin }: { editor: Editor; inMargin: bo
                   </span>
                   <span className="block [overflow-wrap:anywhere]">“{quote}”</span>
                 </button>
-                <Button
-                  variant="ghost"
-                  className="shrink-0"
-                  aria-label={`Accept: ${changeLabel(change)} “${quote}”`}
-                  onClick={() => {
-                    editor.commands.acceptChange(change.id);
-                  }}
-                >
-                  Accept
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="shrink-0"
-                  aria-label={`Reject: ${changeLabel(change)} “${quote}”`}
-                  onClick={() => {
-                    editor.commands.rejectChange(change.id);
-                  }}
-                >
-                  Reject
-                </Button>
+                {editable && (
+                  <>
+                    <Button
+                      variant="ghost"
+                      className="shrink-0"
+                      aria-label={`Accept: ${changeLabel(change)} “${quote}”`}
+                      onClick={() => {
+                        editor.commands.acceptChange(change.id);
+                      }}
+                    >
+                      Accept
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="shrink-0"
+                      aria-label={`Reject: ${changeLabel(change)} “${quote}”`}
+                      onClick={() => {
+                        editor.commands.rejectChange(change.id);
+                      }}
+                    >
+                      Reject
+                    </Button>
+                  </>
+                )}
               </li>
             );
           })}

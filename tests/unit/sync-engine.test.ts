@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as Y from 'yjs';
+import { collectBackup, importBackup } from '@/features/backup/backup';
 import { DOC_SCHEMA } from '@/features/editor/docSchema';
 import { writeItemText } from '@/features/editor/itemText';
 import {
@@ -609,11 +610,21 @@ describe('pull', () => {
         { table: 'items', id: 's2', at: 2000 },
       ]),
     );
-    await fromOther('rows:p2', rows([{ table: 'projects', id: 'p2', at: 2000 }], 'p2'));
+    // The delete of a project names each row of it that the other device had.
+    await fromOther(
+      'rows:p2',
+      rows(
+        [
+          { table: 'projects', id: 'p2', at: 2000, seen: 1000 },
+          { table: 'cards', id: 'c9', at: 2000, seen: 1000 },
+        ],
+        'p2',
+      ),
+    );
     now = 3000;
     const result = await syncOnce();
     expect(result).toMatchObject({ pushed: 0 });
-    expect(result.pulled).toBe(4);
+    expect(result.pulled).toBe(5);
     expect((await db.cards.toArray()).map((c) => `${c.id} ${c.title}`).sort()).toEqual([
       'c1 Theirs',
       'c2 Mine',
@@ -777,6 +788,39 @@ describe('pull', () => {
   });
 });
 
+describe('a backup with Replace', () => {
+  test('the text of the backup wins over the newer text that the other device sends again', async () => {
+    await db.itemTexts.put({ itemId: 's1', projectId: 'p1', text: 'The harbour.', updatedAt: 0 });
+    const backup = await collectBackup('p1', { music: false });
+    now = 2000;
+    await syncOnce();
+    // The other device adds words to the text of the backup, and this device takes them.
+    const other = docFromUpdate(await readItemUpdate('s1'));
+    insert(other, 12, ' Gulls.');
+    await fromOther('text:s1', text('s1', other));
+    now = 3000;
+    await syncOnce();
+    expect(await textOf('s1')).toBe('The harbour. Gulls.');
+
+    now = 4000;
+    await importBackup(backup, 'replace');
+    expect(await textOf('s1')).toBe('The harbour.');
+    // The other device sends its whole text again, as it does at its next edit.
+    await fromOther('text:s1', text('s1', other));
+    now = 5000;
+    await syncOnce();
+    expect(await textOf('s1')).toBe('The harbour.');
+    expect(
+      docFromUpdate(await readItemUpdate('s1'))
+        .getXmlFragment(YFRAGMENT)
+        .toJSON(),
+    ).not.toContain('Gulls.');
+    // The text that this device sent takes the restore to the other device too.
+    Y.applyUpdate(other, fromBase64(((await mine('text:s1')) as TextBlob).update));
+    expect(other.getXmlFragment(YFRAGMENT).toJSON()).not.toContain('Gulls.');
+  });
+});
+
 describe('the file store (scaling fix 5, ADR 0014)', () => {
   const image = (id: string) => ({
     id,
@@ -844,6 +888,28 @@ describe('the file store (scaling fix 5, ADR 0014)', () => {
     await syncOnce();
     expect(await db.images.get('g1')).toBeUndefined();
     expect(await db.cards.get('c1')).toBeDefined();
+  });
+
+  test('a device that gets the store reads from the start once, so a file that it skipped arrives', async () => {
+    await imageFromOther();
+    now = 2000;
+    await syncOnce();
+    expect(await db.images.get('g1')).toBeUndefined();
+    store.on = true;
+    now = 3000;
+    await syncOnce();
+    expect(new TextDecoder().decode((await db.images.get('g1'))?.data as ArrayBuffer)).toBe('jpeg');
+    // After that one read, a check with nothing new brings no blob again.
+    const call = fake.call.bind(fake);
+    const read: unknown[][] = [];
+    vi.spyOn(fake, 'call').mockImplementation(async (name, args) => {
+      const out = await call(name, args);
+      if (name === 'sync_list') read.push(out as unknown[]);
+      return out;
+    });
+    now = 4000;
+    await syncOnce();
+    expect(read).toEqual([[]]);
   });
 
   test('a full store keeps the image on this device, and the text still syncs', async () => {
