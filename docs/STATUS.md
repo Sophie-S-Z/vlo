@@ -4,6 +4,9 @@ Last update: 2026-12-27
 
 ## Done
 
+- Package fixes for the CI audit step (2026-12-27). parse5 goes to 8.1.1 (high advisory GHSA-wp8c-jm64-5g84),
+  and Vite goes from 8.4.4 to 8.4.6 (Rolldown 1.6.0). `npm audit --audit-level=high` passes again. Ten
+  moderate advisories stay: they need typescript-eslint 8.77.0, or a vite-plugin-pwa downgrade to 1.1.0.
 - Phase 22, part 1: the writing buddy and the Vlo browser extension (2026-12-27, `docs/plans/phase-22.md`,
   design `docs/superpowers/specs/2026-12-26-writing-buddy-design.md`, ADR 0022):
   - Six original pixel buddies: the poet, the student, the diarist, the cat, the robot and the author. The
