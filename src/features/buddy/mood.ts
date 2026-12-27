@@ -23,7 +23,7 @@ export function moodAt({
   return quiet < SLEEP_MS ? 'idle' : 'sleeping';
 }
 
-/** True when the buddy has slept for ten minutes and has not asked yet in this sleep. */
-export function showNudge(lastKeyAt: number | null, now: number, shown: boolean): boolean {
-  return !shown && lastKeyAt !== null && now - lastKeyAt >= SLEEP_MS + NUDGE_MS;
+/** True when the buddy has slept for ten minutes. The one bubble stays until the next key. */
+export function showNudge(lastKeyAt: number | null, now: number): boolean {
+  return lastKeyAt !== null && now - lastKeyAt >= SLEEP_MS + NUDGE_MS;
 }

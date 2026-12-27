@@ -88,4 +88,14 @@ describe('isWritingTarget', () => {
     expect(isWritingTarget(null)).toBe(false);
     editable.remove();
   });
+
+  it('takes the fields of another window, such as the buddy window', () => {
+    const frame = document.createElement('iframe');
+    document.body.append(frame);
+    const other = frame.contentDocument;
+    if (!other) throw new Error('The frame has no document.');
+    expect(isWritingTarget(other.createElement('textarea'))).toBe(true);
+    expect(isWritingTarget(Object.assign(other.createElement('input'), { type: 'password' }))).toBe(false);
+    frame.remove();
+  });
 });

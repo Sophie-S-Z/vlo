@@ -72,6 +72,13 @@ export const routes: RouteObject[] = [
     errorElement: <RouteError />,
     lazy: async () => ({ Component: (await import('@/features/reader/ReaderPage')).ReaderPage }),
   },
+  // The writing buddy (design 8.2): outside the app shell, so the page also works as the buddy's small window.
+  {
+    path: '/buddy',
+    errorElement: <RouteError />,
+    loader: signInLoader,
+    lazy: async () => ({ Component: (await import('@/features/buddy/BuddyPage')).BuddyPage }),
+  },
   {
     path: '/',
     element: <AppShell />,

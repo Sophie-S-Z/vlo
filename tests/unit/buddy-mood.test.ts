@@ -23,10 +23,9 @@ describe('moodAt', () => {
 });
 
 describe('showNudge', () => {
-  it('shows one bubble after ten minutes of sleep', () => {
-    expect(showNudge(0, SLEEP_MS + NUDGE_MS - 1, false)).toBe(false);
-    expect(showNudge(0, SLEEP_MS + NUDGE_MS, false)).toBe(true);
-    expect(showNudge(0, SLEEP_MS + NUDGE_MS, true)).toBe(false);
-    expect(showNudge(null, SLEEP_MS + NUDGE_MS, false)).toBe(false);
+  it('shows the bubble after ten minutes of sleep, and not before the first key', () => {
+    expect(showNudge(0, SLEEP_MS + NUDGE_MS - 1)).toBe(false);
+    expect(showNudge(0, SLEEP_MS + NUDGE_MS)).toBe(true);
+    expect(showNudge(null, SLEEP_MS + NUDGE_MS)).toBe(false);
   });
 });

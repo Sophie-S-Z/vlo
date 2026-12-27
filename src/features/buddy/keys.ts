@@ -21,11 +21,13 @@ export function keyKind(e: KeyFacts): KeyKind | null {
 
 /** True for a text field that is not a password, a text area, or text that the writer can edit. */
 export function isWritingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return false;
-  if (target.ownerDocument.designMode === 'on') return true;
-  if (target instanceof HTMLInputElement) return TEXT_INPUTS.has(target.type);
-  if (target instanceof HTMLTextAreaElement) return true;
-  const editable = target.closest('[contenteditable]');
+  // By name and not by `instanceof`: the buddy window is another window, with its own element classes.
+  const element = target as Partial<Element> | null;
+  if (typeof element?.closest !== 'function' || !element.ownerDocument) return false;
+  if (element.ownerDocument.designMode === 'on') return true;
+  if (element.localName === 'input') return TEXT_INPUTS.has((element as HTMLInputElement).type);
+  if (element.localName === 'textarea') return true;
+  const editable = element.closest('[contenteditable]');
   return editable !== null && editable.getAttribute('contenteditable') !== 'false';
 }
 

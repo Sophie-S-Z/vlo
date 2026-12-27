@@ -80,7 +80,7 @@ export function MeetBuddy({
                   size={64}
                   decorative
                 />
-                <span className="font-medium">{b.label.replace(/^The /, '')}</span>
+                <span className="font-medium capitalize">{b.label.replace(/^The /, '')}</span>
               </RadioGroup.Item>
             ))}
           </RadioGroup.Root>
