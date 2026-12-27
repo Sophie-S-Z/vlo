@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { markKey } from '../../extension/marks';
+import { markKey, sitePattern } from '../../extension/marks';
 
 /* Design 8.5: a mark keys on the page, with no query and no hash. Each Google Doc has its own key. */
 
@@ -20,5 +20,16 @@ describe('markKey', () => {
     expect(markKey('chrome://extensions/')).toBeNull();
     expect(markKey('about:blank')).toBeNull();
     expect(markKey('not a link')).toBeNull();
+  });
+
+  it('gives no key for a Vlo page, because Vlo counts its own words', () => {
+    expect(markKey('https://vlo-eight.vercel.app/project/1')).toBeNull();
+  });
+});
+
+describe('sitePattern', () => {
+  it('asks for the one site of the page, with no port', () => {
+    expect(sitePattern('https://docs.google.com/document/d/abc')).toBe('https://docs.google.com/*');
+    expect(sitePattern('http://notes.example:8080/a')).toBe('http://notes.example/*');
   });
 });

@@ -8,7 +8,7 @@ import type { NetPurpose } from '@/lib/db';
  */
 
 export const PRIVACY = {
-  version: 26,
+  version: 27,
   date: '2026-12-27',
   stays: [
     'Your text, titles, notes, board cards, timelines, orders and submissions stay in this browser. When you turn on sync, an encrypted copy goes to your other devices through the sync server.',
@@ -22,7 +22,7 @@ export const PRIVACY = {
     'The key of each share link stays in the link and on this device. A backup file leaves out the key and the owner token.',
     'The network log stays in this browser.',
     'Your writing buddy, its name, its works and its coins stay in this browser. The buddy counts your words, and it never reads them.',
-    'The Vlo buddy browser extension counts keys only on the pages that you mark as creative writing or an essay. It keeps the counts, the marks and your buddy with its name, room and outfit in the browser, and it gives the counts only to your open Vlo tab. It never reads, keeps or sends your text, and it makes no network request.',
+    'The Vlo buddy browser extension runs only on the sites that you allow, and only after you agree on its welcome page. It counts keys and words only on the pages that you mark as creative writing or an essay. It keeps the counts, the addresses of the marked pages, and your buddy with its name, room and outfit in the browser. It gives the counts only to your open Vlo tab. It never keeps or sends your text, and it makes no network request. Its use of data follows the Chrome Web Store User Data Policy, with the Limited Use rules.',
     'Vlo loads no third-party script, font, analytics or tracking pixel. You need no account to write. An account is only for sync between your devices and for your profile.',
   ],
   leaves: {

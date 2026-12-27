@@ -1,6 +1,6 @@
 # ADR 0022: The writing buddy, and an extension that counts and relays
 
-- Status: accepted
+- Status: accepted. ADR 0024 changes the access to sites.
 - Date: 2026-12-27
 
 ## Context

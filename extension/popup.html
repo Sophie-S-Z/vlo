@@ -4,49 +4,66 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>Vlo buddy</title>
+    <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <main>
+    <main id="start" hidden>
+      <h1>Vlo buddy</h1>
+      <p>First, read what Vlo buddy counts and keeps. It does nothing until you agree.</p>
+      <button type="button" id="welcome" class="primary">Read and start</button>
+    </main>
+
+    <main id="menu" hidden>
       <header>
-        <figure id="buddy" class="buddy" hidden>
-          <canvas id="buddy-picture" role="img"></canvas>
-          <figcaption id="buddy-word"></figcaption>
-        </figure>
-        <p id="buddy-none" class="quiet" hidden>
-          Meet your buddy on the Vlo buddy page, and it comes here too.
-        </p>
-        <h1>Vlo buddy</h1>
-        <p class="count">
-          <strong id="today">0</strong> <span id="today-unit">words today on writing pages</span>
-        </p>
+        <canvas id="buddy" role="img" hidden></canvas>
+        <div>
+          <h1 id="name">Vlo buddy</h1>
+          <p id="word" class="quiet">Meet your buddy in Vlo, and it comes here too.</p>
+          <p class="count"><strong id="today">0</strong> <span id="today-unit"></span></p>
+        </div>
       </header>
 
       <section aria-labelledby="page-title">
         <h2 id="page-title">This page</h2>
         <p id="page-question">Is this page creative writing or an essay?</p>
-        <div class="marks" role="group" aria-labelledby="page-question">
-          <button type="button" data-mark="creative" aria-pressed="false">Creative writing</button>
-          <button type="button" data-mark="essay" aria-pressed="false">Essay</button>
-          <button type="button" data-mark="none" aria-pressed="false">Neither</button>
+        <div id="marks" class="choices" role="group" aria-labelledby="page-question">
+          <button type="button" data-mark="creative">Creative writing</button>
+          <button type="button" data-mark="essay">Essay</button>
+          <button type="button" data-mark="none">Neither</button>
         </div>
-        <p id="page-none" class="quiet" hidden>Vlo can count only on a web page.</p>
+        <div id="access" class="access" hidden>
+          <p>Your browser does not let Vlo buddy count on this site yet.</p>
+          <button type="button" id="allow">Allow this site</button>
+        </div>
       </section>
 
       <button type="button" id="open" class="primary">Open the buddy</button>
+      <p id="waiting" class="quiet" hidden></p>
 
-      <section aria-labelledby="list-title">
+      <section id="pages" aria-labelledby="list-title" hidden>
         <h2 id="list-title">Writing pages</h2>
-        <p id="list-empty" class="quiet">No page is marked yet.</p>
         <ul id="list"></ul>
       </section>
 
-      <label class="pause"><input type="checkbox" id="on-page" /> Show the buddy on writing pages</label>
+      <section aria-labelledby="corner-title">
+        <h2 id="corner-title">Buddy on writing pages</h2>
+        <div class="choices" role="group" aria-labelledby="corner-title">
+          <button type="button" data-corner="left">Left corner</button>
+          <button type="button" data-corner="right">Right corner</button>
+          <button type="button" data-corner="off">Hidden</button>
+        </div>
+      </section>
+
       <label class="pause"><input type="checkbox" id="pause" /> Pause counting</label>
-      <p class="quiet">
-        The extension counts keys only on the pages that you mark. It keeps the counts on this device and
-        gives them only to your open Vlo tab. It never reads or sends your text.
-      </p>
+
+      <footer>
+        <a href="welcome.html" target="_blank">What it counts</a>
+        <a href="https://vlo-eight.vercel.app/privacy" target="_blank" rel="noreferrer">Privacy</a>
+        <a href="https://vlo-eight.vercel.app/send-feedback" target="_blank" rel="noreferrer"
+          >Send feedback</a
+        >
+      </footer>
       <p id="status" class="sr-only" role="status"></p>
     </main>
     <script src="popup.js"></script>

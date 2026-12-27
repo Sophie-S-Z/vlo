@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ack, addWords, nextBatch, todayWords, type Store } from '../../extension/ledger';
+import { ack, addWords, nextBatch, todayWords, waitingWords, type Store } from '../../extension/ledger';
 
 /* Design 8.5 and the plan's review focus 1: the counts live in storage, so a stopped worker loses none. */
 
@@ -61,5 +61,16 @@ describe('the ledger', () => {
     await ack(store, batch?.id ?? '');
     await addWords(store, '2026-12-27', 1, 2);
     expect(await todayWords(store, '2026-12-27')).toBe(5);
+  });
+
+  it('counts the words that wait for a buddy page, in a batch or not', async () => {
+    const store = memoryStore();
+    expect(await waitingWords(store)).toBe(0);
+    await addWords(store, '2026-12-27', 5, 30);
+    const batch = await nextBatch(store, newId);
+    await addWords(store, '2026-12-27', 2, 10);
+    expect(await waitingWords(store)).toBe(7);
+    await ack(store, batch?.id ?? '');
+    expect(await waitingWords(store)).toBe(2);
   });
 });

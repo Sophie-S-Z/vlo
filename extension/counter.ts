@@ -4,22 +4,26 @@ import { moodAt } from '@/features/buddy/mood';
 import type { BuddyChoice } from '@/features/buddy/scene';
 import { animateBuddy } from './buddyView';
 import { markKey } from './marks';
-import type { MarkAnswer, ToWorker } from './messages';
+import type { Corner, MarkAnswer, ToWorker } from './messages';
 
 /*
- * The counter (design 8.5) runs in each frame of each page. It listens to keys only on a page that the
- * writer marked as writing, and it keeps no character: only the number of words and keys. On such a page,
- * the top frame also shows the buddy in a corner, and the buddy writes while the writer types.
+ * The counter (design 8.5) runs in each frame of the sites that the writer allowed. It listens to keys only
+ * on a page that the writer marked as writing, and it keeps no character: only the number of words and keys.
+ * On such a page, the top frame also shows the buddy in a corner, and the buddy writes while the writer types.
  */
 
 const SEND_MS = 2_000;
 const tally = new WordTally();
 let listening = false;
+let stopped = false;
 let lastKeyAt: number | null = null;
 const KEY_NOTE = 'vlo-buddy-key';
 const top = window.top === window;
+/** The mark key of the page. A site can change its address with no new page load. */
+let pageKey: string | null = null;
 
-const send = (message: ToWorker) => chrome.runtime.sendMessage<MarkAnswer | undefined>(message);
+// Async, because the call throws at once when the extension went away.
+const send = async (message: ToWorker) => chrome.runtime.sendMessage<MarkAnswer | undefined>(message);
 
 /** The page's own address. A frame inside the page, such as the Google Docs typing frame, takes the page's. */
 function pageHref(): string {
@@ -32,6 +36,10 @@ function pageHref(): string {
 
 function onKey(event: KeyboardEvent) {
   if (!isWritingTarget(event.target)) return;
+  if (markKey(pageHref()) !== pageKey) {
+    void check();
+    return;
+  }
   const kind = keyKind(event);
   if (!kind) return;
   tally.add(kind);
@@ -44,16 +52,15 @@ function onKey(event: KeyboardEvent) {
    events, so it never takes a click from the page. */
 let corner: { host: HTMLElement; stop: () => void; key: string } | null = null;
 
-function showCorner(choice: BuddyChoice | null) {
-  const key = JSON.stringify(choice);
+function showCorner(choice: BuddyChoice | null, side: Corner = 'right') {
+  const key = JSON.stringify([choice, side]);
   if (corner?.key === key) return;
   corner?.stop();
   corner?.host.remove();
   corner = null;
   if (!choice) return;
   const host = document.createElement('vlo-buddy');
-  host.style.cssText =
-    'all:initial;position:fixed;right:16px;bottom:16px;z-index:2147483646;pointer-events:none;width:120px;height:120px';
+  host.style.cssText = `all:initial;position:fixed;${side}:16px;bottom:16px;z-index:2147483646;pointer-events:none;width:120px;height:120px`;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText =
@@ -66,10 +73,9 @@ function showCorner(choice: BuddyChoice | null) {
   corner = { host, stop, key };
 }
 
-if (top)
-  addEventListener('message', (event: MessageEvent) => {
-    if (listening && (event.data as { source?: unknown } | null)?.source === KEY_NOTE) lastKeyAt = Date.now();
-  });
+function onNote(event: MessageEvent) {
+  if ((event.data as { source?: unknown } | null)?.source === KEY_NOTE) lastKeyAt = Date.now();
+}
 
 // Only whether the composition gave text, never the text itself.
 function onComposed(event: CompositionEvent) {
@@ -82,25 +88,52 @@ function listen(on: boolean) {
   const change = on ? addEventListener : removeEventListener;
   change('keydown', onKey, true);
   change('compositionend', onComposed, true);
-  if (!on) tally.take();
+  if (top) change('message', onNote);
+  if (!on) flush();
+}
+
+function flush() {
+  const { words, keys } = tally.take();
+  if (keys > 0) void send({ type: 'count', day: dayKey(Date.now()), words, keys }).catch(() => undefined);
 }
 
 async function check() {
-  const answer = await send({ type: 'mark?', key: markKey(pageHref()) }).catch(() => undefined);
+  const key = markKey(pageHref());
+  // The words before the change belong to the page before it.
+  if (key !== pageKey) listen(false);
+  pageKey = key;
+  const answer = await send({ type: 'mark?', key }).catch(() => undefined);
+  if (stopped || key !== pageKey) return;
   const on = answer?.mark != null && !answer.paused;
   listen(on);
-  if (top) showCorner(on && answer.onPage ? answer.look : null);
+  if (top) showCorner(on && answer.corner !== 'off' ? answer.look : null, answer?.corner);
 }
 
-setInterval(() => {
-  if (!listening) return;
-  const { words, keys } = tally.take();
-  if (keys > 0) void send({ type: 'count', day: dayKey(Date.now()), words, keys }).catch(() => undefined);
+const timer = setInterval(() => {
+  // The writer removed or updated the extension: its buddy leaves the page.
+  if (!chrome.runtime.id) stop();
+  else if (markKey(pageHref()) !== pageKey) void check();
+  else flush();
 }, SEND_MS);
 
+// The last words before the writer leaves the page.
+addEventListener('pagehide', flush);
+
 chrome.runtime.onMessage.addListener((message) => {
-  if ((message as { type?: unknown }).type === 'mark-changed') void check();
+  if (!stopped && (message as { type?: unknown }).type === 'mark-changed') void check();
   return undefined;
 });
+
+function stop() {
+  stopped = true;
+  clearInterval(timer);
+  listen(false);
+  showCorner(null);
+}
+
+// The worker puts the counter into open pages too. The new one takes over from the one before it.
+const page = globalThis as { vloCounterStop?: () => void };
+page.vloCounterStop?.();
+page.vloCounterStop = stop;
 
 void check();

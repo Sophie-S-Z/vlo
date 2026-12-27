@@ -18,7 +18,7 @@ export interface SupportLine {
 }
 
 export const HELP = {
-  version: 38,
+  version: 39,
   date: '2026-12-27',
   guide: [
     {
@@ -423,7 +423,7 @@ export const HELP = {
         'Today shows your words of today and your streak. Note saves a quick note to the Inbox, typed or spoken. Sprint times a sprint. Ideas gives a writing prompt.',
         'In Chrome, Edge, Brave or Arc, choose Pop out. The buddy window stays on top of your other windows. In Safari, Pop out opens a small window.',
         'Use the minus and plus buttons, or Ctrl and minus or plus (Cmd on a Mac) in the buddy window, to zoom. The arrows make the buddy small or show all of it.',
-        'The Vlo buddy extension counts your words on other sites, such as Google Docs. In its menu, mark a page as Creative writing or Essay. Only marked pages count. The words go to the project of Today when a buddy page is open.',
+        'The Vlo buddy extension counts your words on other sites, such as Google Docs. In its menu, mark a page as Creative writing or Essay, and allow the site when your browser asks. Only marked pages count. The words go to the project of Today when a buddy page is open.',
       ],
     },
     {
