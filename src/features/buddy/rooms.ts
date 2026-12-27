@@ -221,8 +221,6 @@ const ROOMS: Record<RoomId, Room> = {
   },
 };
 
-export const wallOf = (room: RoomId): string => ROOMS[room].wall;
-
 const WINDOW = { x: 64, y: 12, r: 8 };
 const FLOOR_Y = 55;
 const SHELF_BOOKS = 8;

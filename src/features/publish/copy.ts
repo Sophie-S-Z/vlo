@@ -35,7 +35,7 @@ export function bodyCopy(platform: Platform, body: PostBody, title: string): { t
 }
 
 /** The characters that the platform counts: the text that it shows, or the HTML or Markdown that it stores. */
-export function bodyLength(platform: Platform, body: PostBody): number {
+function bodyLength(platform: Platform, body: PostBody): number {
   const text =
     platform.body === 'markdown' ? body.markdown : platform.body === 'html' ? body.html : body.text;
   // The platforms count code points, as Array.from does.

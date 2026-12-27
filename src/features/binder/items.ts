@@ -54,14 +54,25 @@ export async function addItem(
   });
 }
 
-/** Moves one item. Only that item's row changes, thanks to fractional order keys. */
-export async function moveItem(id: string, parentId: string | null, order: string): Promise<void> {
+/** Changes one item, and marks the item and its project as changed. Does nothing when the item is gone. */
+async function changeItem(id: string, change: (row: Item) => void): Promise<void> {
   const now = clock.now();
   await db.transaction('rw', db.items, db.projects, async () => {
     const item = await db.items.get(id);
     if (!item) return;
-    await db.items.update(id, { parentId, order, updatedAt: now });
+    await db.items.update(id, (row) => {
+      change(row);
+      row.updatedAt = now;
+    });
     await touchProject(item.projectId, now);
+  });
+}
+
+/** Moves one item. Only that item's row changes, thanks to fractional order keys. */
+export async function moveItem(id: string, parentId: string | null, order: string): Promise<void> {
+  await changeItem(id, (row) => {
+    row.parentId = parentId;
+    row.order = order;
   });
 }
 
@@ -69,31 +80,17 @@ export async function updateItem(
   id: string,
   patch: Partial<Pick<Item, 'title' | 'synopsis' | 'status'>>,
 ): Promise<void> {
-  const now = clock.now();
   const clean = patch.title === undefined ? patch : { ...patch, title: cleanTitle(patch.title) };
-  await db.transaction('rw', db.items, db.projects, async () => {
-    const item = await db.items.get(id);
-    if (!item) return;
-    await db.items.update(id, { ...clean, updatedAt: now });
-    await touchProject(item.projectId, now);
+  await changeItem(id, (row) => {
+    Object.assign(row, clean);
   });
 }
 
 /** Marks a section's title as a working label that an export does not show, or as a heading (Phase 17). */
 export async function setWorkingTitle(id: string, on: boolean): Promise<void> {
-  const now = clock.now();
-  await db.transaction('rw', db.items, db.projects, async () => {
-    const item = await db.items.get(id);
-    if (!item) return;
-    await db.items
-      .where('id')
-      .equals(id)
-      .modify((row) => {
-        if (on) row.workingTitle = true;
-        else delete row.workingTitle;
-        row.updatedAt = now;
-      });
-    await touchProject(item.projectId, now);
+  await changeItem(id, (row) => {
+    if (on) row.workingTitle = true;
+    else delete row.workingTitle;
   });
 }
 
@@ -110,37 +107,17 @@ export function parseTarget(value: string): number | null {
 export async function setItemTarget(id: string, target: number | null): Promise<void> {
   if (target !== null && (!Number.isInteger(target) || target < 1 || target > MAX_ITEM_TARGET))
     throw new RangeError(`Type a target from 1 to ${MAX_ITEM_TARGET.toLocaleString()} words.`);
-  const now = clock.now();
-  await db.transaction('rw', db.items, db.projects, async () => {
-    const item = await db.items.get(id);
-    if (!item) return;
-    await db.items
-      .where('id')
-      .equals(id)
-      .modify((row) => {
-        if (target === null) delete row.target;
-        else row.target = target;
-        row.updatedAt = now;
-      });
-    await touchProject(item.projectId, now);
+  await changeItem(id, (row) => {
+    if (target === null) delete row.target;
+    else row.target = target;
   });
 }
 
 /** Gives a scene its story date (F67), or takes the date off with null. */
 export async function setStoryDate(id: string, date: string | null): Promise<void> {
-  const now = clock.now();
-  await db.transaction('rw', db.items, db.projects, async () => {
-    const item = await db.items.get(id);
-    if (!item) return;
-    await db.items
-      .where('id')
-      .equals(id)
-      .modify((row) => {
-        if (date === null) delete row.storyDate;
-        else row.storyDate = date;
-        row.updatedAt = now;
-      });
-    await touchProject(item.projectId, now);
+  await changeItem(id, (row) => {
+    if (date === null) delete row.storyDate;
+    else row.storyDate = date;
   });
 }
 

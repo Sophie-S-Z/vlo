@@ -76,7 +76,6 @@ The thesaurus file (src/features/thesaurus/thesaurus.json) comes from Open Engli
 | @tiptap/react | 3.32.2 | MIT | runtime |
 | @tiptap/starter-kit | 3.32.2 | MIT | runtime |
 | @tiptap/y-tiptap | 3.0.12 | MIT | runtime |
-| @types/markdown-it | 14.2.0 | MIT | build and test |
 | @types/node | 22.20.5 | MIT | build and test |
 | @types/react | 19.3.0 | MIT | build and test |
 | @types/react-dom | 19.3.0 | MIT | build and test |

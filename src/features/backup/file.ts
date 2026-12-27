@@ -97,7 +97,7 @@ import type {
  * The reader trusts nothing in the file: it checks each row and each update before Vlo stores them.
  */
 
-export const BACKUP_FORMAT = 'vlo-backup';
+const BACKUP_FORMAT = 'vlo-backup';
 /** Raise it when the file layout changes in a way that an older build cannot read. */
 export const BACKUP_VERSION = 17;
 export const BACKUP_EXTENSION = '.vlo.zip';
