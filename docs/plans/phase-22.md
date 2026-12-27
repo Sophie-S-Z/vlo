@@ -4,7 +4,7 @@
 > superpowers:executing-plans to implement this plan task by task. Steps use checkbox (`- [ ]`) syntax for
 > tracking.
 
-**Goal:** A choice of five pixel buddies that the writer names, in an always-on-top window with the main
+**Goal:** A choice of six pixel buddies that the writer names, in an always-on-top window with the main
 Vlo features, and a Chrome extension that counts the words of the writer's writing pages for that buddy.
 
 **Architecture:** Vlo runs the buddy (way A of the design). A new lazy route `/buddy` renders the panel,
@@ -20,12 +20,15 @@ game loop (design 8.7), gets its own plan after the owner tries Part 1.
 
 ## Global constraints
 
+- This session pushes to one branch, so the four pull requests of this plan go into pull request #107 as
+  four groups of commits.
 - AGENTS.md section 8 holds for every task. Only `src/lib/net.ts` makes requests. The extension makes none.
 - No new package. Ask the owner before any store upload.
 - Initial JavaScript stays under 250 KB gzip. `/buddy`, the editor buddy and the Assistant load lazily.
 - Pen mode sends nothing and loads no AI code, with the buddy open too.
 - No buddy has a name from Vlo. The name field starts empty. A name is 1 to 24 characters after a trim.
-- Five buddies: `poet`, `student`, `diarist`, `cat`, `robot`. The three people take four skin tones (0 to 3).
+- Six buddies: `poet`, `student`, `diarist`, `cat`, `robot`, `author`. The four people take four skin tones
+  (0 to 3).
 - Sprites are 32 by 32 pixels. Zoom is 75% to 200% in steps of 25%. Hit targets are at least 44 by 44.
 - Sleep after 60,000 ms with no key. One nudge bubble after 600,000 ms of sleep.
 - The live region speaks at 25%, 50%, 75% and 100% of the goal, at a sprint end, and never for each word.
@@ -61,7 +64,7 @@ game loop (design 8.7), gets its own plan after the owner tries Part 1.
 
 **Interfaces:**
 - Produces:
-  - `type BuddyId = 'poet' | 'student' | 'diarist' | 'cat' | 'robot'`
+  - `type BuddyId = 'poet' | 'student' | 'diarist' | 'cat' | 'robot' | 'author'`
   - `type Mood = 'idle' | 'typing' | 'sleeping' | 'cheer'`
   - `interface Buddy { id: BuddyId; label: string; tones: number; palette(tone: number): readonly string[]; frames: Record<Mood, readonly (readonly string[])[]> }`.
     A frame is 32 strings of 32 characters. `.` is clear, and `0` to `9` index the palette.
@@ -76,8 +79,8 @@ game loop (design 8.7), gets its own plan after the owner tries Part 1.
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
-test('five buddies, each frame 32 by 32 in its palette', () => {
-  expect(BUDDIES.map((b) => b.id)).toEqual(['poet', 'student', 'diarist', 'cat', 'robot']);
+test('six buddies, each frame 32 by 32 in its palette', () => {
+  expect(BUDDIES.map((b) => b.id)).toEqual(['poet', 'student', 'diarist', 'cat', 'robot', 'author']);
   for (const b of BUDDIES)
     for (let tone = 0; tone < b.tones; tone++)
       for (const frames of Object.values(b.frames))
@@ -90,7 +93,7 @@ test('five buddies, each frame 32 by 32 in its palette', () => {
         }
 });
 test('people take four tones, the cat and the robot one', () => {
-  expect(BUDDIES.map((b) => b.tones)).toEqual([4, 4, 4, 1, 1]);
+  expect(BUDDIES.map((b) => b.tones)).toEqual([4, 4, 4, 1, 1, 4]);
 });
 test('damaged settings give the defaults, with no buddy and no name', () => {
   expect(cleanBuddySettings('x')).toMatchObject({ buddy: null, name: '', zoom: 100, size: 'expanded', showInEditor: true });
@@ -110,9 +113,9 @@ test('zoom steps stay from 75 to 200', () => {
 
 - [ ] **Step 2: Run `npx vitest run tests/unit/buddy-data.test.ts`.** Expected: FAIL, the modules do not exist.
 - [ ] **Step 3: Implement the two files.** `buddyStore` uses `localStore` from `src/app/localStore.ts`. A zoom
-  off the grid rounds to the nearest step. Draw the five buddies of design 8.1 as original art.
+  off the grid rounds to the nearest step. Draw the six buddies of design 8.1 as original art.
 - [ ] **Step 4: Run the test again.** Expected: PASS.
-- [ ] **Step 5: Commit** `Add the five buddies and their settings`.
+- [ ] **Step 5: Commit** `Add the six buddies and their settings`.
 
 ### Task 2: The key rule, the mood and the sprite
 
@@ -165,7 +168,7 @@ test('zoom steps stay from 75 to 200', () => {
   steps. Done saves `buddy`, `tone` and `name` with `setBuddySettings`.
 
 - [ ] **Step 1: Write the failing browser test** `first meeting: pick a buddy, then name it`: open `/buddy`;
-  expect the heading "Meet your writing buddy"; expect five radio buttons in a radio group; ArrowRight moves
+  expect the heading "Meet your writing buddy"; expect six radio buttons in a radio group; ArrowRight moves
   the choice; pick "The poet"; pick the third skin tone; Next; expect the name field to be empty and "Done"
   to be off; type "Juniper"; Done; expect the label "Juniper is waiting". A second test, `not now`:
   "Not now" closes the dialog and the page shows "Meet your buddy". Axe finds no violations in the dialog.

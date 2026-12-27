@@ -19,7 +19,7 @@ that game.
 
 ## 2. Goals
 
-- A choice of five pixel buddies that the writer names. The buddy types when the writer types, in Vlo
+- A choice of six pixel buddies that the writer names. The buddy types when the writer types, in Vlo
   and on the writer's writing pages, and sleeps when the writer stops.
 - A buddy window that stays on top of other windows in Chrome, Edge, Brave and Arc. Compact and expanded
   sizes, zoom in and zoom out.
@@ -88,20 +88,23 @@ The owner approved the design on 2026-12-27 and made three changes:
 6. Words from other sites count only when they are creative writing or essay writing. Words in Vlo
    count as before.
 7. Vlo does not name the buddy. At the first meeting, the writer names it.
-8. The writer picks one of 3 to 5 buddies, each with its own colors and features.
+8. The writer picks one of 3 to 5 buddies, each with its own colors and features. On 2026-12-27 the
+   owner added an author as a sixth buddy and approved the plan.
 
 ## 8. Design
 
 ### 8.1 The buddy
 
-- Five original pixel buddies. Each sits at a desk and writes. Each has its own colors, features and
+- Six original pixel buddies. Each sits at a desk and writes. Each has its own colors, features and
   writing tool:
   - The poet: round glasses, a beret, a rust scarf and a typewriter.
   - The student: long hair, headphones, a green sweater and a laptop.
   - The diarist: curly hair, a yellow raincoat, a notebook and a pen.
   - The cat: a grey cat in a striped sweater, at a small typewriter.
   - The robot: a small teal robot with one antenna, at a keyboard.
-- The three people each come in four skin tones, by a palette swap (builder's call, marked for the
+  - The author: grey hair in a bun, a plum cardigan, a fountain pen and a stack of pages (the owner's
+    addition of 2026-12-27).
+- The four people each come in four skin tones, by a palette swap (builder's call, marked for the
   owner). The cat and the robot have one palette each.
 - Vlo gives no buddy a name. The writer names the buddy at the first meeting (8.2a), and can change the
   buddy and the name later in the buddy's settings.
@@ -120,7 +123,7 @@ The owner approved the design on 2026-12-27 and made three changes:
 
 - The first time that the writer opens the buddy (the `/buddy` page, the extension's "Open the buddy" or
   the editor's corner), Vlo shows "Meet your writing buddy" before anything else.
-- Step 1: the five buddies in a row, each animated (a still frame with reduced motion) and with a label
+- Step 1: the six buddies in a row, each animated (a still frame with reduced motion) and with a label
   ("The poet, with a beret and a typewriter"). Arrow keys move between them. For a person, four skin tone
   buttons show under the row.
 - Step 2: "What is your buddy's name?" A text field with no name in it, 1 to 24 characters. "Done" stays
@@ -259,7 +262,7 @@ Part 2 starts after the owner tries Part 1. The numbers here are starting values
 - A finished book gives coins: the book's base reward times the Craft skill. A new book starts only when
   the writer picks one, so the reward phase has a clear start and end.
 - Shop: about 8 outfits and 6 places (the desk, a café, a library, a train, a garden, a lighthouse). A
-  locked item shows its shape and its price. Each item is pixel art in code. An outfit fits all five
+  locked item shows its shape and its price. Each item is pixel art in code. An outfit fits all six
   buddies, as one overlay for each buddy.
 - Skills: Craft (more coins for each book) and Reputation (opens longer books). Each level costs more.
 - Mail: after a finished book, a letter arrives at a 40% chance, from a cast of about 8 original
@@ -279,13 +282,13 @@ Part 2 starts after the owner tries Part 1. The numbers here are starting values
 
 ## 9. Delivery
 
-| Pull request | Content                                                                                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1            | The five buddies and their states, the first meeting, `/buddy`, the always-on-top window, the controls, accessibility, the Today, Note and Sprint panels. |
-| 2            | The Ideas panel (prompts and the AI brainstorm) and Dictation.                                                                                            |
-| 3            | The extension (Chrome build), `elsewhereByDay`, the privacy entry, the popup.                                                                             |
-| 4            | The buddy in the editor, the Safari guide, the ADR.                                                                                                       |
-| 5 and later  | Part 2, the game loop.                                                                                                                                    |
+| Pull request | Content                                                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1            | The six buddies and their states, the first meeting, `/buddy`, the always-on-top window, the controls, accessibility, the Today, Note and Sprint panels. |
+| 2            | The Ideas panel (prompts and the AI brainstorm) and Dictation.                                                                                           |
+| 3            | The extension (Chrome build), `elsewhereByDay`, the privacy entry, the popup.                                                                            |
+| 4            | The buddy in the editor, the Safari guide, the ADR.                                                                                                      |
+| 5 and later  | Part 2, the game loop.                                                                                                                                   |
 
 No migration. No new package. The owner publishes to the Chrome Web Store (a one-time fee of $5) and the
 App Store. Ask before each.
