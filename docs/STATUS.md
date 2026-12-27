@@ -4,6 +4,18 @@ Last update: 2026-12-27
 
 ## Done
 
+- The buddy moves, resizes, opens and closes, and it shows more (2026-12-27, ADR 0026):
+  - Drag the small buddy to any place, and pull its corner to resize it, in the editor and on writing pages. The
+    arrow keys do the same. One click opens the full buddy over the text. Close or Escape goes back to the text.
+  - The page `/buddy` has a Close button. In the extension, a click opens the buddy in its own small window.
+  - The full buddy shows the words and characters of today and of the project, and a progress bar with the words
+    that remain in its work.
+  - Prices went down (10 to 100 coins). The shop has 6 new rooms and 6 new outfits, 12 of each.
+  - 19 fixes from a search for faults in the buddy and the extension. The larger ones: a sprint stopped when its
+    window closed. The counts stopped when the newest of two buddy pages closed, when the page opened before
+    "Agree and start", and after an update of the extension. A page with an open dialog box held up the worker.
+  - The extension is 1.1.0. Its manifest names Vlo's site as a host permission. Help version 41, privacy version 28.
+    No migration, no new package.
 - The buddy no longer goes blank, and each writer meets one (2026-12-27, ADR 0025):
   - Fix: the pictures of the buddy, the rooms and the outfits went blank with a sad face. Chrome keeps a canvas on
     the graphics card, and each restart of its graphics process, such as after sleep, empties it. A still picture
@@ -447,6 +459,10 @@ Last update: 2026-12-27
 
 ## Open
 
+- Buddy: a new buddy takes over the words of the work in progress. When that work was long, the new buddy can finish
+  several short works at once, and each one pays its coins. This is a product choice for the owner.
+- Buddy: when the browser stops in the few milliseconds between two saves of the extension, the last batch of words
+  can get lost. The next batch counts as usual.
 - The Vlo buddy extension waits for the owner to submit it to the Chrome Web Store, and to decide on the Mac App
   Store (the Apple Developer Program). `docs/extension-setup.md`, part 4, has the steps. By hand: Google Docs in
   Chrome, and the Safari build on the MacBook Air.

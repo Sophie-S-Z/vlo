@@ -35,11 +35,17 @@ const test = base.extend<{ context: BrowserContext; worker: Worker }>({
   context: async ({}, use) => {
     execFileSync('node', ['scripts/build-extension.mjs', '--dev'], { stdio: 'ignore' });
     const file = `${dist}/manifest.json`;
-    const manifest = JSON.parse(readFileSync(file, 'utf8')) as object;
-    writeFileSync(file, JSON.stringify({ ...manifest, host_permissions: ['https://writing.example/*'] }));
+    const manifest = JSON.parse(readFileSync(file, 'utf8')) as { host_permissions: string[] };
+    manifest.host_permissions.push('https://writing.example/*');
+    writeFileSync(file, JSON.stringify(manifest));
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
-      args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
+      args: [
+        `--disable-extensions-except=${dist}`,
+        `--load-extension=${dist}`,
+        // The extension opens Vlo's own site. A test never reaches it.
+        '--host-resolver-rules=MAP *.vercel.app ~NOTFOUND',
+      ],
     });
     await use(context);
     await context.close();
@@ -155,7 +161,8 @@ test('nothing counts before the writer agrees, and then only marked pages count'
   await expect(other.locator('vlo-buddy')).toHaveCount(0);
 
   await menu.reload();
-  await expect(menu.locator('#today')).toHaveText('6');
+  // The characters of the password and of the page that lost its mark do not count.
+  await expect(menu.locator('#today')).toHaveText('6 words, 29 characters today');
   // The buddy of the Vlo page also shows in the menu, with its name.
   await expect(menu.getByRole('img', { name: 'Bolt, your writing buddy' })).toBeVisible();
   expect(await seriousIssues(menu)).toEqual([]);
@@ -179,7 +186,7 @@ test('the menu asks for the site again, moves the buddy and shows the words that
         globalThis as unknown as { chrome: { storage: { local: { set: (v: object) => Promise<void> } } } }
       ).chrome.storage.local.set({
         marks,
-        look: { name: 'Bolt', buddy: 'kitten', room: 'study', outfit: null, books: 0 },
+        look: { name: 'Bolt', buddy: 'kitten', room: 'study', outfit: null, books: 0, share: 0.42 },
       }),
     { [OTHER]: 'creative' },
   );
@@ -195,7 +202,8 @@ test('the menu asks for the site again, moves the buddy and shows the words that
   const menu = await openMenu(context, worker, ESSAY);
   await menu.getByRole('button', { name: 'Creative writing' }).click();
   const buddy = essay.locator('vlo-buddy');
-  await expect(buddy).toHaveCSS('right', '16px');
+  const { width } = await essay.evaluate(() => ({ width: document.documentElement.clientWidth }));
+  await expect(buddy).toHaveCSS('left', `${String(width - 16 - 120)}px`);
   await menu.getByRole('button', { name: 'Left corner' }).click();
   await expect(buddy).toHaveCSS('left', '16px');
   await essay.getByRole('textbox', { name: 'Essay' }).pressSequentially('one two ');
@@ -207,4 +215,141 @@ test('the menu asks for the site again, moves the buddy and shows the words that
   }).toPass();
   await menu.getByRole('button', { name: 'Hidden' }).click();
   await expect(buddy).toHaveCount(0);
+});
+
+test('the writer drags, resizes, opens and hides the buddy on a writing page', async ({
+  context,
+  worker,
+}) => {
+  await context.route(/https:\/\/writing\.example\//, (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: PAGE }),
+  );
+  await context.route(/https:\/\/vlo-eight\.vercel\.app\//, (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Vlo buddy</title>' }),
+  );
+  await (await welcomePage(context)).getByRole('button', { name: 'Agree and start' }).click();
+  await worker.evaluate(() =>
+    (
+      globalThis as unknown as { chrome: { storage: { local: { set: (v: object) => Promise<void> } } } }
+    ).chrome.storage.local.set({
+      look: { name: 'Bolt', buddy: 'kitten', room: 'reef', outfit: 'frog', books: 2, share: 0.42 },
+    }),
+  );
+  const menu = await openMenu(context, worker, ESSAY);
+  await expect(menu.getByRole('progressbar', { name: 'The work of Bolt: 42%' })).toBeVisible();
+
+  const essay = await context.newPage();
+  await essay.goto(ESSAY);
+  await menu.getByRole('button', { name: 'Essay', exact: true }).click();
+  await essay.bringToFront();
+  const text = essay.getByRole('textbox', { name: 'Essay' });
+  await text.click();
+  const buddy = essay.locator('vlo-buddy');
+  const box = async () => {
+    const at = await buddy.boundingBox();
+    if (!at) throw new Error('The buddy is not on the page.');
+    return at;
+  };
+  const drag = async (x: number, y: number, dx: number, dy: number) => {
+    await essay.mouse.move(x, y);
+    await essay.mouse.down();
+    await essay.mouse.move(x + dx, y + dy, { steps: 4 });
+    await essay.mouse.up();
+  };
+  await expect(buddy).toBeVisible();
+  const start = await box();
+  await drag(start.x + 60, start.y + 60, -400, -300);
+  const moved = await box();
+  expect(moved).toEqual({ ...start, x: start.x - 400, y: start.y - 300 });
+  // The end of a move opens nothing, and the text keeps the focus.
+  await expect(text).toBeFocused();
+  await expect(buddy).toHaveCSS('left', `${String(moved.x)}px`);
+
+  // The grip is in the corner that looks at the middle of the window.
+  const { w, h } = await essay.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+  const right = moved.x + 60 < w / 2;
+  const down = moved.y + 60 < h / 2;
+  const grip = { x: moved.x + (right ? 112 : 8), y: moved.y + (down ? 112 : 8) };
+  await drag(grip.x, grip.y, right ? 80 : -80, down ? 80 : -80);
+  expect(await box()).toMatchObject({ width: 200, height: 200 });
+
+  // The place and the size stay on the next writing page.
+  const last = await box();
+  await essay.reload();
+  await expect.poll(() => box().catch(() => null)).toEqual(last);
+
+  // One click opens the buddy in a window of its own. A second click brings that window back.
+  const opened = context.waitForEvent('page');
+  await essay.mouse.click(last.x + 100, last.y + 100);
+  const full = await opened;
+  await expect(full).toHaveURL('https://vlo-eight.vercel.app/buddy?window=1');
+
+  // The button in the corner hides the buddy, and the menu shows it again.
+  await essay.bringToFront();
+  const outer = last.x + 100 > w / 2 ? last.x + 200 - 16 : last.x + 16;
+  await essay.mouse.click(outer, last.y + 16);
+  await expect(buddy).toHaveCount(0);
+  await menu.reload();
+  await expect(menu.getByRole('button', { name: 'Hidden' })).toHaveAttribute('aria-pressed', 'true');
+  await menu.getByRole('button', { name: 'Right corner' }).click();
+  await expect(buddy).toBeVisible();
+  expect(await box()).toMatchObject({ width: 200, x: w - 16 - 200, y: h - 16 - 200 });
+});
+
+test('the counts reach a buddy page that opened before the yes, and the last one that stays open', async ({
+  context,
+  worker,
+}) => {
+  test.slow();
+  await context.route(/https:\/\/writing\.example\//, (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: PAGE }),
+  );
+  const vlo = context.pages()[0] ?? (await context.newPage());
+  await skipOnboarding(vlo);
+  await vlo.getByRole('button', { name: 'New project' }).click();
+  await vlo
+    .getByRole('dialog', { name: 'New project' })
+    .getByRole('button', { name: 'Create project' })
+    .click();
+  await expect(vlo.getByRole('heading', { level: 2, name: 'Scene 1' })).toBeVisible();
+  await vlo.evaluate(() => {
+    localStorage.setItem('vlo:buddy', JSON.stringify({ buddy: 'kitten', name: 'Bolt' }));
+  });
+  await vlo.goto('/buddy');
+  const today = vlo.getByRole('row', { name: /^Today / });
+  await expect(today).toHaveAccessibleName('Today 0 0');
+
+  // The yes comes after the buddy page opened.
+  await (await welcomePage(context)).getByRole('button', { name: 'Agree and start' }).click();
+  const menu = await openMenu(context, worker, ESSAY);
+  await expect(menu.getByRole('heading', { name: 'Bolt' })).toBeVisible();
+  const essay = await context.newPage();
+  await essay.goto(ESSAY);
+  await menu.getByRole('button', { name: 'Essay', exact: true }).click();
+  await expect(essay.locator('vlo-buddy')).toHaveCount(1);
+  const type = (words: string) => essay.getByRole('textbox', { name: 'Essay' }).pressSequentially(words);
+  await type("It's one ");
+  await expect(today).toHaveAccessibleName('Today 2 9', { timeout: 15_000 });
+
+  // A second buddy page takes the counts. When it goes to another page of Vlo, the first one gets them again.
+  const second = await context.newPage();
+  await second.goto(vlo.url());
+  await expect(second.getByRole('row', { name: 'Today 2 9' })).toBeVisible();
+  await second.getByRole('button', { name: 'Close' }).click();
+  await expect(second.getByRole('heading', { level: 1, name: 'Library' })).toBeVisible();
+  await essay.bringToFront();
+  await type('two ');
+  await expect(today).toHaveAccessibleName('Today 3 13', { timeout: 15_000 });
+
+  // A page with an open dialog box answers nothing, and the menu still works.
+  const stuck = await context.newPage();
+  await stuck.goto(ESSAY);
+  const dialog = stuck.waitForEvent('dialog');
+  void stuck.evaluate(() => {
+    alert('Wait');
+  });
+  const box = await dialog;
+  await menu.getByRole('button', { name: 'Left corner' }).click();
+  await expect(menu.getByRole('button', { name: 'Left corner' })).toHaveAttribute('aria-pressed', 'true');
+  await box.accept();
 });
