@@ -4,6 +4,11 @@ Last update: 2026-11-29
 
 ## Done
 
+- Package fixes for the CI audit step (2026-12-27). Vite goes from 8.3.5 to 8.4.6 (critical advisory
+  GHSA-p4f5-76q4-ffq7). `npm audit fix` moves cross-spawn to 7.1.2, parse5 to 8.1.1, semver to 6.3.2 and
+  terser to 5.51.4. `npm audit --audit-level=high` passes again. Ten moderate advisories stay: they need
+  typescript-eslint 8.77.0, or a vite-plugin-pwa downgrade to 1.1.0.
+
 - Phase 20: faster to start, easier to come back to (2026-11-29, `docs/plans/phase-20.md`, ADR 0019), from
   the owner's four briefs (UX, visual design, motion, speed):
   - The Library shows **Continue writing** as its main button when the writer has a recent item. It opens
