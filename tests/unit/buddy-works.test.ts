@@ -104,9 +104,18 @@ describe('the shop', () => {
 
   it('sells an item one time, keeps its price and puts it on', () => {
     const bought = buy(rich, 'glasses', at);
-    expect(bought).toMatchObject({ outfit: 'glasses', paid: { glasses: 60 }, lookAt: at });
-    expect(coinsOf(bought)).toBe(40);
+    expect(bought).toMatchObject({ outfit: 'glasses', paid: { glasses: 15 }, lookAt: at });
+    expect(coinsOf(bought)).toBe(85);
     expect(buy(bought, 'glasses', at)).toBe(bought);
+  });
+
+  it('gives each writer something to buy, and something for free, after the first short work', () => {
+    const first = go(fresh, 300);
+    const has = (test: (item: (typeof ITEMS)[number]) => boolean) => ITEMS.filter(test).length;
+    expect(has((item) => 'price' in item && item.price <= coinsOf(first))).toBeGreaterThanOrEqual(3);
+    expect(has((item) => 'works' in item && item.works === 1)).toBe(1);
+    // No price is higher than what the first few works give.
+    for (const item of ITEMS) if ('price' in item) expect(item.price, item.id).toBeLessThanOrEqual(100);
   });
 
   it('refuses an item that costs too much, or that only finished works open', () => {
@@ -128,7 +137,7 @@ describe('the shop', () => {
   });
 
   it('never shows fewer than 0 coins', () => {
-    expect(coinsOf({ ...fresh, earned: { gift: 10 }, paid: { glasses: 60 } })).toBe(0);
+    expect(coinsOf({ ...fresh, earned: { gift: 10 }, paid: { glasses: 15 } })).toBe(0);
   });
 
   it('gives each item one way to get it', () => {
@@ -149,7 +158,7 @@ describe('the stored works', () => {
         works: [{ buddy: 'dragon', piece: 0, words: 1, on: 'x' }, null],
         seen: 9,
         earned: { gift: 7, bad: -1, worse: 'x' },
-        paid: { glasses: 60, boat: 9, beret: 'x' },
+        paid: { glasses: 15, boat: 9, beret: 'x' },
         room: 'moon',
         outfit: 'glasses',
         lookAt: -4,
@@ -158,7 +167,7 @@ describe('the stored works', () => {
       ...fresh,
       counted: { '2026-12-27': 5 },
       earned: { gift: 7 },
-      paid: { glasses: 60 },
+      paid: { glasses: 15 },
       outfit: 'glasses',
     });
     // An outfit or a room that the writer does not have comes off.
@@ -167,7 +176,7 @@ describe('the stored works', () => {
 
   it('keeps the coins and the items of a store from before Phase 23', () => {
     const old = cleanCareer({ coins: 75, owned: ['glasses', 'boat'], outfit: 'glasses', works: [] });
-    expect(old).toMatchObject({ earned: { before: 135 }, paid: { glasses: 60 }, outfit: 'glasses' });
+    expect(old).toMatchObject({ earned: { before: 90 }, paid: { glasses: 15 }, outfit: 'glasses' });
     expect(coinsOf(old)).toBe(75);
     expect(cleanCareer({ coins: 'many', owned: [] }).earned).toEqual({});
   });

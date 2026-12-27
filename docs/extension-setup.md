@@ -25,7 +25,7 @@ To try it with a Vlo on this computer (`npm run preview`), build with `npm run e
 2. Turn on Developer mode.
 3. Choose Load unpacked, and select the `dist-extension` folder.
 4. The welcome page opens. Read it, and choose Agree and start.
-5. Choose Open the buddy, and meet your buddy. Keep this tab open. Then pin "Vlo buddy" to the toolbar.
+5. Choose Open the buddy, and meet your buddy. Keep this window or tab open. Then pin "Vlo buddy" to the toolbar.
 6. Open a page that you write on, such as a Google Doc. Choose the Vlo buddy button, then Essay or Creative
    writing. Chrome asks for access to the site. Choose Allow.
 7. Type a few words. After about 2 seconds, the buddy page shows them under "On writing pages".
@@ -84,7 +84,7 @@ Each store step costs money or makes the extension public, so do it only when yo
 ### Chrome Web Store, step by step
 
 Before you start: merge the pull request of this version, and open https://vlo-eight.vercel.app/privacy. It must
-show version 27 or later, because the store's reviewer reads it.
+show version 29 or later, because the store's reviewer reads it.
 
 1. Choose the Google account that will own the extension. You cannot change its email address later.
 2. Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/two-step-verification) for that
@@ -114,6 +114,7 @@ the Privacy tab.
 ## 5. Check by hand after each change
 
 - Google Docs in Chrome: mark a document, type, and see the count on the buddy page.
+- Drag the buddy, pull its corner, reload the page, and see it in the same place. Click it, then choose Close.
 - A page with no mark counts nothing, and a password field never counts.
 - Remove the last page of a site. Then `chrome://extensions`, Details, no longer lists the site.
 - Pause counting stops the count.

@@ -42,7 +42,7 @@ test('a new writer names a buddy, and it sits in the corner of the first page', 
   await page.keyboard.type('Waddle');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('textbox', { name: 'Scene 1' })).toBeFocused();
-  await expect(page.getByRole('link', { name: /^Waddle, your writing buddy/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Waddle, your writing buddy/ })).toBeVisible();
 });
 
 test('a writer with projects and no buddy meets one before the Library, once', async ({ page }) => {

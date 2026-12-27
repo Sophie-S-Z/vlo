@@ -2,20 +2,20 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Maximize2, Minimize2, Minus, Plus } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { endSession, projectTotals, startSession } from '@/features/focus/sessions';
 import { dayKey } from '@/features/progress/streaks';
-import { db, type Project } from '@/lib/db';
+import type { Project } from '@/lib/db';
 import { Button } from '@/ui/button';
 import { cn } from '@/ui/cn';
 import { Segmented } from '@/ui/segmented';
 import { BuddySprite } from './BuddySprite';
-import { milestone, todayOf, wordsSince } from './home';
+import { milestone, todayOf, writtenIn, type Today } from './home';
 import { IdeasPanel } from './IdeasPanel';
 import { MeetBuddy } from './MeetBuddy';
 import { CHEER_MS, moodAt, showNudge } from './mood';
 import { NotePanel } from './NotePanel';
 import { setBuddySettings, stepZoom, type BuddyPanelId, type BuddySettings } from './settings';
-import { SPRINT_MINUTES, SprintPanel, type Sprint, type SprintMinutes } from './SprintPanel';
+import { endSprint, SPRINT_MINUTES, sprintWords, startSprint, useSprint, type SprintMinutes } from './sprint';
+import { SprintPanel } from './SprintPanel';
 import { ProgressLine, TodayPanel } from './TodayPanel';
 import { useNow } from './useTypingPulse';
 import { ITEMS } from './items';
@@ -30,6 +30,53 @@ const TABS: { value: BuddyPanelId; label: string }[] = [
   { value: 'works', label: 'Works' },
 ];
 const number = new Intl.NumberFormat('en');
+/** The panel shows the result of the last sprint for this long. */
+const SPRINT_NEWS_MS = 3_600_000;
+
+/** What the writer wrote so far: today, in Vlo and on writing pages, and in the whole project. */
+function Written({
+  today,
+  title,
+  all,
+}: {
+  today: Today;
+  title: string;
+  all: { words: number; chars: number };
+}) {
+  const cell = 'py-1.5 pl-3 text-right tabular-nums';
+  return (
+    <table className="w-full table-fixed border-y border-rule text-sm">
+      <caption className="sr-only">What you wrote so far</caption>
+      <thead className="text-muted">
+        <tr>
+          <td />
+          <th scope="col" className={cn(cell, 'font-normal')}>
+            Words
+          </th>
+          <th scope="col" className={cn(cell, 'font-normal')}>
+            Characters
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr className="font-display text-xl">
+          <th scope="row" className="text-left font-sans text-sm font-medium">
+            Today
+          </th>
+          <td className={cell}>{number.format(today.words)}</td>
+          <td className={cell}>{number.format(today.chars)}</td>
+        </tr>
+        <tr>
+          <th scope="row" className="truncate text-left font-medium" title={title}>
+            {title}
+          </th>
+          <td className={cell}>{number.format(all.words)}</td>
+          <td className={cell}>{number.format(all.chars)}</td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
 
 function IconButton({
   label,
@@ -70,21 +117,22 @@ export function BuddyPanel({
   host: Window;
   floating: boolean;
   lastKeyAt: number;
-  onSize: (size: BuddySettings['size']) => void;
+  /** Changes the size of the buddy window. Without it, the panel always shows all of the buddy. */
+  onSize?: (size: BuddySettings['size']) => void;
   onFleshOut: (project: Project, topic: string) => void;
 }) {
   const id = useId();
   const now = useNow(500);
   const home = data?.home ?? null;
-  const total = useLiveQuery(async () => (home ? (await projectTotals(home.id)).words : 0), [home?.id]) ?? 0;
+  const written = useLiveQuery(async () => (home ? writtenIn(home.id) : undefined), [home?.id]);
   const [meeting, setMeeting] = useState(settings.buddy === null);
   const [note, setNote] = useState('');
-  const [sprint, setSprint] = useState<Sprint | null>(null);
+  const { running: sprint, last: lastSprint } = useSprint();
   const [minutes, setMinutes] = useState<SprintMinutes>(SPRINT_MINUTES[1]);
-  const [lastSprint, setLastSprint] = useState('');
+  const [knownSprint, setKnownSprint] = useState(lastSprint?.id);
   const [cheerUntil, setCheerUntil] = useState(0);
   const [announce, setAnnounce] = useState('');
-  const today = home ? todayOf(home, total, dayKey(now)) : null;
+  const today = home ? todayOf(home, written?.words ?? 0, dayKey(now)) : null;
   const [seen, setSeen] = useState<{ home: string | null; words: number | null } | null>(null);
   const [starting, setStarting] = useState(false);
 
@@ -118,29 +166,17 @@ export function BuddyPanel({
     (item) => 'works' in item && item.works > career.seen && item.works <= finished,
   ).map((item) => item.label);
 
-  const sprintWords = (sprint: Sprint, project: Project) =>
-    wordsSince(sprint.startVlo, project.settings.wordsByDay ?? {}) +
-    wordsSince(sprint.startElsewhere, project.settings.elsewhereByDay ?? {});
-
-  const endSprint = async (done: Sprint) => {
-    setSprint(null);
-    const project = await db.projects.get(done.projectId);
-    const wordsDone = project ? sprintWords(done, project) : 0;
-    await endSession(done.sessionId, wordsDone, 0);
-    const text = `You wrote ${number.format(wordsDone)} ${wordsDone === 1 ? 'word' : 'words'} in the sprint.`;
-    setLastSprint(text);
-    setAnnounce(text);
-    setCheerUntil(Date.now() + CHEER_MS);
-  };
-
-  // The sprint ends at its time, also when the writer looks at another panel.
-  useEffect(() => {
-    if (!sprint) return;
-    const timer = setTimeout(() => void endSprint(sprint), Math.max(0, sprint.endsAt - Date.now()));
-    return () => {
-      clearTimeout(timer);
-    };
-  });
+  const sprintText = lastSprint
+    ? `You wrote ${number.format(lastSprint.words)} ${lastSprint.words === 1 ? 'word' : 'words'} in the sprint.`
+    : '';
+  if (knownSprint !== lastSprint?.id) {
+    setKnownSprint(lastSprint?.id);
+    if (lastSprint) {
+      setAnnounce(sprintText);
+      setCheerUntil(now + CHEER_MS);
+    }
+  }
+  const sprintProject = sprint && data?.projects.find((project) => project.id === sprint.projectId);
 
   // Zoom keys in the buddy window. In the tab, the browser's own zoom keys stay as they are.
   useEffect(() => {
@@ -161,7 +197,7 @@ export function BuddyPanel({
 
   const { buddy } = settings;
   const mood = moodAt({ lastKeyAt, now, cheerUntil });
-  const compact = settings.size === 'compact';
+  const compact = onSize !== undefined && settings.size === 'compact';
   const zoomStyle = { zoom: settings.zoom / 100 };
 
   if (meeting || !buddy) {
@@ -198,13 +234,9 @@ export function BuddyPanel({
   const scene = sceneOf(career, buddy);
   const piece = finishedBy(career, buddy);
   const target = targetOf(piece);
-  const countLine = today
-    ? today.goal
-      ? `${number.format(today.words)} of ${number.format(today.goal)} words today`
-      : `${number.format(today.words)} ${today.words === 1 ? 'word' : 'words'} today`
-    : '';
+  const left = target - career.words;
 
-  const sizeButton = (
+  const sizeButton = onSize && (
     <IconButton
       label={compact ? 'Show all of the buddy' : 'Make the buddy small'}
       onClick={() => {
@@ -227,7 +259,7 @@ export function BuddyPanel({
         {announce}
       </p>
       <header className={cn('flex gap-4', compact ? 'items-center' : 'flex-col items-center text-center')}>
-        <div className="relative shrink-0">
+        <div className={cn('relative shrink-0', !compact && 'w-full')}>
           {!settings.hidden && (
             <BuddySprite
               scene={scene}
@@ -236,6 +268,7 @@ export function BuddyPanel({
               view={compact ? 'desk' : 'room'}
               scale={compact ? 3 : 4}
               showWord={!compact}
+              fill={!compact && (floating || !onSize)}
             />
           )}
           {showNudge(lastKeyAt, now) && !compact && (
@@ -246,15 +279,37 @@ export function BuddyPanel({
         </div>
         <div className={cn('grid min-w-0 gap-1.5', compact ? 'flex-1' : 'w-full')}>
           <h1 className="truncate font-display text-xl font-semibold">{settings.name}</h1>
-          <p className="text-sm tabular-nums">
-            {!compact && `Writing ${pieceOf(buddy, piece).form}: `}
-            {number.format(Math.min(career.words, target))} of {number.format(target)} words
+          <p className="flex items-baseline justify-between gap-3 text-sm tabular-nums">
+            <span className={cn('truncate', !compact && 'font-medium')}>
+              {compact ? 'Work' : `Writing ${pieceOf(buddy, piece).form}`}
+            </span>
+            <span>
+              {number.format(Math.min(career.words, target))} of {number.format(target)} words
+            </span>
           </p>
-          <ProgressLine share={scene.share} />
-          {today && <p className="text-sm text-muted tabular-nums">{countLine}</p>}
+          <ProgressLine
+            label={`The work of ${settings.name}`}
+            share={scene.share}
+            {...(!compact && { className: 'h-3' })}
+          />
+          {compact ? (
+            today && (
+              <p className="text-sm text-muted tabular-nums">
+                {number.format(today.words)} words, {number.format(today.chars)} characters today
+              </p>
+            )
+          ) : (
+            <p className="text-sm text-muted tabular-nums">
+              {left > 0
+                ? `${number.format(left)} ${left === 1 ? 'word' : 'words'} to go. Then ${settings.name} starts the next work.`
+                : 'This work is almost done.'}
+            </p>
+          )}
         </div>
         {compact && sizeButton}
       </header>
+
+      {!compact && home && today && written && <Written today={today} title={home.title} all={written} />}
 
       {!compact && last && (
         <div className="grid gap-3 rounded-[var(--radius-card)] border border-rule bg-surface p-4">
@@ -300,37 +355,29 @@ export function BuddyPanel({
               {settings.panel === 'sprint' && (
                 <SprintPanel
                   sprint={sprint}
-                  words={sprint?.projectId === home.id ? sprintWords(sprint, home) : 0}
+                  words={sprint && sprintProject ? sprintWords(sprint, sprintProject) : 0}
                   now={now}
                   minutes={minutes}
                   onMinutes={setMinutes}
-                  last={lastSprint}
+                  last={lastSprint && now - lastSprint.at < SPRINT_NEWS_MS ? sprintText : ''}
                   onStart={() => {
                     // A second click while the first start saves would start a second session.
                     if (starting) return;
                     setStarting(true);
-                    void startSession(home.id, minutes)
-                      .then((session) => {
-                        setSprint({
-                          sessionId: session.id,
-                          projectId: home.id,
-                          minutes,
-                          endsAt: Date.now() + minutes * 60_000,
-                          startVlo: { ...home.settings.wordsByDay },
-                          startElsewhere: { ...home.settings.elsewhereByDay },
-                        });
-                        setAnnounce(`The sprint of ${String(minutes)} minutes started.`);
-                      })
-                      .catch(() => {
-                        setAnnounce('Vlo could not start the sprint on this device.');
-                      })
+                    startSprint(home, minutes)
+                      .then(
+                        () => {
+                          setAnnounce(`The sprint of ${String(minutes)} minutes started.`);
+                        },
+                        () => {
+                          setAnnounce('Vlo could not start the sprint on this device.');
+                        },
+                      )
                       .finally(() => {
                         setStarting(false);
                       });
                   }}
-                  onStop={() => {
-                    if (sprint) void endSprint(sprint);
-                  }}
+                  onStop={() => void endSprint()}
                 />
               )}
               {settings.panel === 'works' && (

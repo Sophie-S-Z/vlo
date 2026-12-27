@@ -18,7 +18,7 @@ export interface SupportLine {
 }
 
 export const HELP = {
-  version: 41,
+  version: 42,
   date: '2026-12-27',
   guide: [
     {
@@ -421,19 +421,19 @@ export const HELP = {
       title: 'Write with a buddy',
       steps: [
         'Vlo introduces the buddy one time: pick one of five and give it a name. After Not now, choose Meet your buddy in the corner of the editor, or open the buddy page at /buddy.',
-        'The buddy writes when you write. When you stop, it does small things, such as humming or a stretch, and it dozes after a minute. In the editor, Focus, then Show the buddy, turns the corner buddy on or off.',
-        'Today shows your words of today and your streak. Note saves a quick note to the Inbox, typed or spoken. Sprint times a sprint. Ideas gives a writing prompt.',
-        'In Chrome, Edge, Brave or Arc, choose Pop out. The buddy window stays on top of your other windows. In Safari, Pop out opens a small window.',
-        'Use the minus and plus buttons, or Ctrl and minus or plus (Cmd on a Mac) in the buddy window, to zoom. The arrows make the buddy small or show all of it.',
-        'The Vlo buddy extension counts your words on other sites, such as Google Docs. In its menu, mark a page as Creative writing or Essay, and allow the site when your browser asks. Only marked pages count. The words go to the project of Today when a buddy page is open.',
+        'The buddy writes when you write. When you stop, it does small things, such as humming or a stretch, and it dozes after a minute. In the editor, drag the small buddy to any place, and pull its corner to resize it. Its cross hides it, and Focus, then Show the buddy, brings it back.',
+        'Click the small buddy to open its window over your text. Move the window by its top bar, and pull an edge to resize it. Close, or Escape, goes back to your text. With the keys, the arrows move, and Shift and an arrow resize.',
+        'The window shows your words and characters of today and of your project, and a bar shows how near the buddy is to the end of its work. Note saves a quick note to the Inbox, typed or spoken. Sprint times a sprint. Ideas gives a writing prompt.',
+        'In Chrome, Edge, Brave or Arc, choose Pop out. The buddy window stays on top of your other windows. In Safari, Pop out opens a small window. The minus and plus buttons zoom.',
+        'The Vlo buddy extension counts your words on other sites, such as Google Docs. In its menu, mark a page as Creative writing or Essay, and allow the site when your browser asks. Only marked pages count. You can move, resize and open the buddy there too. The words go to the project of Today when the buddy is open in Vlo.',
       ],
     },
     {
       title: 'Read what your buddy writes',
       steps: [
         'Your buddy writes its own poems, stories and essays, and your words move them forward. It keeps the title secret until the work is finished. Words that you delete take nothing away.',
-        'Works shows the shelf with each finished work, and the shop. A finished work gives coins for rooms and outfits, and some items open with the number of finished works.',
-        'Open the buddy page, then Works. Choose a room or an outfit to use it. Choose an outfit again to take it off.',
+        'Works shows the shelf with each finished work, and the shop. Coins buy most rooms and outfits, and some items open with the number of finished works.',
+        'Open the buddy, then Works. A finished work gives one coin for each 10 words. Choose a room or an outfit to use it. Choose an outfit again to take it off.',
         'Each backup file holds your buddy, its works and its coins, and sync takes them to your other devices. A new device gets the same buddy, and two devices never count one coin twice.',
       ],
     },

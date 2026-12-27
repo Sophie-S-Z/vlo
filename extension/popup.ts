@@ -2,15 +2,26 @@ import { dayKey } from '@/features/progress/streaks';
 import { animateBuddy } from './buddyView';
 import { $, send } from './dom';
 import { MARK_LABEL, markKey, sitePattern, VLO, type Mark } from './marks';
-import type { Corner, PopupState } from './messages';
+import { SMALL_START } from '@/features/buddy/movable';
+import { countLine } from './corner';
+import type { Place, PopupState } from './messages';
 
 /* The toolbar button's menu (design 8.5): the count of today, the mark of this page and the list of marks. */
+
+type Corner = 'left' | 'right' | 'off';
 
 const CORNER_SAID: Record<Corner, string> = {
   left: 'The buddy sits in the left corner of writing pages.',
   right: 'The buddy sits in the right corner of writing pages.',
   off: 'The buddy no longer shows on writing pages.',
 };
+
+/** The menu's choice for a place. Null when the writer moved the buddy to a place of its own. */
+function cornerOf({ frame: { x, y }, hidden }: Place): Corner | null {
+  if (hidden) return 'off';
+  if (y !== 1) return null;
+  return x === 0 ? 'left' : x === 1 ? 'right' : null;
+}
 
 const all = (selector: string) => document.querySelectorAll<HTMLButtonElement>(selector);
 const pause = $('pause') as HTMLInputElement;
@@ -19,6 +30,7 @@ let buddyShown = false;
 let tabId: number | null = null;
 let key: string | null = null;
 let onVlo = false;
+let place: Place = { frame: SMALL_START, hidden: false };
 
 function shortName(marked: string): string {
   const { host, pathname } = new URL(marked);
@@ -40,8 +52,7 @@ async function render() {
   $('start').hidden = state.agreed;
   $('menu').hidden = !state.agreed;
   if (!state.agreed) return;
-  $('today').textContent = state.today.toLocaleString();
-  $('today-unit').textContent = `${state.today === 1 ? 'word' : 'words'} today on writing pages`;
+  $('today').textContent = countLine(state.today);
   $('page-question').textContent = pageQuestion();
   $('marks').hidden = key === null;
   for (const button of all('[data-mark]'))
@@ -50,8 +61,9 @@ async function render() {
   $('waiting').hidden = state.waiting === 0;
   $('waiting').textContent =
     `${wordCount(state.waiting)} ${state.waiting === 1 ? 'waits' : 'wait'} for your goal in Vlo.`;
+  ({ place } = state);
   for (const button of all('[data-corner]'))
-    button.setAttribute('aria-pressed', String(button.dataset.corner === state.corner));
+    button.setAttribute('aria-pressed', String(button.dataset.corner === cornerOf(place)));
   pause.checked = state.paused;
   showBuddy(state);
   showList(state.marks);
@@ -77,7 +89,10 @@ function showList(marks: Record<string, Mark>) {
       remove.textContent = 'Remove';
       remove.setAttribute('aria-label', `Remove ${shortName(marked)}`);
       remove.addEventListener('click', () => {
-        void setMark(marked, null, `${shortName(marked)} no longer counts.`);
+        // The list is new after this, so the focus goes to a title and not to the start of the menu.
+        void setMark(marked, null, `${shortName(marked)} no longer counts.`).then(() => {
+          $($('pages').hidden ? 'page-title' : 'list-title').focus();
+        });
       });
       item.append(link, kind, remove);
       return item;
@@ -87,7 +102,13 @@ function showList(marks: Record<string, Mark>) {
 
 /** The writer's buddy rests in the menu and says what it does, such as "Humming". */
 function showBuddy({ look }: PopupState) {
-  if (!look || buddyShown) return;
+  if (!look) return;
+  const share = Math.floor(look.share * 100);
+  const line = $('work') as HTMLProgressElement;
+  line.hidden = false;
+  line.value = share;
+  $('work-text').textContent = `The work of ${look.name}: ${String(share)}%`;
+  if (buddyShown) return;
   buddyShown = true;
   const picture = $('buddy') as HTMLCanvasElement;
   picture.hidden = false;
@@ -95,7 +116,7 @@ function showBuddy({ look }: PopupState) {
   $('name').textContent = look.name;
   animateBuddy(
     picture,
-    look,
+    () => look,
     'desk',
     () => 'idle',
     (word) => {
@@ -149,7 +170,11 @@ $('welcome').addEventListener('click', () => {
 for (const button of all('[data-corner]'))
   button.addEventListener('click', () => {
     const corner = button.dataset.corner as Corner;
-    void send({ type: 'corner', corner }).then(() => {
+    const change =
+      corner === 'off'
+        ? { hidden: true }
+        : { hidden: false, frame: { ...place.frame, x: corner === 'left' ? 0 : 1, y: 1 } };
+    void send({ type: 'place', ...change }).then(() => {
       $('status').textContent = CORNER_SAID[corner];
       return render();
     });

@@ -1,4 +1,5 @@
 import { localStore, useLocalStore } from '@/app/localStore';
+import { readFrame, SMALL_START, type Frame } from './movable';
 import { BUDDIES, cleanName, type BuddyId } from './buddies';
 
 /** The buddy's choices on this device (design 8.2a). Vlo gives no buddy a name: the writer does. */
@@ -16,8 +17,11 @@ export interface BuddySettings {
   panel: BuddyPanelId;
   /** The project that takes the notes, the sprints and the words from writing pages. */
   homeProjectId: string | null;
-  /** The small buddy in a corner of the editor. */
+  /** The small buddy in the editor. */
   showInEditor: boolean;
+  /** The place and the size of the small buddy, and of the buddy window in the page (ADR 0026). */
+  small: Frame;
+  open: Frame;
   /** Hide the buddy keeps the counts and the panels, and removes the picture. */
   hidden: boolean;
 }
@@ -39,6 +43,8 @@ const DEFAULTS: BuddySettings = {
   panel: 'today',
   homeProjectId: null,
   showInEditor: true,
+  small: SMALL_START,
+  open: { x: 1, y: 1, w: 400, h: 680 },
   hidden: false,
 };
 
@@ -78,6 +84,8 @@ export function cleanBuddySettings(raw: unknown): BuddySettings {
     panel: PANELS.includes(value.panel as BuddyPanelId) ? (value.panel as BuddyPanelId) : DEFAULTS.panel,
     homeProjectId: typeof value.homeProjectId === 'string' ? value.homeProjectId : null,
     showInEditor: value.showInEditor !== false,
+    small: readFrame(value.small, DEFAULTS.small),
+    open: readFrame(value.open, DEFAULTS.open),
     hidden: value.hidden === true,
   };
 }

@@ -25,7 +25,8 @@ describe('the extension manifest', () => {
 
   it('runs at once only on Vlo, and asks for each other site', () => {
     expect(manifest.content_scripts.flatMap((script) => script.matches)).toEqual([`${VLO}/*`]);
-    expect(manifest.host_permissions).toBeUndefined();
+    // The same site as the content script, so the browser shows no other warning.
+    expect(manifest.host_permissions).toEqual([`${VLO}/*`]);
     expect(manifest.permissions).toEqual(['activeTab', 'scripting', 'storage']);
   });
 

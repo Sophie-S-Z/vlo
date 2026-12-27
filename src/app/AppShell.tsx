@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowUpRight, Trophy } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigation } from 'react-router';
 import { AccountMenu } from '@/features/account/AccountMenu';
 import { readProfile } from '@/features/account/profile';
@@ -9,6 +9,11 @@ import { SafetyBadge } from '@/features/backup/SafetyBadge';
 import { sharingReady } from '@/features/share/rpc';
 import { cn } from '@/ui/cn';
 import { MARKETING_URL } from './links';
+
+// The buddy loads with the first project that opens. Then it stays, so its window stays on each screen.
+const BuddyCorner = lazy(async () => ({
+  default: (await import('@/features/buddy/BuddyCorner')).BuddyCorner,
+}));
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   cn(
@@ -23,6 +28,8 @@ export function AppShell() {
   const mainRef = useRef<HTMLElement>(null);
   // The project screen has up to three columns, so it uses the full window width.
   const wide = useMatch('/p/:projectId') !== null;
+  const [buddy, setBuddy] = useState(wide);
+  if (wide && !buddy) setBuddy(true);
   const width = wide ? 'max-w-none' : 'max-w-5xl';
   const { pathname } = useLocation();
   const firstPath = useRef(true);
@@ -186,6 +193,11 @@ export function AppShell() {
           </nav>
         </div>
       </footer>
+      {buddy && (
+        <Suspense fallback={null}>
+          <BuddyCorner inEditor={wide} />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -36,9 +36,14 @@ export async function startSession(
 }
 
 /** Closes a session with what it added. Words removed count as zero added, never as a loss. */
-export async function endSession(id: string, wordsAdded: number, poemsAdded: number): Promise<void> {
+export async function endSession(
+  id: string,
+  wordsAdded: number,
+  poemsAdded: number,
+  endedAt = clock.now(),
+): Promise<void> {
   await db.sessions.update(id, {
-    endedAt: clock.now(),
+    endedAt,
     wordsAdded: Math.max(0, wordsAdded),
     poemsAdded: Math.max(0, poemsAdded),
   });

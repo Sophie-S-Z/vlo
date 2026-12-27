@@ -88,10 +88,11 @@ describe('the buddies', () => {
 
 describe('the buddy that the extension gets', () => {
   it('takes a buddy in the right shape and refuses the rest', () => {
-    const choice = { name: 'Quill', buddy: 'ghost', room: 'attic', outfit: 'beret', books: 4 };
+    const choice = { name: 'Quill', buddy: 'ghost', room: 'attic', outfit: 'beret', books: 4, share: 0.4 };
     expect(readChoice(choice)).toEqual(choice);
-    expect(readChoice({ ...choice, outfit: 'boat', books: 'x' })).toEqual({
+    expect(readChoice({ ...choice, outfit: 'boat', books: 'x', share: NaN })).toEqual({
       ...choice,
+      share: 0,
       outfit: null,
       books: 0,
     });

@@ -36,7 +36,9 @@ await cp(`${root}extension/icons`, `${out}icons`, { recursive: true });
 // The store build trusts only Vlo's own site. `--dev` also trusts a Vlo on this computer (any port of
 // localhost), for the browser test and a local preview.
 const manifest = JSON.parse(await readFile(`${root}extension/manifest.json`, 'utf8'));
-if (process.argv.includes('--dev')) manifest.content_scripts[0].matches.push('http://localhost/*');
+if (process.argv.includes('--dev'))
+  for (const sites of [manifest.content_scripts[0].matches, manifest.host_permissions])
+    sites.push('http://localhost/*');
 await writeFile(`${out}manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`);
 
 const zip = new JSZip();

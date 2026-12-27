@@ -3,7 +3,7 @@ import type { RoomId } from './items';
 
 /*
  * The rooms of the buddy: a wall, a round window, a shelf, one thing on the floor, and the desk with its
- * typewriter. Each room is one quiet color, and the window has a view that moves slowly.
+ * typewriter. Some rooms have a decoration at the top of the wall. Each room is one quiet color, and the window has a view that moves slowly.
  */
 
 export const INK = '#3b3431';
@@ -22,6 +22,8 @@ interface Room {
   thing: Grid;
   /** Draws the view. `put` keeps each pixel inside the window. */
   view: (put: (x: number, y: number, color: string) => void, t: number, night: boolean) => void;
+  /** Draws what hangs at the top of the wall. */
+  top?: (ctx: Pen, t: number) => void;
 }
 
 /** A number that wraps, also under 0. */
@@ -219,6 +221,317 @@ const ROOMS: Record<RoomId, Room> = {
       });
     },
   },
+  bakery: {
+    wall: '#f0dcb4',
+    floor: '#d9bd90',
+    sky: '#f7e9d6',
+    nightSky: '#a596a8',
+    things: ['#e0a458', '#b98452'],
+    // A basket with long loaves.
+    thing: [
+      '.##..##.',
+      '#oo##oo#',
+      '#oo#oo#.',
+      '#o#oo#..',
+      '########',
+      '#qoqoqo#',
+      '#oqoqoq#',
+      '.#qoqo#.',
+      '..####..',
+    ],
+    // A cake cools at the window.
+    view: (put, t) => {
+      for (let x = -7; x < 8; x += 1) put(x, 6, '#c98f62');
+      for (let x = -4; x < 5; x += 1) {
+        for (const [y, color] of [
+          [2, FILL],
+          [3, x % 2 ? '#e2936b' : FILL],
+          [4, '#e2936b'],
+          [5, '#e2936b'],
+        ] as const)
+          put(x, y, color);
+      }
+      put(-2, 1, '#d9645f');
+      put(2, 1, '#d9645f');
+      const rise = Math.floor(t / 5);
+      for (const at of [-3, 3])
+        for (let n = 0; n < 3; n += 1) put(at + ((rise + n) % 4 < 2 ? 0 : 1), -2 - n * 2 + (rise % 2), FILL);
+    },
+    // A line of flags.
+    top: (ctx) => {
+      const colors = ['#e39a94', FILL, '#9ec3b0'];
+      for (let flag = 0; flag < 8; flag += 1) {
+        const x = 2 + flag * 6;
+        const y = [1, 2, 3, 3, 3, 3, 2, 1][flag] ?? 1;
+        const color = colors[flag % 3] ?? FILL;
+        box(ctx, x - 1, y, 6, 1, INK);
+        box(ctx, x, y + 1, 4, 1, color);
+        box(ctx, x, y + 2, 4, 1, color);
+        box(ctx, x + 1, y + 3, 2, 1, color);
+      }
+    },
+  },
+  greenhouse: {
+    wall: '#d8e6c8',
+    floor: '#bccba6',
+    sky: '#e3f0ea',
+    nightSky: '#8ea6a2',
+    things: ['#7fae72', '#d98f63'],
+    // A cactus with a flower.
+    thing: [
+      '...##...',
+      '..#oo#..',
+      '##o#oo##',
+      'o#oooo#o',
+      '#ooo#oo#',
+      '.##oo##.',
+      '.######.',
+      '.#qqqq#.',
+      '..####..',
+    ],
+    // A butterfly over the garden.
+    view: (put, t) => {
+      for (let x = -7; x < 8; x += 1)
+        for (let y = 4; y < 8; y += 1) put(x, y, wrap(x * 3 + y, 5) === 0 ? '#e8a0a6' : '#9cc48a');
+      const x = Math.round(5 * Math.sin(t / 26));
+      const y = Math.round(3 * Math.sin(t / 15)) - 2;
+      const open = Math.floor(t / 3) % 2 === 0;
+      put(x, y, INK);
+      put(x, y + 1, INK);
+      for (const side of open ? [-2, -1, 1, 2] : [-1, 1]) {
+        put(x + side, y - 1, '#e2936b');
+        put(x + side, y, '#f3c98b');
+      }
+    },
+    // Vines with leaves.
+    top: (ctx) => {
+      box(ctx, 0, 0, 80, 1, INK);
+      [6, 3, 8, 5, 9, 4, 7, 3, 6, 4, 5].forEach((length, i) => {
+        const x = 2 + i * 7;
+        for (let y = 1; y <= length; y += 1) {
+          dot(ctx, x, y, '#6d9a60');
+          dot(ctx, x + (y % 2 ? 1 : -1), y, '#8fbf7f');
+        }
+        if (i % 3 === 0) box(ctx, x, length, 2, 2, '#f0b7bb');
+      });
+    },
+  },
+  mushroom: {
+    wall: '#e4c5b2',
+    floor: '#c9a68f',
+    sky: '#cfe0cf',
+    nightSky: '#6f8791',
+    things: ['#d9645f', FILL],
+    // A red mushroom with white spots.
+    thing: [
+      '..####..',
+      '.#ooqo#.',
+      '#oqoooo#',
+      '#ooooqo#',
+      '#oqoooo#',
+      '.######.',
+      '..#qq#..',
+      '..#qq#..',
+      '..####..',
+    ],
+    // Small lights fly between the trees.
+    view: (put, t) => {
+      for (const [at, high] of [
+        [-6, -3],
+        [-2, 0],
+        [4, -4],
+        [7, -1],
+      ] as const)
+        for (let y = high; y < 8; y += 1) {
+          const wide = Math.min(2, Math.floor((y - high) / 2));
+          for (let x = -wide; x <= wide; x += 1) put(at + x, y, '#7da387');
+        }
+      for (let i = 0; i < 5; i += 1) {
+        if (Math.floor(t / 9 + i * 2) % 5 === 0) continue;
+        put(Math.round(6 * Math.sin(t / 40 + i * 2)), Math.round(5 * Math.cos(t / 33 + i * 1.7)), '#ffe9a0');
+      }
+    },
+    // Lamps in the shape of a mushroom.
+    top: (ctx) => {
+      [6, 21, 36, 51].forEach((x, i) => {
+        const y = i % 2 ? 2 : 4;
+        box(ctx, x + 2, 0, 1, y, INK);
+        sprite(ctx, ['..###..', '.#oqo#.', '#oqooo#', '#######', '..#y#..', '..###..'], x - 1, y, {
+          '#': INK,
+          o: '#d9645f',
+          q: FILL,
+          y: '#f7dd8a',
+        });
+      });
+    },
+  },
+  train: {
+    wall: '#a88a83',
+    floor: '#8f726d',
+    sky: '#6d7a9c',
+    nightSky: '#4d5a7c',
+    things: ['#c98f62', '#f2c14e'],
+    // A suitcase.
+    thing: [
+      '........',
+      '..####..',
+      '..#..#..',
+      '########',
+      '#oo##oo#',
+      '#oqooqo#',
+      '#oooooo#',
+      '#oooooo#',
+      '########',
+    ],
+    // Hills and lit houses go by.
+    view: (put, t) => {
+      moon(put);
+      const near = Math.floor(t / 2);
+      for (let x = -7; x < 8; x += 1) {
+        const far = Math.round(1.5 * Math.sin((x + Math.floor(t / 8)) / 3));
+        for (let y = 2 + far; y < 8; y += 1) put(x, y, '#5c7a78');
+        for (let y = 5; y < 8; y += 1) put(x, y, '#46605f');
+        const along = wrap(x + near, 22);
+        if (along < 4) {
+          put(x, 4, along === 1 || along === 2 ? INK : '#46605f');
+          put(x, 5, INK);
+          put(x, 6, along === 1 ? '#f7dd8a' : INK);
+        }
+      }
+    },
+    // The rack with the bags.
+    top: (ctx) => {
+      box(ctx, 2, 9, 50, 1, INK);
+      for (const x of [4, 26, 49]) box(ctx, x, 10, 1, 2, INK);
+      sprite(ctx, ['...###...', '#########', '#ooo#ooo#', '#ooooooo#', '#########'], 6, 4, {
+        '#': INK,
+        o: '#7fa3a0',
+      });
+      sprite(ctx, ['.########.', '#oooooooo#', '#oqqqqqqo#', '.########.'], 18, 5, {
+        '#': INK,
+        o: '#d9b08c',
+        q: '#e8a0a6',
+      });
+      sprite(ctx, ['..##..', '.#oo#.', '#oooo#', '#oqqo#', '######'], 38, 4, {
+        '#': INK,
+        o: '#e3c07b',
+        q: '#c2645a',
+      });
+    },
+  },
+  reef: {
+    wall: '#a5d0d3',
+    floor: '#e6d6b4',
+    sky: '#6fafc0',
+    nightSky: '#4f86a0',
+    things: ['#ee9a86', '#f6c7b6'],
+    // Coral.
+    thing: [
+      '.#....#.',
+      '#o#..#o#',
+      '#o#.##o#',
+      '#o##oo#.',
+      '.#ooo#..',
+      '..#oo#.#',
+      '..#oo##q',
+      '.#qooq#.',
+      '..####..',
+    ],
+    // Two fish swim by.
+    view: (put, t) => {
+      for (const [row, speed, from, color] of [
+        [-3, 7, 0, '#f2a65a'],
+        [3, 10, 9, '#f6d76f'],
+      ] as const) {
+        const x = 9 - wrap(Math.floor(t / speed) + from, 20);
+        const tail = Math.floor(t / 4) % 2;
+        for (const at of [1, 2, 3]) {
+          put(x + at, row - 1, color);
+          put(x + at, row + 1, color);
+        }
+        for (const at of [0, 1, 2, 3, 4]) put(x + at, row, at === 1 ? INK : color);
+        put(x + 5, row - 1 + tail, color);
+        put(x + 5, row + tail, color);
+      }
+      falling(put, -t, '#d9f0f3', 6, 0, 1);
+    },
+    // Bubbles, and light from above.
+    top: (ctx, t) => {
+      for (const [x, w] of [
+        [4, 5],
+        [22, 8],
+        [44, 4],
+      ] as const)
+        for (let y = 0; y < 14; y += 1) box(ctx, x + Math.floor(y / 2), y, w, 1, '#b5dadb');
+      for (const [x, from] of [
+        [6, 0],
+        [40, 9],
+        [28, 15],
+        [52, 5],
+      ] as const) {
+        const y = 18 - wrap(Math.floor(t / 5) + from, 22);
+        sprite(ctx, ['.##.', '#w.#', '#..#', '.##.'], x, y, { '#': '#e9f7f7', w: '#ffffff' });
+      }
+    },
+  },
+  moon: {
+    wall: '#c3bfd8',
+    floor: '#dcdae4',
+    sky: '#3f4767',
+    nightSky: '#363d5a',
+    things: ['#e2936b', '#8fb7d1'],
+    // A small rocket.
+    thing: [
+      '...##...',
+      '..#oo#..',
+      '.#wwww#.',
+      '.#w##w#.',
+      '.#wqqw#.',
+      '.#wwww#.',
+      '#owwwwo#',
+      '#o####o#',
+      '##.##.##',
+    ],
+    // The Earth turns above the gray ground.
+    view: (put, t) => {
+      for (const [x, y] of [
+        [-6, -2],
+        [-3, -6],
+        [1, 3],
+        [6, 2],
+        [5, -6],
+        [-5, 2],
+      ] as const)
+        if (wrap(x + Math.floor(t / 14), 5) !== 0) put(x, y, '#f3df9b');
+      const turn = Math.floor(t / 20);
+      for (let y = -3; y < 4; y += 1)
+        for (let x = -3; x < 4; x += 1) {
+          if (x * x + y * y > 11) continue;
+          const land = wrap((x + turn) * 2 + y * y, 7) < 3;
+          put(x + 3, y - 2, land ? '#93c47d' : '#7fb8d8');
+        }
+      for (let x = -7; x < 8; x += 1)
+        for (let y = 5; y < 8; y += 1) put(x, y, wrap(x * 2 + y, 9) === 0 ? '#a9a6b8' : '#c9c6d4');
+    },
+    // Planets on strings.
+    top: (ctx, t) => {
+      const sway = Math.floor(t / 16) % 2;
+      for (const [x, length] of [
+        [10, 3],
+        [27, 6],
+        [43, 2],
+      ] as const)
+        box(ctx, x, 0, 1, length, INK);
+      const planet = ['.###.', '#ooo#', '#oqo#', '#ooo#', '.###.'];
+      sprite(ctx, planet, 8 + sway, 3, { '#': INK, o: '#f2c14e', q: '#e0a458' });
+      sprite(ctx, ['...###...', '..#ooo#..', 'qqqqqqqqq', '..#ooo#..', '...###...'], 23 - sway, 6, {
+        '#': INK,
+        o: '#e8a0a6',
+        q: '#f7e3a5',
+      });
+      sprite(ctx, planet, 41 + sway, 2, { '#': INK, o: '#8fc1c7', q: FILL });
+    },
+  },
 };
 
 const WINDOW = { x: 64, y: 12, r: 8 };
@@ -240,6 +553,8 @@ export function drawRoom(
   box(ctx, 0, 0, width, height, room.wall);
   box(ctx, 0, FLOOR_Y, width, 1, INK);
   box(ctx, 0, FLOOR_Y + 1, width, height - FLOOR_Y - 1, room.floor);
+
+  room.top?.(ctx, t);
 
   const { x: wx, y: wy, r } = WINDOW;
   const inside = (x: number, y: number, edge: number) => x * x + y * y <= (r - edge) * (r - edge);
@@ -267,7 +582,7 @@ export function drawRoom(
     box(ctx, x + 1, 21 - tall, 1, tall - 1, BOOKS[book % BOOKS.length] ?? FILL);
   }
 
-  sprite(ctx, room.thing, 70, 46, { '#': INK, o: room.things[0], q: room.things[1] });
+  sprite(ctx, room.thing, 70, 46, { '#': INK, o: room.things[0], q: room.things[1], w: FILL });
 }
 
 /**

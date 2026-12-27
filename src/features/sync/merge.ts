@@ -39,8 +39,8 @@ export const OWN_BLOB: Partial<Record<SyncTable, string>> = {
 
 type Days = Record<string, number>;
 
-/** The day records of a project: the words in Vlo, and the words from writing pages (Phase 22). */
-const DAY_KEYS = ['wordsByDay', 'elsewhereByDay'] as const;
+/** The day records of a project: the words in Vlo, the words from writing pages (Phase 22), the characters. */
+const DAY_KEYS = ['wordsByDay', 'elsewhereByDay', 'charsByDay'] as const;
 
 const daysOf = (row: Record<string, unknown>, key: (typeof DAY_KEYS)[number]): Days =>
   (row.settings as Partial<Record<typeof key, Days>> | undefined)?.[key] ?? {};

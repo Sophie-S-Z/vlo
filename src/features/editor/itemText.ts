@@ -2,7 +2,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { addWordsToDay, dayKey } from '@/features/progress/streaks';
 import { clock } from '@/lib/clock';
 import { db, type Item, type ItemText } from '@/lib/db';
-import { countLines, countWords } from '@/lib/wordcount';
+import { countGraphemes, countLines, countWords } from '@/lib/wordcount';
 import { noteLinkIndex } from '@/features/links/linkStore';
 import { FOOTNOTE } from './extensions/footnote';
 import { linkIndexOf, type LinkIndex } from './format/itemLink';
@@ -73,8 +73,8 @@ export function indexFields(index: LinkIndex | undefined): Pick<ItemText, 'links
 
 /**
  * Stores the plain-text copy of an item (for search and readable backups, ADR 0003) with its links, its
- * word count, its line count for poems, the project's last change time, and the change in words for
- * today. `body` is the part that the counts cover: the writing without its notes. `language` sets the
+ * word count, its line count for poems, the project's last change time, and the change in words and
+ * characters for today. `body` is the part that the counts cover: the writing without its notes. `language` sets the
  * count unit (F38).
  */
 export async function writeItemText(
@@ -90,6 +90,9 @@ export async function writeItemText(
     // The item may have been deleted while the writer paused.
     const before = await db.items.get(item.id);
     if (!before) return false;
+    const old = await db.itemTexts.get(item.id);
+    // Counted words with no stored text are not new, so their characters are not new either.
+    const chars = old || before.wordCount === 0 ? countGraphemes(text) - countGraphemes(old?.text ?? '') : 0;
     await db.itemTexts.put({
       itemId: item.id,
       projectId: item.projectId,
@@ -109,10 +112,12 @@ export async function writeItemText(
       .equals(item.projectId)
       .modify((project) => {
         project.updatedAt = now;
-        if (added !== 0)
+        const { wordsByDay = {}, charsByDay = {} } = project.settings;
+        if (added !== 0 || chars !== 0)
           project.settings = {
             ...project.settings,
-            wordsByDay: addWordsToDay(project.settings.wordsByDay ?? {}, dayKey(now), added),
+            wordsByDay: addWordsToDay(wordsByDay, dayKey(now), added),
+            charsByDay: addWordsToDay(charsByDay, dayKey(now), chars),
           };
       });
     return true;

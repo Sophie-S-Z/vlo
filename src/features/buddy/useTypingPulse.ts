@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { isWritingTarget, keyKind } from './keys';
+import { keyKind, writes } from './keys';
 import { TYPING_MS } from './mood';
 
 /** The channel on which each Vlo tab tells the buddy that the writer types. It carries no words and no text. */
@@ -21,7 +21,7 @@ export function useTypingPulse(windows: readonly (Window | null)[]): {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (isWritingTarget(event.target) && keyKind(event) !== null) pulse(1);
+      if (writes(event) && keyKind(event) !== null) pulse(1);
     };
     const live = windows.filter((w): w is Window => w !== null);
     for (const w of live) w.addEventListener('keydown', onKey, true);

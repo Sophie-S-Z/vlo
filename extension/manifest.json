@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Vlo buddy",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A small pixel buddy that writes when you write. It counts your words on the pages that you choose, for your goal in Vlo.",
   "homepage_url": "https://vlo-eight.vercel.app/buddy",
   "minimum_chrome_version": "119",
   "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["https://vlo-eight.vercel.app/*"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_title": "Vlo buddy", "default_popup": "popup.html" },

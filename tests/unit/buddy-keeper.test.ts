@@ -72,7 +72,7 @@ describe('the keeper', () => {
     await keepBuddy(db);
     const row = await db.buddy.get('buddy');
     expect(row && coinsOf(row.career)).toBe(75);
-    expect(row?.career.paid).toEqual({ glasses: 60 });
+    expect(row?.career.paid).toEqual({ glasses: 15 });
   });
 
   it('copies a change of the stores after a short wait', async () => {

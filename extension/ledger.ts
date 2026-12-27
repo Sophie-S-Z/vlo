@@ -10,22 +10,25 @@ export interface Store {
   set: (items: Record<string, unknown>) => Promise<void>;
 }
 
-interface Tally {
+/** The words and the characters of a day. */
+export interface DayCount {
   words: number;
-  keys: number;
+  chars: number;
 }
 
 export interface Batch {
   id: string;
   words: Record<string, number>;
+  chars: Record<string, number>;
   keys: number;
 }
 
-type Days = Record<string, Tally>;
+/** The counts that wait, by day. The first version of the extension kept no characters. */
+type Days = Record<string, { words: number; chars?: number; keys: number }>;
 
 const PENDING = 'pending';
 const IN_FLIGHT = 'inFlight';
-const TOTALS = 'totals';
+const TOTALS = 'dayCounts';
 /** The popup shows today, so the totals keep a week. */
 const TOTAL_DAYS = 7;
 
@@ -34,12 +37,21 @@ async function read<T>(store: Store, key: string, empty: T): Promise<T> {
   return value === undefined ? empty : (value as T);
 }
 
-export async function addWords(store: Store, day: string, words: number, keys: number): Promise<void> {
+export async function addCounts(
+  store: Store,
+  day: string,
+  { words, chars, keys }: DayCount & { keys: number },
+): Promise<void> {
   const pending = await read<Days>(store, PENDING, {});
-  const now = pending[day] ?? { words: 0, keys: 0 };
-  pending[day] = { words: now.words + words, keys: now.keys + keys };
-  const totals = await read<Record<string, number>>(store, TOTALS, {});
-  totals[day] = (totals[day] ?? 0) + words;
+  const now = pending[day];
+  pending[day] = {
+    words: (now?.words ?? 0) + words,
+    chars: (now?.chars ?? 0) + chars,
+    keys: (now?.keys ?? 0) + keys,
+  };
+  const totals = await read<Record<string, DayCount>>(store, TOTALS, {});
+  const total = totals[day];
+  totals[day] = { words: (total?.words ?? 0) + words, chars: (total?.chars ?? 0) + chars };
   const kept = Object.fromEntries(
     Object.entries(totals)
       .sort(([a], [b]) => b.localeCompare(a))
@@ -58,6 +70,7 @@ export async function nextBatch(store: Store, newId: () => string): Promise<Batc
   const batch: Batch = {
     id: newId(),
     words: Object.fromEntries(days.map(([day, tally]) => [day, tally.words])),
+    chars: Object.fromEntries(days.map(([day, tally]) => [day, tally.chars ?? 0])),
     keys: days.reduce((sum, [, tally]) => sum + tally.keys, 0),
   };
   await store.set({ [IN_FLIGHT]: batch, [PENDING]: {} });
@@ -70,8 +83,8 @@ export async function ack(store: Store, id: string): Promise<void> {
   if (flying?.id === id) await store.set({ [IN_FLIGHT]: null });
 }
 
-export async function todayWords(store: Store, day: string): Promise<number> {
-  return (await read<Record<string, number>>(store, TOTALS, {}))[day] ?? 0;
+export async function countOf(store: Store, day: string): Promise<DayCount> {
+  return (await read<Record<string, DayCount>>(store, TOTALS, {}))[day] ?? { words: 0, chars: 0 };
 }
 
 /** The words that no buddy page has taken yet. */

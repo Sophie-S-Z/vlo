@@ -2,15 +2,30 @@ import { useId } from 'react';
 import { setGoals } from '@/features/progress/progress';
 import type { Project } from '@/lib/db';
 import { Button } from '@/ui/button';
+import { cn } from '@/ui/cn';
 import type { Today } from './home';
 import { setBuddySettings } from './settings';
 
 const number = new Intl.NumberFormat('en');
 
-/** How far a goal or a work is, from 0 to 1. The text beside it says the same in numbers. */
-export function ProgressLine({ share }: { share: number }) {
+/** How far a goal or a work is, from 0 to 1. */
+export function ProgressLine({
+  share,
+  label,
+  className,
+}: {
+  share: number;
+  /** What the line measures, for a screen reader. */
+  label: string;
+  className?: string;
+}) {
   return (
-    <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-rule">
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={Math.floor(share * 100)}
+      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-rule', className)}
+    >
       <div
         className="h-full rounded-full bg-accent transition-[width] duration-(--dur-medium) ease-out"
         style={{ width: `${String(share * 100)}%` }}
@@ -86,7 +101,7 @@ export function TodayPanel({
               <p className="text-sm">
                 Goal of today: {number.format(today.words)} of {number.format(today.goal)} words
               </p>
-              <ProgressLine share={Math.min(1, today.words / today.goal)} />
+              <ProgressLine label="Goal of today" share={Math.min(1, today.words / today.goal)} />
             </>
           )}
           <p className="text-sm">

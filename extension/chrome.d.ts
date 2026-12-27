@@ -7,8 +7,7 @@ declare namespace chrome {
       /** 0 is the top frame of the tab. */
       frameId?: number;
     }
-    /** Undefined in a page that is older than the installed extension. */
-    const id: string | undefined;
+    function getManifest(): { content_scripts: { matches: string[] }[] };
     function sendMessage<T = unknown>(message: unknown): Promise<T>;
     const onMessage: {
       addListener(
@@ -19,7 +18,7 @@ declare namespace chrome {
         ) => boolean | undefined,
       ): void;
     };
-    const onInstalled: { addListener(listener: () => void): void };
+    const onInstalled: { addListener(listener: (details: { reason: string }) => void): void };
   }
   namespace action {
     function setBadgeText(badge: { tabId: number; text: string }): Promise<void>;
@@ -47,7 +46,7 @@ declare namespace chrome {
     function registerContentScripts(scripts: PageScript[]): Promise<void>;
     function unregisterContentScripts(filter: { ids: string[] }): Promise<void>;
     function executeScript(injection: {
-      target: { tabId: number; allFrames: boolean };
+      target: { tabId: number; allFrames?: boolean };
       files: string[];
     }): Promise<unknown>;
   }
@@ -71,5 +70,6 @@ declare namespace chrome {
   }
   namespace windows {
     function update(windowId: number, change: { focused: boolean }): Promise<unknown>;
+    function create(options: { url: string; type: 'popup'; width: number; height: number }): Promise<unknown>;
   }
 }

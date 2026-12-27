@@ -280,21 +280,19 @@ function checkProject(value: unknown): Project {
     fail(`${DAMAGED} The project settings are wrong.`);
   for (const key of ['font', 'page', 'scene', 'language'])
     optionalText(settings, key, 'The project settings');
-  const byDay = settings.wordsByDay;
-  if (
-    byDay !== undefined &&
-    !(
-      isObject(byDay) &&
-      Object.entries(byDay).every(
-        ([day, words]) =>
-          /^\d{4}-\d{2}-\d{2}$/.test(day) &&
-          typeof words === 'number' &&
-          Number.isInteger(words) &&
-          words !== 0,
+  // The net words and the net characters of each day.
+  for (const byDay of [settings.wordsByDay, settings.charsByDay])
+    if (
+      byDay !== undefined &&
+      !(
+        isObject(byDay) &&
+        Object.entries(byDay).every(
+          ([day, n]) =>
+            /^\d{4}-\d{2}-\d{2}$/.test(day) && typeof n === 'number' && Number.isInteger(n) && n !== 0,
+        )
       )
     )
-  )
-    fail(`${DAMAGED} The project settings are wrong.`);
+      fail(`${DAMAGED} The project settings are wrong.`);
   // The words from writing pages (Phase 22): whole and over 0, at most 25,000 on a day.
   const elsewhere = settings.elsewhereByDay;
   if (
