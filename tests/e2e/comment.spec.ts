@@ -46,7 +46,15 @@ test('a narrow page shows a count in the margin, and the thread opens in the Com
   await expect(margin(page)).toHaveCount(0);
 
   await page.reload();
-  await page.getByRole('button', { name: 'Open the comment on “Mira finds the ledger”' }).click();
+  // A count opens the thread in a sheet from the bottom (Phase 23, Task E1). Escape gives the focus back.
+  const count = page.getByRole('button', { name: 'Open the comment on “Mira finds the ledger”' });
+  await count.click();
+  await expect(page.locator('[data-vlo-sheet]')).toBeVisible();
+  await expect(page.locator('.vlo-comment')).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+  await expect(count).toBeFocused();
+  await count.click();
   const thread = panel(page).getByRole('article', { name: 'Comment on “Mira finds the ledger”' });
   await expect(thread).toContainText('Too quick?');
   expect(await seriousIssues(page)).toEqual([]);

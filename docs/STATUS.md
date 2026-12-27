@@ -4,6 +4,14 @@ Last update: 2026-12-27
 
 ## Done
 
+- Phase 23, part E: four small items of Phase 19 (2026-12-27):
+  - On a narrow screen or a phone, the count beside a line opens its comment in a sheet from the bottom. The
+    words stay marked over the sheet. Escape or Close gives the focus back to the count.
+  - The block menu has "Copy link to this paragraph". The link holds the item and a Yjs place, and no words, so
+    it opens at the same paragraph after edits above it and on a synced device.
+  - The command menu (Ctrl+K) has "Set a word target". The binder line of an item with a target has a progress
+    bar with its value.
+  - Still open: reactions on a comment need a new document schema (decision K5).
 - Phase 23, part D: the database check on the owner page (2026-12-27). The page calls one function of each
   migration from 0018 (`src/features/account/schemaCheck.ts`). PostgREST answers PGRST202 for a function that
   does not exist, and then one line names the first migration that the live database lacks. Each check but one
@@ -393,8 +401,8 @@ Last update: 2026-12-27
   - A Word export with comments writes each reply as a Word reply (with a parent in commentsExtended)
     and marks a resolved thread as done. An import puts Word replies back in the thread, and an editor's
     new reply on the writer's own comment joins it.
-  - Not built yet: reactions on a comment, a sheet from the bottom for a thread on phones (the Comment
-    panel opens at the words), and the resolved state from a Word file.
+  - Not built yet: reactions on a comment and the resolved state from a Word file. Phase 23 added the sheet
+    from the bottom for a thread on phones.
 
 - Phase 19, Part B: the core writing tools (2026-11-17, `docs/plans/phase-19.md`):
   - Prose has Heading 4, checklists and page breaks (Ctrl+Enter). Each export maps them: Word has a real

@@ -60,7 +60,7 @@ export const HELP = {
         'After 8 hours or more away, a line over the text shows the last sentence before the cursor. It goes away at your first key. To turn it off, go to Settings, Writing, and turn off Show where I stopped.',
         'In prose, choose Page look (next to the word count). Set the text width, the paragraphs, the line spacing and a screen font. The Wide look fills the screen.',
         'A look changes this screen only. Choose Save this look to keep it with a name.',
-        'Choose Word target to set the words for one item. A ring fills as you write, and the binder shows how far the item is.',
+        'Choose Word target, or Set a word target in the command menu (Ctrl+K), to set the words for one item. A ring fills as you write, and a bar in the binder shows how far the item is.',
       ],
     },
     {
@@ -101,7 +101,8 @@ export const HELP = {
         'Press Alt+Shift+Up or Alt+Shift+Down to move the paragraph with the cursor, or the selected paragraphs.',
         'In a list, the item moves in its list. In a poem, the line moves in its stanza. Add Ctrl (Cmd on a Mac) to move the stanza.',
         'With a mouse, point at a paragraph. Drag the handle at its left to move it.',
-        'Click the handle for its menu: Turn into, Duplicate, Move up, Move down and Delete.',
+        'Click the handle for its menu: Turn into, Duplicate, Move up, Move down, Copy link to this paragraph and Delete.',
+        'Copy link to this paragraph gives a link that opens the item at the start of that paragraph. The link holds no words of the text.',
       ],
     },
     {
@@ -283,7 +284,7 @@ export const HELP = {
     {
       title: 'Reply to and resolve comments',
       steps: [
-        'On a wide screen, each comment is a card beside its words. On a narrow screen, click the small count beside the line.',
+        'On a wide screen, each comment is a card beside its words. On a narrow screen or a phone, tap the small count beside the line. The comment opens in a sheet at the bottom of the screen.',
         'Put the cursor in the words of a comment, or press Ctrl+Alt+M (Cmd+Option+M on a Mac), to reply. Ctrl+Enter sends the reply.',
         'Choose Resolve when the comment is done. Review, then All comments, shows the resolved comments, and Reopen puts one back.',
         'The menu on a comment edits or deletes it. Ctrl+Z puts back a deleted comment.',

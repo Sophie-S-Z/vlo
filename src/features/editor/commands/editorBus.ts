@@ -23,6 +23,8 @@ export interface PanelRequest {
   editor: Editor;
   panel: PanelId;
   anchor: PanelAnchor;
+  /** A sheet from the bottom of the screen in place of a popover, as for a comment on a phone (Phase 23, E1). */
+  sheet?: boolean;
 }
 
 function createStore<T>(initial: T) {
