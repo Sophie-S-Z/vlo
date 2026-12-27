@@ -273,6 +273,17 @@ export function SettingsPage() {
                 setAnnouncement(on ? 'Codex name completion on.' : 'Codex name completion off.');
               }}
             />
+            <SettingSwitch
+              label="Show where I stopped"
+              hint="When you open an item after 8 hours or more, a line over the text shows the last sentence before the cursor."
+              checked={writing.pickUpLine}
+              onChange={(on) => {
+                setWritingPrefs({ pickUpLine: on });
+                setAnnouncement(
+                  on ? 'The line where you stopped shows.' : 'The line where you stopped does not show.',
+                );
+              }}
+            />
             <TextShortcutSettings onAnnounce={setAnnouncement} />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="grid gap-0.5">

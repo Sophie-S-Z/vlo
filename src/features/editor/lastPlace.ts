@@ -107,3 +107,30 @@ export function scrollToCaret(view: EditorView, ratio = CARET_RATIO): void {
   const top = Math.max(0, window.scrollY + caret.top - visible * ratio);
   if (Math.abs(top - window.scrollY) > 1) window.scrollTo({ top, behavior: 'instant' });
 }
+
+/** A position as a Yjs relative position in base64url, for an address (Phase 23, Task E2). Null with no Yjs. */
+export function tokenOfPosition(editor: Editor, pos: number): string | null {
+  const binding = bindingOf(editor);
+  if (!binding) return null;
+  const bytes = Y.encodeRelativePosition(
+    absolutePositionToRelativePosition(pos, binding.type, binding.mapping),
+  );
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
+
+/** The document position of a token from `tokenOfPosition`, or null when the token is damaged. */
+export function positionOfToken(editor: Editor, token: string): number | null {
+  const binding = bindingOf(editor);
+  if (!binding || !/^[\w-]+$/.test(token)) return null;
+  try {
+    const text = atob(token.replace(/-/g, '+').replace(/_/g, '/'));
+    const relative = Y.decodeRelativePosition(Uint8Array.from(text, (c) => c.charCodeAt(0)));
+    const pos = relativePositionToAbsolutePosition(binding.doc, binding.type, relative, binding.mapping);
+    return pos === null ? null : Math.min(Math.max(pos, 0), editor.state.doc.content.size);
+  } catch {
+    return null;
+  }
+}

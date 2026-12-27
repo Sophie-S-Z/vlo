@@ -60,7 +60,12 @@ export type RpcName =
   | 'writer_settings_put'
   // The writing leaderboard (migration 0012).
   | 'leaderboard'
-  | 'leaderboard_show';
+  | 'leaderboard_show'
+  // The database check of the owner page (Phase 23, Task D1). It sends input that runs no function body.
+  | 'sync_check'
+  | 'vlo_b64_length'
+  | 'vlo_photo_bytes'
+  | 'vlo_hit';
 
 export type ShareErrorKind =
   | 'not-set-up'

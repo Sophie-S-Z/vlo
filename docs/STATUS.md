@@ -14,6 +14,38 @@ Last update: 2026-12-27
   - A last place outside the text no longer writes a warning to the console, and React Router no longer
     warns about a missing fallback on each open.
 
+- Phase 23, part E: four small items of Phase 19 (2026-12-27):
+  - On a narrow screen or a phone, the count beside a line opens its comment in a sheet from the bottom. The
+    words stay marked over the sheet. Escape or Close gives the focus back to the count.
+  - The block menu has "Copy link to this paragraph". The link holds the item and a Yjs place, and no words, so
+    it opens at the same paragraph after edits above it and on a synced device.
+  - The command menu (Ctrl+K) has "Set a word target". The binder line of an item with a target has a progress
+    bar with its value.
+  - Still open: reactions on a comment need a new document schema (decision K5).
+- Phase 23, part D: the database check on the owner page (2026-12-27). The page calls one function of each
+  migration from 0018 (`src/features/account/schemaCheck.ts`). PostgREST answers PGRST202 for a function that
+  does not exist, and then one line names the first migration that the live database lacks. Each check but one
+  sends a value that the database cannot read as its type, so no function body runs and nothing is written.
+  0022 has no function of its own, so the check of 0023 covers it. Check by hand: after the owner runs 0018,
+  the line must name 0019, not 0018. That shows that PostgREST lists a function that the app roles cannot run.
+- Phase 23, part C: a smaller first visit (2026-12-27). The writing fonts and the backdrop photos were out of
+  the install cache before. Now the KaTeX fonts of MathLive and the other alphabets of the interface fonts
+  (Vietnamese, Cyrillic) load on first use too. The install cache went from 254 files and about 3.4 MB gzip to
+  228 files and about 3.0 MB. `npm run size` fails above 3.3 MB, or when the cache holds a font of
+  `assets/fonts/` or a backdrop photo. The offline, fonts and math browser tests pass.
+- Phase 23, part B: the line "You stopped at" (2026-12-27, decision K4). An item that opens after 8 hours or
+  more shows the last sentence before the cursor over the text, for 12 seconds or until the first key. The
+  live region reads it one time, and it never takes the focus. Settings, Writing, "Show where I stopped" turns
+  it off. `src/features/editor/pickUp.ts` holds the rules. No stored data changed.
+- Phase 23, part A: the buddy goes with the writer (2026-12-27, `docs/plans/phase-23.md`, ADR 0025):
+  - The buddy, its name, its works, its coins and its items go in each backup file and in sync. A new device
+    or a restore gets the same buddy. The zoom, the size, the panel and the home project stay on each device.
+  - Coins are a ledger: each reward keeps its coins under an id (`work:bunny:3`), and each buy keeps its price.
+    A merge of two devices keeps each reward one time, so no coin counts twice and no coin goes away. A store
+    from before keeps its coins and items.
+  - A new Dexie table `buddy` (version 16) syncs as a group of its own. An older Vlo skips its blob. The keeper
+    (`src/features/buddy/keeper.ts`) copies the `localStorage` stores into it and back.
+  - Privacy page version 28. Help version 41. No migration, no new package. `BACKUP_VERSION` stays at 17.
 - The buddy no longer goes blank, and each writer meets one (2026-12-27, ADR 0025):
   - Fix: the pictures of the buddy, the rooms and the outfits went blank with a sad face. Chrome keeps a canvas on
     the graphics card, and each restart of its graphics process, such as after sleep, empties it. A still picture
@@ -379,8 +411,8 @@ Last update: 2026-12-27
   - A Word export with comments writes each reply as a Word reply (with a parent in commentsExtended)
     and marks a resolved thread as done. An import puts Word replies back in the thread, and an editor's
     new reply on the writer's own comment joins it.
-  - Not built yet: reactions on a comment, a sheet from the bottom for a thread on phones (the Comment
-    panel opens at the words), and the resolved state from a Word file.
+  - Not built yet: reactions on a comment and the resolved state from a Word file. Phase 23 added the sheet
+    from the bottom for a thread on phones.
 
 - Phase 19, Part B: the core writing tools (2026-11-17, `docs/plans/phase-19.md`):
   - Prose has Heading 4, checklists and page breaks (Ctrl+Enter). Each export maps them: Word has a real

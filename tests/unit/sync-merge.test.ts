@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { clockKey } from '@/features/sync/clock';
+import { cleanShared } from '@/features/buddy/shared';
 import { mergeRows, type Version } from '@/features/sync/merge';
 
 /* Plan Task I6 (decision R6): the newer change of a row wins, and no day loses words. */
@@ -103,4 +104,24 @@ test('a project delete loses to a row of the project that the delete never saw',
   const image: Version = { table: 'images', id: 'g', at: 7, row: { id: 'g', projectId: 'p' } };
   const gone = { table: 'projects' as const, id: 'p', at: 9, seen: 8 };
   expect(mergeRows(side(mine, image), [gone]).take).toEqual([gone]);
+});
+
+test('a buddy row joins both copies, so no work and no coin goes away (ADR 0025)', () => {
+  const buddy = (at: number, earned: Record<string, number>, namedAt: number): Version => ({
+    table: 'buddy',
+    id: 'buddy',
+    at,
+    row: { id: 'buddy', ...cleanShared({ buddy: 'bunny', name: 'Clover', namedAt, career: { earned } }) },
+  });
+  const plan = mergeRows(side(buddy(9, { 'work:bunny:0': 30 }, 2)), [
+    buddy(5, { 'work:bunny:0': 30, 'work:bunny:1': 30 }, 1),
+  ]);
+  expect(plan.take).toEqual([]);
+  expect(plan.keep).toEqual([buddy(9, { 'work:bunny:0': 30, 'work:bunny:1': 30 }, 2)]);
+  // A copy that adds nothing changes nothing.
+  expect(mergeRows(side(buddy(9, { a: 1 }, 2)), [buddy(5, { a: 1 }, 2)])).toEqual({
+    take: [],
+    keep: [],
+    revive: [],
+  });
 });

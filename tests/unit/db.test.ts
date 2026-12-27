@@ -44,13 +44,14 @@ afterEach(async () => {
 });
 
 describe('Vlo database', () => {
-  test('version 15 has the Phase 1 tables, the music, the template views, the network log, the shares, the Codex, research, the sync clock, the item versions, the authorship record, the series, the sources and the images', () => {
+  test('version 16 has the Phase 1 tables, the music, the template views, the network log, the shares, the Codex, research, the sync clock, the item versions, the authorship record, the series, the sources, the images and the buddy', () => {
     expect(db.name).toBe('vlo');
-    expect(db.verno).toBe(15);
+    expect(db.verno).toBe(16);
     expect(db.tables.map((t) => t.name).sort()).toEqual([
       'appMeta',
       'audioFiles',
       'authorship',
+      'buddy',
       'cardLinks',
       'cards',
       'codex',
@@ -104,7 +105,7 @@ describe('Vlo database', () => {
 
     const upgraded = new VloDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(15);
+    expect(upgraded.verno).toBe(16);
     expect((await upgraded.networkLog.get('n1'))?.host).toBe('api.groq.com');
     await upgraded.shares.add({
       id: 'sh1',
@@ -141,7 +142,7 @@ describe('Vlo database', () => {
 
     const upgraded = new VloDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(15);
+    expect(upgraded.verno).toBe(16);
     expect((await upgraded.projects.get('kept'))?.title).toBe('Salt');
     expect((await upgraded.projects.get('kept'))?.templates).toEqual(['poetry']);
     expect(await upgraded.items.count()).toBe(1);
@@ -186,7 +187,7 @@ describe('Vlo database', () => {
 
     const upgraded = new VloDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(15);
+    expect(upgraded.verno).toBe(16);
     expect((await upgraded.projects.get('kept'))?.title).toBe('Salt');
     expect(await upgraded.items.count()).toBe(1);
     expect(await upgraded.audioFiles.count()).toBe(1);
@@ -247,7 +248,7 @@ describe('Vlo database', () => {
 
     const upgraded = new VloDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(15);
+    expect(upgraded.verno).toBe(16);
     const rows = await upgraded.projects.toArray();
     const byId = new Map(rows.map((r) => [r.id, r]));
     expect(byId.get('poems')?.templates).toEqual(['poetry']);
@@ -299,7 +300,7 @@ describe('Vlo database', () => {
 
     const upgraded = new VloDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(15);
+    expect(upgraded.verno).toBe(16);
     expect((await upgraded.items.get('a'))?.wordCount).toBe(5);
     // Version 14 counts every item again, so the English project now has the real count of its text.
     expect((await upgraded.items.get('b'))?.wordCount).toBe(3);
@@ -351,7 +352,7 @@ describe('Vlo database', () => {
 
     const upgraded = new VloDb(name);
     await upgraded.open();
-    expect(upgraded.verno).toBe(15);
+    expect(upgraded.verno).toBe(16);
     expect((await upgraded.items.get('a'))?.wordCount).toBe(7);
     // An item with no text copy keeps its count.
     expect((await upgraded.items.get('b'))?.wordCount).toBe(3);

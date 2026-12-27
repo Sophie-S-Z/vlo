@@ -28,6 +28,7 @@ import {
   DialogTrigger,
 } from '@/ui/dialog';
 import { openPanel, takeWordsToShow } from './commands/editorBus';
+import { positionOfToken } from './lastPlace';
 import { selectComment } from './extensions/comment';
 import { ReviewMargin } from './ReviewMargin';
 import { Editor } from './Editor';
@@ -227,6 +228,15 @@ export function EditorPane({
       const what = next && !beside ? takeWordsToShow(id) : null;
       if (!next || what === null) return;
       const show = () => {
+        if ('at' in what) {
+          const pos = positionOfToken(next, what.at);
+          if (pos === null) {
+            setNotice('This link goes to a place that the text does not have now.');
+            return;
+          }
+          next.chain().focus().setTextSelection(pos).scrollIntoView().run();
+          return;
+        }
         if ('comment' in what) {
           if (!selectComment(next, what.comment)) {
             setNotice('This comment is not in the text now.');

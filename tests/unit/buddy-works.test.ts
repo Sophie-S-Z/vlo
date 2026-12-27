@@ -6,6 +6,7 @@ import {
   advance,
   buy,
   cleanCareer,
+  coinsOf,
   owns,
   pieceOf,
   targetOf,
@@ -60,7 +61,8 @@ describe('a finished work', () => {
   it('goes on the shelf, gives coins and carries the words that are left', () => {
     const career = go(fresh, 310);
     expect(career.works).toEqual([{ buddy: 'bunny', piece: 0, words: 300, on: '2026-12-27' }]);
-    expect(career).toMatchObject({ words: 10, coins: 30, seen: 0 });
+    expect(career).toMatchObject({ words: 10, seen: 0, earned: { 'work:bunny:0': 30 } });
+    expect(coinsOf(career)).toBe(30);
   });
 
   it('finishes more than one work when many words come at once', () => {
@@ -97,17 +99,19 @@ describe('a finished work', () => {
 });
 
 describe('the shop', () => {
-  const rich: Career = { ...fresh, coins: 100 };
+  const rich: Career = { ...fresh, earned: { gift: 100 } };
+  const at = 1_000;
 
-  it('sells an item one time and puts it on', () => {
-    const bought = buy(rich, 'glasses');
-    expect(bought).toMatchObject({ coins: 40, outfit: 'glasses', owned: ['glasses'] });
-    expect(buy(bought, 'glasses')).toBe(bought);
+  it('sells an item one time, keeps its price and puts it on', () => {
+    const bought = buy(rich, 'glasses', at);
+    expect(bought).toMatchObject({ outfit: 'glasses', paid: { glasses: 60 }, lookAt: at });
+    expect(coinsOf(bought)).toBe(40);
+    expect(buy(bought, 'glasses', at)).toBe(bought);
   });
 
   it('refuses an item that costs too much, or that only finished works open', () => {
-    expect(buy({ ...rich, coins: 10 }, 'glasses').owned).toEqual([]);
-    expect(buy(rich, 'flower')).toBe(rich);
+    expect(buy({ ...fresh, earned: { gift: 10 } }, 'glasses', at).paid).toEqual({});
+    expect(buy(rich, 'flower', at)).toBe(rich);
   });
 
   it('opens some items with finished works', () => {
@@ -115,12 +119,16 @@ describe('the shop', () => {
     expect(owns(go(fresh, 300), 'flower')).toBe(true);
   });
 
-  it('puts on only what the writer has, and takes an outfit off', () => {
-    expect(wear(fresh, 'seaside')).toBe(fresh);
-    const worn = wear(go(fresh, 300), 'flower');
-    expect(worn.outfit).toBe('flower');
-    expect(wear(worn, 'flower').outfit).toBeNull();
-    expect(wear({ ...worn, owned: ['seaside'], room: 'seaside' }, 'seaside').room).toBe('seaside');
+  it('puts on only what the writer has, takes an outfit off, and records the time', () => {
+    expect(wear(fresh, 'seaside', at)).toBe(fresh);
+    const worn = wear(go(fresh, 300), 'flower', at);
+    expect(worn).toMatchObject({ outfit: 'flower', lookAt: at });
+    expect(wear(worn, 'flower', at + 1).outfit).toBeNull();
+    expect(wear({ ...worn, paid: { seaside: 250 }, room: 'seaside' }, 'seaside', at).room).toBe('seaside');
+  });
+
+  it('never shows fewer than 0 coins', () => {
+    expect(coinsOf({ ...fresh, earned: { gift: 10 }, paid: { glasses: 60 } })).toBe(0);
   });
 
   it('gives each item one way to get it', () => {
@@ -140,13 +148,40 @@ describe('the stored works', () => {
         words: -3,
         works: [{ buddy: 'dragon', piece: 0, words: 1, on: 'x' }, null],
         seen: 9,
-        coins: 'many',
-        owned: ['glasses', 'boat'],
+        earned: { gift: 7, bad: -1, worse: 'x' },
+        paid: { glasses: 60, boat: 9, beret: 'x' },
         room: 'moon',
         outfit: 'glasses',
+        lookAt: -4,
       }),
-    ).toEqual({ ...fresh, counted: { '2026-12-27': 5 }, owned: ['glasses'], outfit: 'glasses' });
+    ).toEqual({
+      ...fresh,
+      counted: { '2026-12-27': 5 },
+      earned: { gift: 7 },
+      paid: { glasses: 60 },
+      outfit: 'glasses',
+    });
     // An outfit or a room that the writer does not have comes off.
     expect(cleanCareer({ room: 'seaside', outfit: 'beret' })).toMatchObject({ room: 'study', outfit: null });
+  });
+
+  it('keeps the coins and the items of a store from before Phase 23', () => {
+    const old = cleanCareer({ coins: 75, owned: ['glasses', 'boat'], outfit: 'glasses', works: [] });
+    expect(old).toMatchObject({ earned: { before: 135 }, paid: { glasses: 60 }, outfit: 'glasses' });
+    expect(coinsOf(old)).toBe(75);
+    expect(cleanCareer({ coins: 'many', owned: [] }).earned).toEqual({});
+  });
+
+  it('sorts the works by day, then by buddy, then by number', () => {
+    const works = [
+      { buddy: 'penguin', piece: 0, words: 300, on: '2026-12-27' },
+      { buddy: 'bunny', piece: 1, words: 300, on: '2026-12-27' },
+      { buddy: 'bunny', piece: 0, words: 300, on: '2026-12-20' },
+    ];
+    expect(cleanCareer({ works }).works.map((w) => `${w.buddy}${String(w.piece)}`)).toEqual([
+      'bunny0',
+      'bunny1',
+      'penguin0',
+    ]);
   });
 });

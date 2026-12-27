@@ -457,11 +457,30 @@ test('a writer sends feedback, and the owner reads it, marks it and sees the cou
   await owner.goto('/owner');
   await expect(owner.getByText('This page is for the owner of Vlo.')).toBeVisible();
 
-  // An owner finds the page from the Account page.
+  // An owner finds the page from the Account page. A live database without migration 0023 gets one line
+  // (Phase 23, Task D1). PostgREST answers PGRST202 for a function that does not exist.
   fake.accounts?.makeOwner('owner@example.com');
+  await owner.route('**/rest/v1/rpc/vlo_hit', (route) =>
+    route.fulfill({
+      status: 404,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        code: 'PGRST202',
+        message: 'Could not find the function public.vlo_hit(p_all, p_each, p_kind) in the schema cache',
+      }),
+    }),
+  );
   await owner.goto('/account');
   await ownerLink.click();
   await expect(owner.getByRole('heading', { level: 1, name: 'Owner' })).toBeVisible();
+  await expect(owner.locator('[data-vlo-schema-check]')).toContainText(
+    'The live database lacks migration 0022 or 0023.',
+  );
+  // Each check before it found its function, and none got a value that its function can read.
+  expect(fake.calls.filter((call) => call.name === 'sync_check').at(-1)?.body).toEqual({
+    p_space: 'x',
+    p_token: '',
+  });
   await expect(owner.getByText('Accounts', { exact: true })).toBeVisible();
   await expect(owner.getByRole('heading', { name: 'Words written today' })).toBeVisible();
   await expect(owner.getByRole('table', { name: 'Today against other days' })).toContainText(

@@ -106,20 +106,20 @@ title or name, and the privacy page lists them. Settings has no switch for them.
 
 ## 5. Commands
 
-| Command                | What it does                                                                        |
-| ---------------------- | ----------------------------------------------------------------------------------- |
-| `npm ci`               | Installs the packages from the lock file.                                           |
-| `npm run dev`          | Starts the development server.                                                      |
-| `npm run build`        | Builds the app into `dist/`.                                                        |
-| `npm run preview`      | Serves `dist/` on port 4173.                                                        |
-| `npm run typecheck`    | Runs TypeScript on every project (`tsc -b`).                                        |
-| `npm run lint`         | Runs ESLint, with the network rule.                                                 |
-| `npm run format:check` | Checks the Prettier style. `npm run format` fixes it.                               |
-| `npm test`             | Runs the unit tests with Vitest.                                                    |
-| `npm run e2e`          | Builds the app and runs the Playwright tests (only Chromium on a local machine).    |
-| `npm run size`         | Checks the initial JavaScript against the 250 KB gzip budget. Run it after a build. |
-| `npm run licenses`     | Checks the package licenses and writes `docs/licenses.md`.                          |
-| `npm run extension`    | Builds the browser extension into `dist-extension/` and `dist-extension.zip`.       |
+| Command                | What it does                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `npm ci`               | Installs the packages from the lock file.                                        |
+| `npm run dev`          | Starts the development server.                                                   |
+| `npm run build`        | Builds the app into `dist/`.                                                     |
+| `npm run preview`      | Serves `dist/` on port 4173.                                                     |
+| `npm run typecheck`    | Runs TypeScript on every project (`tsc -b`).                                     |
+| `npm run lint`         | Runs ESLint, with the network rule.                                              |
+| `npm run format:check` | Checks the Prettier style. `npm run format` fixes it.                            |
+| `npm test`             | Runs the unit tests with Vitest.                                                 |
+| `npm run e2e`          | Builds the app and runs the Playwright tests (only Chromium on a local machine). |
+| `npm run size`         | Checks the initial JavaScript (250 KB gzip) and the install cache (3.3 MB gzip). |
+| `npm run licenses`     | Checks the package licenses and writes `docs/licenses.md`.                       |
+| `npm run extension`    | Builds the browser extension into `dist-extension/` and `dist-extension.zip`.    |
 
 Before each push, run `typecheck`, `lint`, `format:check`, `test`, `build` and `size`. CI runs the same
 checks. Run one test file with `npx vitest run tests/unit/<name>.test.ts`, or one browser test with
