@@ -163,18 +163,22 @@ function layerOpen(): boolean {
   );
 }
 
-/** The left pane's place in the address: a text item or a research file (F41). */
 /** How long after the project opens Vlo looks for images that the text no longer holds. */
 const SWEEP_DELAY_MS = 10_000;
 
+/** The left pane's place in the address: a text item or a research file (F41). */
 type Place = { item: string } | { research: string };
 
-/** The item to open: the one in the address, else the first item that has an editor. */
-function openItem(project: Project, items: readonly Item[], requested: string | null): Item | undefined {
+/** The item to open: the one in the address, else the first item in the binder that has an editor. */
+export function openItem(
+  project: Project,
+  items: readonly Item[],
+  requested: string | null,
+): Item | undefined {
   const def = projectDef(project);
   return (
     items.find((i) => i.id === requested && def.editorKind(i.kind) !== null) ??
-    items.find((i) => def.editorKind(i.kind) !== null)
+    flattenTree(items).find((n) => def.editorKind(n.item.kind) !== null)?.item
   );
 }
 

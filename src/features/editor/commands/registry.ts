@@ -1385,7 +1385,11 @@ export const COMMANDS: readonly EditorCommand[] = [
       // The browser asks the writer first. A refusal leaves the text as it was.
       void clipboard.readText().then(
         (text) => {
-          if (!e.isDestroyed) e.view.pasteText(text);
+          if (e.isDestroyed) return;
+          // The event carries the text, so a poem keeps its blank lines. With no event, the stanza breaks drop.
+          const data = new DataTransfer();
+          data.setData('text/plain', text);
+          e.view.pasteText(text, new ClipboardEvent('paste', { clipboardData: data }));
         },
         () => undefined,
       );

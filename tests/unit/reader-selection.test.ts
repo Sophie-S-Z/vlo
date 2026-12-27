@@ -22,6 +22,17 @@ describe('wordsAt', () => {
     expect(picked?.quote).toBe('a'.repeat(199));
     expect(wordsAt('b'.repeat(300), 'b'.repeat(300), 0)?.quote).toHaveLength(200);
   });
+
+  test('finds words over two poem lines, a double space or an indent', () => {
+    expect(wordsAt('end.  Next one', 'end. Next', 0)).toEqual({ quote: 'end.  Next', start: 0, end: 10 });
+    // A selection over two lines has no space between them. The block's text joins the lines with a space.
+    expect(wordsAt('The wind the  sea', 'windthe  sea', 0)).toEqual({
+      quote: 'wind the  sea',
+      start: 4,
+      end: 17,
+    });
+    expect(wordsAt('    Indented line', 'Indented', 0)).toEqual({ quote: 'Indented', start: 4, end: 12 });
+  });
 });
 
 test('pickedWords reads a selection in one block, and the second of two equal phrases', () => {
@@ -42,4 +53,18 @@ test('pickedWords reads a selection in one block, and the second of two equal ph
   expect(pickedWords(selection, () => TEXT)).toBeNull();
   selection?.removeAllRanges();
   expect(pickedWords(selection, () => TEXT)).toBeNull();
+});
+
+test('pickedWords reads a selection over two lines of a poem', () => {
+  document.body.innerHTML = `<div data-place="0:1"><p>The wind</p><p>the  sea</p></div>`;
+  const [one, two] = Array.from(document.querySelectorAll('p'), (line) => line.firstChild ?? new Text());
+  const selection = document.getSelection();
+  selection?.setBaseAndExtent(one ?? new Text(), 4, two ?? new Text(), 8);
+  expect(pickedWords(selection, () => 'The wind the  sea')).toEqual({
+    place: '0:1',
+    quote: 'wind the  sea',
+    start: 4,
+    end: 17,
+  });
+  selection?.removeAllRanges();
 });

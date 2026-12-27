@@ -40,8 +40,8 @@ export function ResearchView({ file, onDeleted }: { file: ResearchFile; onDelete
             </h2>
             <p className="text-sm text-muted">
               {KIND_LABEL[view]}
-              {file.data ? `, ${formatSize(file.size)}` : ''}. Research stays on this device, and exports
-              leave it out.
+              {file.data ? `, ${formatSize(file.size)}` : ''}. Research files stay in this browser. With sync
+              on, files up to 2 MB go sealed to your other devices. Exports leave research out.
             </p>
           </div>
           <Button

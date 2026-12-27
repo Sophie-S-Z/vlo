@@ -1,5 +1,6 @@
 import { Fragment, useId, useState } from 'react';
 import { moveItem } from '@/features/binder/items';
+import { flattenTree } from '@/features/binder/tree';
 import type { Card, CardLink, Item, Thread } from '@/lib/db';
 import { orderAfterLast } from '@/lib/order';
 import { Button } from '@/ui/button';
@@ -169,7 +170,9 @@ function MoveDialog({
   onClose: () => void;
   announce: (message: string) => void;
 }) {
-  const chapters = items.filter((i) => i.kind === 'chapter');
+  const chapters = flattenTree(items)
+    .map((n) => n.item)
+    .filter((i) => i.kind === 'chapter');
   const scene = card?.itemId === undefined ? undefined : items.find((i) => i.id === card.itemId);
   const [target, setTarget] = useState('');
   const fieldId = useId();

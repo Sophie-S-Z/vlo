@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { Editor } from '@tiptap/core';
 import * as Y from 'yjs';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { command } from '@/features/editor/commands/registry';
 import { poemExtensions } from '@/features/editor/extensions/poem';
 import { proseExtensions } from '@/features/editor/extensions/prose';
 import { parsePoemText, poemDataFromDoc, poemDataToJSON, poemDataToText } from '@/features/editor/poemText';
@@ -54,6 +55,7 @@ function cursorAt(stanza: number, line: number, offset?: number) {
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   editor.destroy();
   document.body.replaceChildren();
 });
@@ -143,6 +145,35 @@ describe('poem editor', () => {
     cursorAt(0, 0, 4);
     editor.view.pasteText('  and  pepper', clipboard({ 'text/plain': '  and  pepper' }));
     expect(lines()).toEqual([['Salt  and  pepper', 'Tide']]);
+  });
+
+  test('Paste as plain text from a menu keeps the stanza breaks', async () => {
+    // jsdom has no DataTransfer or ClipboardEvent. These stand in for the browser's.
+    class Data {
+      private types = new Map<string, string>();
+      setData(type: string, value: string) {
+        this.types.set(type, value);
+      }
+      getData(type: string) {
+        return this.types.get(type) ?? '';
+      }
+    }
+    vi.stubGlobal('DataTransfer', Data);
+    vi.stubGlobal('ClipboardEvent', function (type: string, init?: { clipboardData?: Data }) {
+      return Object.assign(new Event(type, { cancelable: true }), {
+        clipboardData: init?.clipboardData ?? null,
+      });
+    });
+    const readText = () => Promise.resolve('a\nb\n\nc');
+    Object.defineProperty(navigator, 'clipboard', { value: { readText }, configurable: true });
+    editor.commands.clearContent();
+    const paste = command('paste-plain');
+    if (paste.kind !== 'run') throw new Error('paste-plain is not a run command');
+    expect(paste.run(editor)).toBe(true);
+    await vi.waitFor(() => {
+      expect(lines()).toEqual([['a', 'b'], ['c']]);
+    });
+    Reflect.deleteProperty(navigator, 'clipboard');
   });
 
   test('copy writes stanzas with one blank line between them', () => {

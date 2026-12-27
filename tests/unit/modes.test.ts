@@ -56,9 +56,9 @@ describe('changesFor', () => {
     expect(lines).toContain('aliases, never real names');
   });
 
-  it('says that Pen mode unloads the AI code and sends nothing', () => {
+  it('says that Pen mode unloads the AI code', () => {
     expect(changesFor('pen', { templates: ['novel'], aliasAiRequests: false }).join(' ')).toContain(
-      'sends nothing',
+      'stops loading its AI code',
     );
   });
 

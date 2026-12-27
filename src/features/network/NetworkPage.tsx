@@ -41,13 +41,13 @@ function modesText(modes: readonly AiMode[]): string {
   const open = modes.filter((m) => m !== 'pen');
   if (open.length === 0)
     return modes.length === 1
-      ? 'Your project is in Pen mode, so Vlo sends nothing.'
-      : `All ${String(modes.length)} projects are in Pen mode, so Vlo sends nothing.`;
-  const counts = (['reader', 'cowriter'] as const)
+      ? 'Your project is in Pen mode, so Vlo sends no AI request.'
+      : `All ${String(modes.length)} projects are in Pen mode, so Vlo sends no AI request.`;
+  const inModes = (['reader', 'cowriter'] as const)
     .map((mode) => ({ mode, n: open.filter((m) => m === mode).length }))
     .filter((c) => c.n > 0)
     .map((c) => `${String(c.n)} in ${MODE_LABEL[c.mode]} mode`);
-  return `${counts.join(' and ')}. Nothing leaves until you ask the AI for something.`;
+  return `${inModes.join(' and ')}. Vlo sends an AI request only when you ask the AI for something.`;
 }
 
 export function NetworkPage() {

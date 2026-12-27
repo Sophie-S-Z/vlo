@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { useDocumentTitle } from '@/app/useDocumentTitle';
 import { AI_POLICY } from './aiPolicy';
 
-/* The AI policy page (spec section 10, plan Task D7): four statements, with a version and a date. */
+/* The AI policy page (spec section 10, plan Task D7): its statements, with a version and a date. */
 
 const date = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
 

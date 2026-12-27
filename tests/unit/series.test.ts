@@ -113,6 +113,13 @@ describe('series', () => {
     expect(await names(one.project.id)).toEqual(['Hale']);
   });
 
+  test('a book that leaves is marked as changed, so folder save and the backup reminder see it', async () => {
+    const { two } = await twoBooks();
+    await db.projects.update(two.project.id, { updatedAt: 1 });
+    await leaveSeries(two.project.id);
+    expect((await db.projects.get(two.project.id))?.updatedAt).toBeGreaterThan(1);
+  });
+
   test('a deleted book leaves its series', async () => {
     const { one, two, series } = await twoBooks();
     await deleteProject(one.project.id);

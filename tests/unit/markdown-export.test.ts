@@ -87,4 +87,40 @@ describe('Markdown export', () => {
     );
     expect(md.render(toMarkdown(doc))).toContain('<p>1. Not a list</p>');
   });
+
+  test('a link with brackets in its address keeps the whole address', () => {
+    const link = { type: 'link', attrs: { href: 'https://example.com/a)b(c' } };
+    const doc = singleDoc(
+      {
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'site', marks: [link] }] }],
+      },
+      'prose',
+    );
+    const markdown = toMarkdown(doc);
+    expect(markdown).toContain('[site](https://example.com/a%29b%28c)');
+    expect(md.render(markdown)).toContain('<a href="https://example.com/a%29b%28c">site</a>');
+  });
+
+  test('a line after a hard break that starts like a list stays text', () => {
+    const doc = singleDoc(
+      {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'He said:' },
+              { type: 'hardBreak' },
+              { type: 'text', text: '- Hello' },
+            ],
+          },
+        ],
+      },
+      'prose',
+    );
+    const markdown = toMarkdown(doc);
+    expect(markdown).toContain('He said:\\\n\\- Hello');
+    expect(md.render(markdown)).toContain('<p>He said:<br>\n- Hello</p>');
+  });
 });

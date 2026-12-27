@@ -1,7 +1,16 @@
 import * as Y from 'yjs';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { addItem, deleteItem, moveItem, nextTitle, setStoryDate, updateItem } from '@/features/binder/items';
+import {
+  addItem,
+  deleteItem,
+  moveItem,
+  nextTitle,
+  recordingsUnder,
+  setStoryDate,
+  updateItem,
+} from '@/features/binder/items';
 import { createProject } from '@/features/library/projects';
+import { addRecording } from '@/features/research/research';
 import { db } from '@/lib/db';
 import { itemDocName } from '@/lib/itemDocName';
 import { openItemDoc } from '@/lib/ydocs';
@@ -107,4 +116,20 @@ test('setStoryDate gives a scene its story date (F67), and null takes the date o
   const item = await db.items.get(firstItemId);
   expect(item && 'storyDate' in item).toBe(false);
   expect((await db.projects.get(project.id))?.updatedAt).toBeGreaterThanOrEqual(project.updatedAt);
+});
+
+test('a memory keeps its recordings, unless the writer picks to delete them too', async () => {
+  const { project, firstItemId: memory } = await createProject({ title: 'Kin', templates: ['memoir'] });
+  const other = await addItem(project.id, null, 'memory', 'Memory 2');
+  const audio = new Blob(['x'], { type: 'audio/webm' });
+  await addRecording(project.id, memory, audio, 'Where did you grow up?');
+  await addRecording(project.id, other.id, audio, 'Who was there?');
+  expect(await recordingsUnder(memory)).toBe(1);
+
+  await deleteItem(memory);
+  expect(await db.research.count()).toBe(2);
+
+  expect(await recordingsUnder(other.id)).toBe(1);
+  await deleteItem(other.id, { recordings: true });
+  expect((await db.research.toArray()).map((f) => f.itemId)).toEqual([memory]);
 });

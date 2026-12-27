@@ -1,9 +1,13 @@
 import JSZip from 'jszip';
 import { describe, expect, test } from 'vitest';
 import { NODE_MARK } from '@/features/editor/textMap';
+import { buildExportDoc } from '@/features/export/build';
+import { toDocx } from '@/features/export/docx';
+import { bookmarkName } from '@/features/export/model';
 import { readReview } from '@/features/import/review';
 import { ImportError } from '@/features/import/tree';
 import { reviewedDocx } from '../fixtures/review';
+import { item, project, updateOf } from './export-fixtures';
 
 /* Plan Task I3 (roadmap F45, decision R3): Vlo reads an editor's changes from a Word file it exported. */
 
@@ -59,6 +63,32 @@ describe('readReview', () => {
       { original: `One two${NODE_MARK}`, changes: [{ ...comment, from: 4, to: 8 }] },
       { original: `${NODE_MARK} three`, changes: [{ ...comment, from: 0, to: 7 }] },
     ]);
+  });
+
+  test('the bookmark of a linked heading does not start a new section', async () => {
+    const inserted = { type: 'suggestion', attrs: { id: 's1', kind: 'insert', pass: 1, at: 1, by: '' } };
+    const content = [
+      { type: 'paragraph', content: [{ type: 'text', text: 'Mira finds the ledger.' }] },
+      {
+        type: 'heading',
+        attrs: { level: 3, anchor: 'h-0000abcd' },
+        content: [{ type: 'text', text: 'Dawn' }],
+      },
+      { type: 'paragraph', content: [{ type: 'text', text: 'She runs.', marks: [inserted] }] },
+    ];
+    const id = 'a1b2c3d4-0000-4000-8000-000000000001';
+    const exported = buildExportDoc({
+      project: project('novel'),
+      items: [item(id, 'scene', 'One')],
+      scope: { kind: 'item', itemId: id },
+      updates: new Map([[id, updateOf({ type: 'doc', content }, 'prose')]]),
+      review: { changes: true, comments: false },
+    });
+    const review = await readReview(await toDocx(exported));
+    expect([...review.sections.keys()]).toEqual([bookmarkName(id)]);
+    const paragraphs = review.sections.get(bookmarkName(id)) ?? [];
+    expect(paragraphs.map((p) => p.original)).toEqual(['Mira finds the ledger.', 'Dawn', '']);
+    expect(paragraphs[2]?.changes).toMatchObject([{ kind: 'insert', at: 0, text: 'She runs.' }]);
   });
 
   test('a file with no Vlo bookmark is foreign, and a file that is not Word fails', async () => {
