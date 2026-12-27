@@ -7,7 +7,7 @@
 export type BuddySize = 'compact' | 'expanded';
 
 export const WINDOW_SIZE: Record<BuddySize, { width: number; height: number }> = {
-  compact: { width: 300, height: 190 },
+  compact: { width: 340, height: 180 },
   expanded: { width: 400, height: 640 },
 };
 

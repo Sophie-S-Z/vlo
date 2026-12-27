@@ -7,6 +7,18 @@ import { setBuddySettings } from './settings';
 
 const number = new Intl.NumberFormat('en');
 
+/** How far a goal or a work is, from 0 to 1. The text beside it says the same in numbers. */
+export function ProgressLine({ share }: { share: number }) {
+  return (
+    <div aria-hidden="true" className="h-1.5 w-full overflow-hidden rounded-full bg-rule">
+      <div
+        className="h-full rounded-full bg-accent transition-[width] duration-(--dur-medium) ease-out"
+        style={{ width: `${String(share * 100)}%` }}
+      />
+    </div>
+  );
+}
+
 /** Today (design 8.3): the home project, its goal and streak, and where today's words came from. */
 export function TodayPanel({
   projects,
@@ -68,11 +80,21 @@ export function TodayPanel({
           </Button>
         </div>
       ) : (
-        <p className="text-sm">
-          {today.streak === 0
-            ? 'Meet the goal today to start a streak.'
-            : `${number.format(today.streak)} ${today.streak === 1 ? 'day' : 'days'} in a row.`}
-        </p>
+        <div className="grid gap-2">
+          {today.goal !== null && today.goal > 0 && (
+            <>
+              <p className="text-sm">
+                Goal of today: {number.format(today.words)} of {number.format(today.goal)} words
+              </p>
+              <ProgressLine share={Math.min(1, today.words / today.goal)} />
+            </>
+          )}
+          <p className="text-sm">
+            {today.streak === 0
+              ? 'Meet the goal today to start a streak.'
+              : `${number.format(today.streak)} ${today.streak === 1 ? 'day' : 'days'} in a row.`}
+          </p>
+        </div>
       )}
     </div>
   );

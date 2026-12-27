@@ -8,25 +8,27 @@ import { db, type Project } from '@/lib/db';
 import { Button } from '@/ui/button';
 import { cn } from '@/ui/cn';
 import { Segmented } from '@/ui/segmented';
-import { buddyOf } from './buddies';
 import { BuddySprite } from './BuddySprite';
 import { milestone, todayOf, wordsSince } from './home';
 import { IdeasPanel } from './IdeasPanel';
 import { MeetBuddy } from './MeetBuddy';
-import { moodAt, showNudge } from './mood';
+import { CHEER_MS, moodAt, showNudge } from './mood';
 import { NotePanel } from './NotePanel';
 import { setBuddySettings, stepZoom, type BuddyPanelId, type BuddySettings } from './settings';
 import { SPRINT_MINUTES, SprintPanel, type Sprint, type SprintMinutes } from './SprintPanel';
-import { TodayPanel } from './TodayPanel';
+import { ProgressLine, TodayPanel } from './TodayPanel';
 import { useNow } from './useTypingPulse';
+import { ITEMS } from './items';
+import { changeCareer, finishedBy, pieceOf, sceneOf, targetOf, type Career } from './works';
+import { WorkCard, WorksPanel } from './WorksPanel';
 
 const TABS: { value: BuddyPanelId; label: string }[] = [
   { value: 'today', label: 'Today' },
   { value: 'note', label: 'Note' },
   { value: 'sprint', label: 'Sprint' },
   { value: 'ideas', label: 'Ideas' },
+  { value: 'works', label: 'Works' },
 ];
-const CHEER_MS = 4_000;
 const number = new Intl.NumberFormat('en');
 
 function IconButton({
@@ -51,6 +53,7 @@ function IconButton({
  */
 export function BuddyPanel({
   settings,
+  career,
   data,
   host,
   floating,
@@ -59,6 +62,8 @@ export function BuddyPanel({
   onFleshOut,
 }: {
   settings: BuddySettings;
+  /** The buddy's works, coins and items. */
+  career: Career;
   /** The Library's projects and the home project, from `useHome`. Undefined while they load. */
   data: { projects: Project[]; home: Project | null } | undefined;
   /** The window that shows the panel: the tab, or the buddy window. */
@@ -97,6 +102,21 @@ export function BuddyPanel({
       setCheerUntil(now + CHEER_MS);
     } else if (crossed !== null) setAnnounce(`${String(crossed)}% of the goal of today.`);
   }
+
+  // A finished work: the buddy cheers, and its cover waits in the panel until the writer puts it away.
+  const finished = career.works.length;
+  const [known, setKnown] = useState(finished);
+  const last = career.seen < finished ? career.works.at(-1) : undefined;
+  if (known !== finished) {
+    setKnown(finished);
+    if (finished > known && last) {
+      setCheerUntil(now + CHEER_MS);
+      setAnnounce(`${settings.name} finished ${pieceOf(last.buddy, last.piece).title}.`);
+    }
+  }
+  const opened = ITEMS.filter(
+    (item) => 'works' in item && item.works > career.seen && item.works <= finished,
+  ).map((item) => item.label);
 
   const sprintWords = (sprint: Sprint, project: Project) =>
     wordsSince(sprint.startVlo, project.settings.wordsByDay ?? {}) +
@@ -139,7 +159,7 @@ export function BuddyPanel({
     };
   }, [floating, host, settings.zoom]);
 
-  const buddy = settings.buddy ? buddyOf(settings.buddy) : null;
+  const { buddy } = settings;
   const mood = moodAt({ lastKeyAt, now, cheerUntil });
   const compact = settings.size === 'compact';
   const zoomStyle = { zoom: settings.zoom / 100 };
@@ -159,7 +179,9 @@ export function BuddyPanel({
           />
         ) : (
           <div className="grid justify-items-start gap-3">
-            <p className="text-sm text-muted">A writing buddy types when you type, and naps when you stop.</p>
+            <p className="text-sm text-muted">
+              A writing buddy writes when you write, and dozes when you stop.
+            </p>
             <Button
               onClick={() => {
                 setMeeting(true);
@@ -173,7 +195,9 @@ export function BuddyPanel({
     );
   }
 
-  const share = today?.goal ? Math.min(1, today.words / today.goal) : null;
+  const scene = sceneOf(career, buddy);
+  const piece = finishedBy(career, buddy);
+  const target = targetOf(piece);
   const countLine = today
     ? today.goal
       ? `${number.format(today.words)} of ${number.format(today.goal)} words today`
@@ -206,11 +230,12 @@ export function BuddyPanel({
         <div className="relative shrink-0">
           {!settings.hidden && (
             <BuddySprite
-              buddy={buddy.id}
-              tone={settings.tone}
+              scene={scene}
               name={settings.name}
               mood={mood}
-              size={compact ? 96 : 160}
+              view={compact ? 'desk' : 'room'}
+              scale={compact ? 3 : 4}
+              showWord={!compact}
             />
           )}
           {showNudge(lastKeyAt, now) && !compact && (
@@ -221,18 +246,38 @@ export function BuddyPanel({
         </div>
         <div className={cn('grid min-w-0 gap-1.5', compact ? 'flex-1' : 'w-full')}>
           <h1 className="truncate font-display text-xl font-semibold">{settings.name}</h1>
-          {today && <p className="text-sm tabular-nums">{countLine}</p>}
-          {share !== null && (
-            <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-rule">
-              <div
-                className="h-full rounded-full bg-accent transition-[width] duration-(--dur-medium) ease-out"
-                style={{ width: `${String(share * 100)}%` }}
-              />
-            </div>
-          )}
+          <p className="text-sm tabular-nums">
+            {!compact && `Writing ${pieceOf(buddy, piece).form}: `}
+            {number.format(Math.min(career.words, target))} of {number.format(target)} words
+          </p>
+          <ProgressLine share={scene.share} />
+          {today && <p className="text-sm text-muted tabular-nums">{countLine}</p>}
         </div>
         {compact && sizeButton}
       </header>
+
+      {!compact && last && (
+        <div className="grid gap-3 rounded-[var(--radius-card)] border border-rule bg-surface p-4">
+          <h2 className="font-display text-lg font-semibold">
+            {finished - career.seen === 1
+              ? `${settings.name} finished ${pieceOf(last.buddy, last.piece).form}.`
+              : `${settings.name} finished ${String(finished - career.seen)} works.`}
+          </h2>
+          <WorkCard work={last} author={settings.name} />
+          {opened.length > 0 && (
+            <p className="text-sm text-muted">New in the shop, with no coins: {opened.join(', ')}.</p>
+          )}
+          <Button
+            variant="outline"
+            className="justify-self-start"
+            onClick={() => {
+              changeCareer((now) => ({ ...now, seen: now.works.length }));
+            }}
+          >
+            Put it on the shelf
+          </Button>
+        </div>
+      )}
 
       {!compact &&
         (home && data && today ? (
@@ -287,6 +332,9 @@ export function BuddyPanel({
                     if (sprint) void endSprint(sprint);
                   }}
                 />
+              )}
+              {settings.panel === 'works' && (
+                <WorksPanel career={career} buddy={buddy} name={settings.name} />
               )}
               {settings.panel === 'ideas' && (
                 <IdeasPanel

@@ -1,9 +1,11 @@
-import type { Mood } from './buddies';
+import type { Mood } from './scene';
 
 /** The buddy types for this long after a key. */
 export const TYPING_MS = 1_500;
 /** The buddy falls asleep after a minute with no key. */
 export const SLEEP_MS = 60_000;
+/** The buddy cheers for this long at a goal, a sprint end and a finished work. */
+export const CHEER_MS = 4_000;
 /** After ten minutes of sleep, the buddy asks once for a line. */
 export const NUDGE_MS = 600_000;
 

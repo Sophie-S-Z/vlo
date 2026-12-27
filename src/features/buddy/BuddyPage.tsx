@@ -8,9 +8,10 @@ import { Button } from '@/ui/button';
 import { BuddyPanel } from './BuddyPanel';
 import { canFloat, openBuddyWindow, openPlainWindow, WINDOW_SIZE, type BuddySize } from './buddyWindow';
 import { useHome } from './home';
-import { postAck, postHost, readBatch, takeBatch } from './relay';
+import { postAck, postHost, postLook, readBatch, takeBatch } from './relay';
 import { useBuddySettings } from './settings';
 import { BUDDY_CHANNEL, useTypingPulse } from './useTypingPulse';
+import { useCareer, useWorksCount } from './works';
 
 const AssistantPanel = lazy(() => import('@/features/ai/AssistantPanel'));
 
@@ -52,6 +53,8 @@ export function BuddyPage() {
   const plain = useSearchParams()[0].get('window') === '1';
   const data = useHome(settings.homeProjectId);
   const homeId = data?.home?.id ?? null;
+  const career = useCareer();
+  useWorksCount(settings.buddy);
   const [floating, setFloating] = useState<Window | null>(null);
   const [problem, setProblem] = useState('');
   const [brainstorm, setBrainstorm] = useState<{ projectId: string; topic: string } | null>(null);
@@ -93,6 +96,12 @@ export function BuddyPage() {
     };
   }, [plain]);
 
+  const { buddy, name } = settings;
+  const { room, outfit, seen: books } = career;
+  useEffect(() => {
+    if (!plain && buddy !== null) postLook({ name, buddy, room, outfit, books });
+  }, [plain, name, buddy, room, outfit, books]);
+
   useLayoutEffect(() => {
     (floating ? floating.document.body : inTab.current)?.append(slot);
   }, [floating, slot]);
@@ -132,6 +141,7 @@ export function BuddyPage() {
   const panel = (
     <BuddyPanel
       settings={settings}
+      career={career}
       data={data}
       host={host}
       floating={floating !== null || plain}

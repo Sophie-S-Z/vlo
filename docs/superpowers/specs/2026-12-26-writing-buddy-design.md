@@ -257,7 +257,8 @@ The owner approved the design on 2026-12-27 and made three changes:
 
 ### 8.7 Part 2: the game loop
 
-Part 2 starts after the owner tries Part 1. The numbers here are starting values to tune.
+The owner chose a smaller form on 2026-12-27: see `docs/plans/phase-22-part-2.md` and ADR 0023, which replace
+this section and the six buddies of 8.1. The first design stays here as a record.
 
 - The buddy's book: the writer picks a book for the buddy from cards with a length (a postcard poem of
   100 words, a short story of 1,000, a novella of 5,000, a novel of 20,000). Each word that the writer

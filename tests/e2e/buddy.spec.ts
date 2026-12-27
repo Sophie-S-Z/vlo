@@ -17,11 +17,11 @@ async function newProject(page: Page) {
   await expect(page.getByRole('heading', { level: 2, name: 'Scene 1' })).toBeVisible();
 }
 
-/** Meets the author and names it Quill. */
+/** Meets the bear cub, up to the step that asks for its name. */
 async function meet(page: Page) {
   await page.goto('/buddy');
   await expect(page.getByRole('heading', { name: 'Meet your writing buddy' })).toBeVisible();
-  await page.getByRole('radio', { name: /^The author/ }).click();
+  await page.getByRole('radio', { name: /^The bear cub/ }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 }
 
@@ -32,9 +32,9 @@ test('the first meeting asks for a name and suggests none, and the name stays af
 }) => {
   await newProject(page);
   await page.goto('/buddy');
-  await expect(page.getByRole('radiogroup', { name: 'Buddy' }).getByRole('radio')).toHaveCount(6);
+  await expect(page.getByRole('radiogroup', { name: 'Buddy' }).getByRole('radio')).toHaveCount(5);
   expect(await seriousIssues(page)).toEqual([]);
-  await page.getByRole('radio', { name: /^The author/ }).click();
+  await page.getByRole('radio', { name: /^The bear cub/ }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
   const name = page.getByRole('textbox', { name: "What is your buddy's name?" });
@@ -71,7 +71,7 @@ test('the buddy types while the writer types, and the zoom buttons scale the pan
 
   await page.getByRole('button', { name: 'Note', exact: true }).click();
   await page.getByRole('textbox', { name: 'Note' }).pressSequentially('A harbour');
-  await expect(page.getByRole('img', { name: 'Quill is typing' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Quill is writing' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(page.getByRole('button', { name: /^Zoom 125%/ })).toBeVisible();
@@ -147,6 +147,44 @@ test('words from a writing page count toward today, and the page answers each ba
   await expect(panel(page).getByRole('definition').nth(1)).toHaveText('42');
 });
 
+test('a finished work shows its cover, goes on the shelf and pays for an outfit', async ({ page }) => {
+  await newProject(page);
+  await meet(page);
+  await page.getByRole('textbox', { name: "What is your buddy's name?" }).fill('Quill');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(panel(page)).toContainText('Writing a lullaby: 0 of 300 words');
+
+  // 640 words from a writing page: two short works of 300 words, and 40 words of the third.
+  await page.evaluate(() => {
+    const date = new Date();
+    const day = `${String(date.getFullYear())}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const batch = { source: 'vlo-extension', type: 'batch', id: 'w1', words: { [day]: 640 }, keys: 9 };
+    window.postMessage(batch, window.location.origin);
+  });
+  await expect(panel(page).getByRole('heading', { name: 'Quill finished 2 works.' })).toBeVisible();
+  await expect(panel(page).getByRole('article', { name: 'Good Night, Stairs' })).toBeVisible();
+  await expect(panel(page)).toContainText('Writing a cozy story: 40 of 1,000 words');
+  await expect(panel(page)).toContainText('New in the shop, with no coins: Flower.');
+  expect(await seriousIssues(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Put it on the shelf' }).click();
+  await expect(panel(page).getByRole('heading', { name: 'Quill finished 2 works.' })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Works', exact: true }).click();
+  await expect(panel(page).getByRole('article')).toHaveCount(2);
+  await expect(panel(page)).toContainText('60 coins');
+  await expect(page.getByRole('button', { name: 'Beret 80 coins' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Round glasses Buy for 60 coins' }).click();
+  await expect(page.getByRole('button', { name: 'Round glasses In use' })).toBeVisible();
+  await expect(panel(page)).toContainText('0 coins');
+  await page.getByRole('button', { name: 'Flower Use' }).click();
+  await expect(page.getByRole('button', { name: 'Flower In use' })).toBeVisible();
+  expect(await seriousIssues(page)).toEqual([]);
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Flower In use' })).toBeVisible();
+  await expect(panel(page).getByRole('article')).toHaveCount(2);
+});
+
 test('Flesh it out stays off in Pen mode and says why', async ({ page }) => {
   await newProject(page);
   await meet(page);
@@ -204,7 +242,7 @@ test('Pop out opens the window that stays on top, and the panel comes back when 
 
   // Typing in the tab moves the buddy in the window.
   await floating.getByRole('textbox', { name: 'Note' }).pressSequentially('Tide');
-  await expect(floating.getByRole('img', { name: 'Quill is typing' })).toBeVisible();
+  await expect(floating.getByRole('img', { name: 'Quill is writing' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Bring it back' }).click();
   await expect(panel(page).getByRole('heading', { level: 1, name: 'Quill' })).toBeVisible();
@@ -250,7 +288,7 @@ test('the editor shows the buddy in a corner, the Focus menu hides it, and typin
 
   // The editor tab tells the buddy tab that the writer types, with no words and no text.
   await editor.getByRole('main').getByRole('textbox').first().pressSequentially('The tide came in twice.');
-  await expect(page.getByRole('img', { name: 'Quill is typing' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Quill is writing' })).toBeVisible();
 
   await editor.getByRole('button', { name: 'Focus' }).click();
   await editor.getByRole('menuitemcheckbox', { name: 'Show the buddy' }).click();

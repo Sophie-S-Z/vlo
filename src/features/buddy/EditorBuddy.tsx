@@ -1,17 +1,18 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { BuddySprite } from './BuddySprite';
 import { isWritingTarget, keyKind } from './keys';
-import { moodAt } from './mood';
+import { CHEER_MS, moodAt } from './mood';
 import { useBuddySettings } from './settings';
 import { BUDDY_CHANNEL, useNow, useTypingPulse } from './useTypingPulse';
+import { pieceOf, sceneOf, useCareer, useWorksCount } from './works';
 
 /** How often the editor tells the buddy page that the writer types. */
 const SEND_MS = 1_000;
 
 /**
- * The buddy in the editor (design 8.6): a small buddy in a corner that types with the writer, and a link to
- * the buddy page. The tab also tells the buddy page and window that the writer types, with the count of
+ * The buddy in the editor (design 8.6): a small buddy in a corner that writes with the writer, and a link to
+ * the buddy page, where a finished work waits. The tab also tells the buddy page and window that the writer types, with the count of
  * keys only. It sends nothing over the network.
  */
 export function EditorBuddy() {
@@ -19,6 +20,15 @@ export function EditorBuddy() {
   const windows = useMemo(() => [window], []);
   const { lastKeyAt } = useTypingPulse(windows);
   const now = useNow(500);
+  const career = useCareer();
+  useWorksCount(settings.buddy);
+  const finished = career.works.length;
+  const [known, setKnown] = useState(finished);
+  const [cheerUntil, setCheerUntil] = useState(0);
+  if (known !== finished) {
+    setKnown(finished);
+    if (finished > known) setCheerUntil(now + CHEER_MS);
+  }
 
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return;
@@ -54,21 +64,28 @@ export function EditorBuddy() {
       </Link>
     );
 
-  const mood = moodAt({ lastKeyAt, now, cheerUntil: 0 });
+  const mood = moodAt({ lastKeyAt, now, cheerUntil });
+  // The news of a finished work waits until the writer stops, so it takes no attention from the text.
+  const last = career.seen < finished ? career.works.at(-1) : undefined;
+  const news = last ? `Finished ${pieceOf(last.buddy, last.piece).form}` : '';
   return (
     <Link
       to="/buddy"
-      aria-label={`${settings.name}, your writing buddy. Open the buddy page.`}
+      aria-label={`${settings.name}, your writing buddy.${news && ` ${news}.`} Open the buddy page.`}
       className={`${corner} block rounded-[var(--radius-card)] shadow-[var(--shadow-hover)] transition-transform duration-(--dur-micro) hover:-translate-y-0.5`}
     >
       <BuddySprite
-        buddy={settings.buddy}
-        tone={settings.tone}
+        scene={sceneOf(career, settings.buddy)}
         name={settings.name}
         mood={mood}
-        size={64}
+        view="desk"
         decorative
       />
+      {news && mood !== 'typing' && (
+        <span className="absolute right-0 bottom-full mb-1.5 w-max rounded-md border border-rule bg-bg px-2 py-1 text-xs font-medium text-text">
+          {news}
+        </span>
+      )}
     </Link>
   );
 }

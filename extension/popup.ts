@@ -1,4 +1,5 @@
 import { dayKey } from '@/features/progress/streaks';
+import { animateBuddy } from './buddyView';
 import { MARK_LABEL, markKey, type Mark } from './marks';
 import type { PopupState, ToWorker } from './messages';
 
@@ -11,6 +12,8 @@ function $(id: string): HTMLElement {
   return element;
 }
 const pause = $('pause') as HTMLInputElement;
+const onPage = $('on-page') as HTMLInputElement;
+let buddyShown = false;
 
 let tabId: number | null = null;
 let key: string | null = null;
@@ -31,6 +34,8 @@ async function render() {
   }
   $('page-none').hidden = key !== null;
   pause.checked = state.paused;
+  onPage.checked = state.onPage;
+  showBuddy(state);
   const list = $('list');
   const entries = Object.entries(state.marks);
   $('list-empty').hidden = entries.length > 0;
@@ -55,6 +60,26 @@ async function render() {
   );
 }
 
+/** The writer's buddy rests in the menu and says what it does, such as "Pip is humming". */
+function showBuddy({ look }: PopupState) {
+  $('buddy').hidden = look === null;
+  $('buddy-none').hidden = look !== null;
+  if (!look || buddyShown) return;
+  buddyShown = true;
+  const picture = $('buddy-picture');
+  animateBuddy(
+    picture as HTMLCanvasElement,
+    look,
+    'room',
+    () => 'idle',
+    (word) => {
+      const said = `${look.name}: ${word}`;
+      $('buddy-word').textContent = said;
+      picture.setAttribute('aria-label', `${look.name}, your writing buddy`);
+    },
+  );
+}
+
 async function setMark(marked: string, mark: Mark | null, said: string) {
   await send({ type: 'mark', key: marked, mark, tabId: marked === key ? tabId : null });
   $('status').textContent = said;
@@ -76,6 +101,15 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mark]')
 $('open').addEventListener('click', () => {
   void send({ type: 'open-buddy' }).then(() => {
     window.close();
+  });
+});
+
+onPage.addEventListener('change', () => {
+  const on = onPage.checked;
+  void send({ type: 'on-page', on }).then(() => {
+    $('status').textContent = on
+      ? 'The buddy shows on writing pages.'
+      : 'The buddy no longer shows on writing pages.';
   });
 });
 

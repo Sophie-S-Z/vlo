@@ -18,7 +18,7 @@ export interface SupportLine {
 }
 
 export const HELP = {
-  version: 37,
+  version: 38,
   date: '2026-12-27',
   guide: [
     {
@@ -418,12 +418,20 @@ export const HELP = {
     {
       title: 'Write with a buddy',
       steps: [
-        'Open the buddy page at /buddy, or choose the buddy in the corner of the editor. The first time, pick one of six buddies and give it a name.',
-        'The buddy types when you type, and it naps after a minute with no typing. In the editor, Focus, then Show the buddy, turns the corner buddy on or off.',
+        'Open the buddy page at /buddy, or choose the buddy in the corner of the editor. The first time, pick one of five buddies and give it a name.',
+        'The buddy writes when you write. When you stop, it does small things, such as humming or a stretch, and it dozes after a minute. In the editor, Focus, then Show the buddy, turns the corner buddy on or off.',
         'Today shows your words of today and your streak. Note saves a quick note to the Inbox, typed or spoken. Sprint times a sprint. Ideas gives a writing prompt.',
         'In Chrome, Edge, Brave or Arc, choose Pop out. The buddy window stays on top of your other windows. In Safari, Pop out opens a small window.',
         'Use the minus and plus buttons, or Ctrl and minus or plus (Cmd on a Mac) in the buddy window, to zoom. The arrows make the buddy small or show all of it.',
         'The Vlo buddy extension counts your words on other sites, such as Google Docs. In its menu, mark a page as Creative writing or Essay. Only marked pages count. The words go to the project of Today when a buddy page is open.',
+      ],
+    },
+    {
+      title: 'Read what your buddy writes',
+      steps: [
+        'Your buddy writes its own poems, stories and essays, and your words move them forward. It keeps the title secret until the work is finished. Words that you delete take nothing away.',
+        'Works shows the shelf with each finished work, and the shop. A finished work gives coins for rooms and outfits, and some items open with the number of finished works.',
+        'Open the buddy page, then Works. Choose a room or an outfit to use it. Choose an outfit again to take it off.',
       ],
     },
     {
