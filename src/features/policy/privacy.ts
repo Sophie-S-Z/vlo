@@ -8,7 +8,7 @@ import type { NetPurpose } from '@/lib/db';
  */
 
 export const PRIVACY = {
-  version: 27,
+  version: 28,
   date: '2026-12-27',
   stays: [
     'Your text, titles, notes, board cards, timelines, orders and submissions stay in this browser. When you turn on sync, an encrypted copy goes to your other devices through the sync server.',
@@ -21,7 +21,7 @@ export const PRIVACY = {
     'A provider key stays in memory until you close the tab, unless you save it on this device with a passphrase. It goes only to its own provider.',
     'The key of each share link stays in the link and on this device. A backup file leaves out the key and the owner token.',
     'The network log stays in this browser.',
-    'Your writing buddy, its name, its works and its coins stay in this browser. The buddy counts your words, and it never reads them.',
+    'Your writing buddy, its name, its works and its coins stay in this browser. A backup file holds them too, and sync takes them encrypted to your other devices. The buddy counts your words, and it never reads them.',
     'The Vlo buddy browser extension runs only on the sites that you allow, and only after you agree on its welcome page. It counts keys and words only on the pages that you mark as creative writing or an essay. It keeps the counts, the addresses of the marked pages, and your buddy with its name, room and outfit in the browser. It gives the counts only to your open Vlo tab. It never keeps or sends your text, and it makes no network request. Its use of data follows the Chrome Web Store User Data Policy, with the Limited Use rules.',
     'Vlo loads no third-party script, font, analytics or tracking pixel. You need no account to write. An account is only for sync between your devices and for your profile.',
   ],
@@ -59,7 +59,7 @@ export const PRIVACY = {
       title: 'Sync between your devices',
       when: 'Only after you turn on sync, on the Account page or in Settings, and only between the devices that you sign in on or pair.',
       sends:
-        'Your projects, encrypted in the browser: the text, the binder, the planning tables, and research files and images up to 2 MB each. Snapshots, sound files, the recordings of a memory, the network log and share links stay on each device. With a pairing link, only your devices have the key, and the server sees sizes, times and a random id for each device, never a title or a word. With an account, your account keeps the key on the server too. The encrypted research files, images and saved versions go to Cloudflare R2 through a Cloudflare Worker of Vlo, and the sync server keeps only their ids and sizes. A copy that no device uses leaves R2 within about 2 days. When you set up sync, the server keeps a scrambled key of your internet address for 1 day to stop spam, never the address itself.',
+        'Your projects, encrypted in the browser: the text, the binder, the planning tables, your writing buddy with its works and coins, and research files and images up to 2 MB each. Snapshots, sound files, the recordings of a memory, the network log and share links stay on each device. With a pairing link, only your devices have the key, and the server sees sizes, times and a random id for each device, never a title or a word. With an account, your account keeps the key on the server too. The encrypted research files, images and saved versions go to Cloudflare R2 through a Cloudflare Worker of Vlo, and the sync server keeps only their ids and sizes. A copy that no device uses leaves R2 within about 2 days. When you set up sync, the server keeps a scrambled key of your internet address for 1 day to stop spam, never the address itself.',
     },
     room: {
       title: 'Sprint rooms',

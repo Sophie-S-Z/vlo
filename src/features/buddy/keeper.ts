@@ -1,7 +1,7 @@
 import { liveQuery } from 'dexie';
 import { db, type VloDb } from '@/lib/db';
 import { buddyStore } from './settings';
-import { cleanShared, mergeShared, type SharedBuddy } from './shared';
+import { cleanShared, isEmptyBuddy, mergeShared, type SharedBuddy } from './shared';
 import { careerStore } from './works';
 
 /*
@@ -21,8 +21,6 @@ function onDevice(): SharedBuddy {
 }
 
 const same = (a: SharedBuddy, b: SharedBuddy) => JSON.stringify(a) === JSON.stringify(b);
-const isEmpty = ({ buddy, career }: SharedBuddy) =>
-  buddy === null && career.works.length === 0 && Object.keys(career.earned).length === 0;
 
 /** One copy both ways. It writes only what the merge changed. */
 export async function keepBuddy(database: VloDb = db): Promise<void> {
@@ -30,7 +28,8 @@ export async function keepBuddy(database: VloDb = db): Promise<void> {
   const here = onDevice();
   const there = row ? cleanShared(row) : null;
   const joined = there ? mergeShared(here, there) : here;
-  if (!(there ? same(joined, there) : isEmpty(joined))) await database.buddy.put({ id: 'buddy', ...joined });
+  if (!(there ? same(joined, there) : isEmptyBuddy(joined)))
+    await database.buddy.put({ id: 'buddy', ...joined });
   if (same(joined, here)) return;
   careerStore.set(joined.career);
   buddyStore.set({ ...buddyStore.get(), buddy: joined.buddy, name: joined.name, namedAt: joined.namedAt });

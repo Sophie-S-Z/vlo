@@ -4,6 +4,15 @@ Last update: 2026-12-27
 
 ## Done
 
+- Phase 23, part A: the buddy goes with the writer (2026-12-27, `docs/plans/phase-23.md`, ADR 0025):
+  - The buddy, its name, its works, its coins and its items go in each backup file and in sync. A new device
+    or a restore gets the same buddy. The zoom, the size, the panel and the home project stay on each device.
+  - Coins are a ledger: each reward keeps its coins under an id (`work:bunny:3`), and each buy keeps its price.
+    A merge of two devices keeps each reward one time, so no coin counts twice and no coin goes away. A store
+    from before keeps its coins and items.
+  - A new Dexie table `buddy` (version 16) syncs as a group of its own. An older Vlo skips its blob. The keeper
+    (`src/features/buddy/keeper.ts`) copies the `localStorage` stores into it and back.
+  - Privacy page version 28. Help version 41. No migration, no new package. `BACKUP_VERSION` stays at 17.
 - The buddy no longer goes blank, and each writer meets one (2026-12-27, ADR 0025):
   - Fix: the pictures of the buddy, the rooms and the outfits went blank with a sad face. Chrome keeps a canvas on
     the graphics card, and each restart of its graphics process, such as after sleep, empties it. A still picture

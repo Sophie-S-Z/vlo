@@ -32,6 +32,10 @@ export function cleanShared(raw: unknown): SharedBuddy {
   };
 }
 
+/** True for a writer who never met a buddy and has nothing to keep. */
+export const isEmptyBuddy = ({ buddy, career }: SharedBuddy): boolean =>
+  buddy === null && career.works.length === 0 && Object.keys(career.earned).length === 0;
+
 /** The larger value of each key of both maps. */
 function larger<K extends string>(
   a: Partial<Record<K, number>>,

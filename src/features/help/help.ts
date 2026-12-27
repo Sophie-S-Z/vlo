@@ -18,7 +18,7 @@ export interface SupportLine {
 }
 
 export const HELP = {
-  version: 40,
+  version: 41,
   date: '2026-12-27',
   guide: [
     {
@@ -432,6 +432,7 @@ export const HELP = {
         'Your buddy writes its own poems, stories and essays, and your words move them forward. It keeps the title secret until the work is finished. Words that you delete take nothing away.',
         'Works shows the shelf with each finished work, and the shop. A finished work gives coins for rooms and outfits, and some items open with the number of finished works.',
         'Open the buddy page, then Works. Choose a room or an outfit to use it. Choose an outfit again to take it off.',
+        'Each backup file holds your buddy, its works and its coins, and sync takes them to your other devices. A new device gets the same buddy, and two devices never count one coin twice.',
       ],
     },
     {
