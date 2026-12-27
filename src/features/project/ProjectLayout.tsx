@@ -1,4 +1,4 @@
-import { Bot, Minimize2, PanelLeft, PanelRight } from 'lucide-react';
+import { Bot, Minimize2, PanelLeft, PanelRight, X } from 'lucide-react';
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { useWritingPrefs } from '@/features/editor/writingPrefs';
 import { useMediaQuery } from '@/app/useMediaQuery';
@@ -85,9 +85,14 @@ export function ProjectLayout({
               <span className="sr-only">Binder</span>
             </Button>
           </DialogTrigger>
-          <DialogContent className="top-0 left-0 h-dvh max-h-dvh w-[min(22rem,calc(100vw-2rem))] translate-x-0 translate-y-0 rounded-none border-y-0 border-l-0">
+          <DialogContent className="top-0 left-0 h-dvh max-h-dvh w-[min(22rem,calc(100vw-2rem))] content-start translate-x-0 translate-y-0 rounded-none border-y-0 border-l-0">
             <DialogTitle className="sr-only">Binder</DialogTitle>
             <DialogDescription className="sr-only">Pick an item to open, or reorder items.</DialogDescription>
+            <DialogClose asChild>
+              <Button variant="ghost" aria-label="Close the binder" className="-my-2 justify-self-end px-3">
+                <X aria-hidden="true" className="size-4" />
+              </Button>
+            </DialogClose>
             {binder}
           </DialogContent>
         </Dialog>

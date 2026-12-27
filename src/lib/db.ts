@@ -697,7 +697,7 @@ export class VloDb extends Dexie {
   series!: Table<Series, string>;
   sources!: Table<Source, string>;
   images!: Table<ImageFile, string>;
-  /** The writer's buddy, one row with the id `buddy` (ADR 0025). */
+  /** The writer's buddy, one row with the id `buddy` (ADR 0027). */
   buddy!: Table<BuddyRow, string>;
 
   constructor(name = 'vlo') {

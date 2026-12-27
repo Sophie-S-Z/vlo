@@ -308,7 +308,7 @@ export function OutlinePage() {
                   <tr key={item.id} className="border-b border-rule align-top">
                     <th
                       scope="row"
-                      className="px-2 py-2 text-left font-medium [overflow-wrap:anywhere]"
+                      className="min-w-40 px-2 py-2 text-left font-medium [overflow-wrap:anywhere]"
                       style={{ paddingLeft: `${String(8 + depth * INDENT_PX)}px` }}
                     >
                       {template.editorKind(item.kind) === null ? (

@@ -5,7 +5,7 @@ import { cleanShared } from '@/features/buddy/shared';
 import { advance, careerStore, cleanCareer, coinsOf } from '@/features/buddy/works';
 import { db } from '@/lib/db';
 
-/* Phase 23, Task A3 (ADR 0025): the keeper copies the buddy between localStorage and the library. */
+/* Phase 23, Task A3 (ADR 0027): the keeper copies the buddy between localStorage and the library. */
 
 const day = '2026-12-27';
 const reload = () => {

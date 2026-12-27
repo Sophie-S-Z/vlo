@@ -24,7 +24,7 @@ function syncLine(space: SyncSpace, now: number): string {
 /* The safety badge in the site header (roadmap F31). */
 
 const LOOK: Record<SafetyLevel, { word: string; Icon: typeof ShieldCheck; summary: string }> = {
-  safe: { word: 'Safe', Icon: ShieldCheck, summary: 'Each project has a backup from the last 7 days.' },
+  safe: { word: 'Safe', Icon: ShieldCheck, summary: 'Your work is on this device, and no backup is due.' },
   check: { word: 'Check', Icon: ShieldQuestion, summary: 'Your work is on this device. Check these points:' },
   risk: {
     word: 'At risk',

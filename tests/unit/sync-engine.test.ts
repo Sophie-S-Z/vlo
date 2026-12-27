@@ -396,7 +396,7 @@ describe('series (F59)', () => {
   });
 });
 
-describe('the buddy (ADR 0025)', () => {
+describe('the buddy (ADR 0027)', () => {
   test('the buddy goes in a rows blob of its own, and joins the copy of the other device', async () => {
     const mineNow = cleanShared({
       buddy: 'bunny',

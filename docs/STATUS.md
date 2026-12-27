@@ -16,6 +16,16 @@ Last update: 2026-12-27
     "Agree and start", and after an update of the extension. A page with an open dialog box held up the worker.
   - The extension is 1.1.0. Its manifest names Vlo's site as a host permission. Help version 42, privacy version 29.
     No migration, no new package.
+- Fixes from a test of the app as a writer, on a desktop and on phones down to 320 px wide (2026-12-27):
+  - The outline table keeps its titles readable on a phone. Before, the title column was one letter wide.
+  - The stats bar under the text is opaque, so the words under it no longer show through.
+  - The phone binder drawer has a close button.
+  - The People page says "Not in the text" for a name that the text does not use, not "All marked".
+  - The Safe popover says that no backup is due. Before, it said that each project had a backup, also when
+    a new project had none.
+  - A last place outside the text no longer writes a warning to the console, and React Router no longer
+    warns about a missing fallback on each open.
+
 - Phase 23, part E: four small items of Phase 19 (2026-12-27):
   - On a narrow screen or a phone, the count beside a line opens its comment in a sheet from the bottom. The
     words stay marked over the sheet. Escape or Close gives the focus back to the count.
@@ -39,7 +49,7 @@ Last update: 2026-12-27
   more shows the last sentence before the cursor over the text, for 12 seconds or until the first key. The
   live region reads it one time, and it never takes the focus. Settings, Writing, "Show where I stopped" turns
   it off. `src/features/editor/pickUp.ts` holds the rules. No stored data changed.
-- Phase 23, part A: the buddy goes with the writer (2026-12-27, `docs/plans/phase-23.md`, ADR 0025):
+- Phase 23, part A: the buddy goes with the writer (2026-12-27, `docs/plans/phase-23.md`, ADR 0027):
   - The buddy, its name, its works, its coins and its items go in each backup file and in sync. A new device
     or a restore gets the same buddy. The zoom, the size, the panel and the home project stay on each device.
   - Coins are a ledger: each reward keeps its coins under an id (`work:bunny:3`), and each buy keeps its price.

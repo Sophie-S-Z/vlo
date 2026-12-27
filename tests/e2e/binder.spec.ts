@@ -160,7 +160,10 @@ test.describe('wide screens, item menu', () => {
 test('under 600 px the binder opens as a drawer, and picking an item closes it', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await novelWithTwoScenesSmall(page);
-  await page.getByRole('button', { name: 'Binder' }).click();
+  await page.getByRole('button', { name: 'Binder', exact: true }).click();
+  await page.getByRole('button', { name: 'Close the binder' }).click();
+  await expect(binder(page)).toBeHidden();
+  await page.getByRole('button', { name: 'Binder', exact: true }).click();
   await binder(page).getByRole('button', { name: 'Scene 1', exact: true }).click();
   await expect(binder(page)).toBeHidden();
   await expect(page.getByRole('heading', { level: 2, name: 'Scene 1' })).toBeVisible();

@@ -33,6 +33,10 @@ test('the badge shows only with a project, and a due backup turns it to Check un
 
   await newNovel(page);
   await expect(badge(page)).toHaveText('Safety: Safe');
+  // A new project has no backup yet, so the popover says that none is due, not that one exists.
+  await badge(page).click();
+  await expect(page.getByText('Your work is on this device, and no backup is due.')).toBeVisible();
+  await page.keyboard.press('Escape');
 
   await ageProjects(page, 8 * DAY);
   await page.reload();

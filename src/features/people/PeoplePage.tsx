@@ -33,11 +33,12 @@ function plural(n: number, one: string, many: string): string {
   return `${String(n)} ${n === 1 ? one : many}`;
 }
 
-/** How many matches of one real name have no mark. */
-function countText(scan: NameScan | null, real: string): string {
+/** How many matches of one real name have no mark. `marked` counts the marks of the whole person. */
+function countText(scan: NameScan | null, real: string, marked: number): string {
   if (!scan) return '';
   const unmarked = scan.unmarked.get(real) ?? 0;
-  return unmarked === 0 ? 'All marked' : `${plural(unmarked, 'match', 'matches')} with no mark`;
+  if (unmarked > 0) return `${plural(unmarked, 'match', 'matches')} with no mark`;
+  return marked === 0 ? 'Not in the text' : 'All marked';
 }
 
 function AddPersonForm({ projectId, onAdded }: { projectId: string; onAdded: (person: Person) => void }) {
@@ -245,7 +246,9 @@ function PersonSection({
                   }}
                 />
               </td>
-              <td className="col-start-1 text-muted sm:py-1 sm:pr-2">{countText(scan, variant.real)}</td>
+              <td className="col-start-1 text-muted sm:py-1 sm:pr-2">
+                {countText(scan, variant.real, marked)}
+              </td>
               <td className="col-start-2 row-span-3 row-start-1 self-start sm:py-1">
                 <Button
                   variant="ghost"
@@ -378,6 +381,7 @@ export function PeoplePage() {
   };
 
   const unmarked = scan ? [...scan.unmarked.values()].reduce((a, b) => a + b, 0) : 0;
+  const marked = scan ? [...scan.marked.values()].reduce((a, b) => a + b, 0) : 0;
 
   const markAll = async () => {
     setMarking(true);
@@ -423,9 +427,11 @@ export function PeoplePage() {
         </Button>
         {scan && people.length > 0 && (
           <p className="text-sm text-muted" data-testid="unmarked-count">
-            {unmarked === 0
-              ? 'Every real name in the text has a mark.'
-              : `${plural(unmarked, 'real name', 'real names')} in the text with no mark.`}
+            {unmarked > 0
+              ? `${plural(unmarked, 'real name', 'real names')} in the text with no mark.`
+              : marked === 0
+                ? 'The text has none of these names yet.'
+                : 'Every real name in the text has a mark.'}
           </p>
         )}
       </div>

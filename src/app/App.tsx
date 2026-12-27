@@ -26,7 +26,7 @@ export function App() {
       stop?.();
     };
   }, [syncing]);
-  // The buddy goes into the library, so the backup and sync carry it (ADR 0025).
+  // The buddy goes into the library, so the backup and sync carry it (ADR 0027).
   useEffect(() => {
     let stop: (() => void) | undefined;
     let ended = false;
