@@ -33,6 +33,7 @@ export function BuddySprite({
   name,
   mood,
   size,
+  decorative = false,
   className,
 }: {
   buddy: BuddyId;
@@ -41,6 +42,8 @@ export function BuddySprite({
   mood: Mood;
   /** The width and height in CSS pixels. */
   size: number;
+  /** A picture inside a control that has its own label: screen readers skip it. */
+  decorative?: boolean;
   className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -80,8 +83,9 @@ export function BuddySprite({
       ref={canvas}
       width={SIZE}
       height={SIZE}
-      role="img"
-      aria-label={`${name} ${STATE_TEXT[mood]}`}
+      {...(decorative
+        ? { 'aria-hidden': true }
+        : { role: 'img', 'aria-label': `${name} ${STATE_TEXT[mood]}` })}
       className={cn('rounded-[6px] shadow-[inset_0_0_0_1px_rgb(43_34_53/0.18)]', className)}
       style={{ width: size, height: size, imageRendering: 'pixelated', background: SCENE_WALL }}
     />

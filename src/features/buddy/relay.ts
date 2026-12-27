@@ -16,7 +16,8 @@ export interface Batch {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_KEYS = 100_000;
-const whole = (n: unknown, max: number): n is number => Number.isInteger(n) && (n as number) >= 0 && n <= max;
+const whole = (n: unknown, max: number): n is number =>
+  typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= max;
 
 export function readBatch(event: MessageEvent, origin: string): Batch | null {
   if (event.origin !== origin) return null;
