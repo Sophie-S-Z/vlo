@@ -262,7 +262,9 @@ export function Editor({
         scrollMargin: { top: 56, bottom: 72, left: 0, right: 0 },
       },
     },
-    [doc, kind, smart, language, projectId],
+    // The template list is a new array at each render, so the key is its names. A change of templates
+    // builds the editor again with its tools, as a change of language does.
+    [doc, kind, smart, language, projectId, templates?.join()],
   );
 
   // A rename changes the editor's accessible name at once, without reopening the item.

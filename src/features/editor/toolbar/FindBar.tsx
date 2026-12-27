@@ -96,9 +96,10 @@ export function FindBar({
     editor,
     selector: ({ editor: e }) => {
       const state = getFindState(e.state);
-      return { count: state.matches.length, current: state.current };
+      // Viewing mode makes the text read only, so the bar then finds and does not replace.
+      return { count: state.matches.length, current: state.current, editable: e.isEditable };
     },
-    equalityFn: (a, b) => a.count === b?.count && a.current === b.current,
+    equalityFn: (a, b) => a.count === b?.count && a.current === b.current && a.editable === b.editable,
   });
 
   // A new request (Mod-F with other words selected) searches for the selected words.
@@ -112,7 +113,7 @@ export function FindBar({
 
   // Each request (Mod-F, Mod-H or the toolbar) moves focus to its field and selects the text there.
   useLayoutEffect(() => {
-    const input = focusField === 'replace' ? replaceInput.current : findInput.current;
+    const input = (focusField === 'replace' ? replaceInput.current : null) ?? findInput.current;
     input?.focus();
     input?.select();
   }, [request, focusField]);
@@ -335,40 +336,44 @@ export function FindBar({
         >
           <Regex aria-hidden="true" className="size-4" />
         </button>
-        <label htmlFor={replaceId} className="sr-only">
-          Replace with
-        </label>
-        <Input
-          ref={replaceInput}
-          id={replaceId}
-          value={replacement}
-          placeholder="Replace with"
-          autoComplete="off"
-          spellCheck={false}
-          onChange={(event) => {
-            setReplacement(event.target.value);
-          }}
-          onKeyDown={onReplaceKey}
-          className="min-h-9 min-w-0 flex-1 basis-40 text-sm"
-        />
-        <Button
-          variant="outline"
-          disabled={result.count === 0}
-          title="Replace (Enter)"
-          className="min-h-9 px-3 pointer-coarse:min-h-11"
-          onClick={replaceOne}
-        >
-          Replace
-        </Button>
-        <Button
-          variant="outline"
-          disabled={result.count === 0}
-          title={`Replace all (${shortcutLabel('Mod-Enter')})`}
-          className="min-h-9 px-3 pointer-coarse:min-h-11"
-          onClick={replaceEvery}
-        >
-          Replace all
-        </Button>
+        {result.editable && (
+          <>
+            <label htmlFor={replaceId} className="sr-only">
+              Replace with
+            </label>
+            <Input
+              ref={replaceInput}
+              id={replaceId}
+              value={replacement}
+              placeholder="Replace with"
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(event) => {
+                setReplacement(event.target.value);
+              }}
+              onKeyDown={onReplaceKey}
+              className="min-h-9 min-w-0 flex-1 basis-40 text-sm"
+            />
+            <Button
+              variant="outline"
+              disabled={result.count === 0}
+              title="Replace (Enter)"
+              className="min-h-9 px-3 pointer-coarse:min-h-11"
+              onClick={replaceOne}
+            >
+              Replace
+            </Button>
+            <Button
+              variant="outline"
+              disabled={result.count === 0}
+              title={`Replace all (${shortcutLabel('Mod-Enter')})`}
+              className="min-h-9 px-3 pointer-coarse:min-h-11"
+              onClick={replaceEvery}
+            >
+              Replace all
+            </Button>
+          </>
+        )}
       </div>
       <p role="status" className={cn('px-1 text-xs text-muted', message === '' && 'sr-only')}>
         {message}
@@ -386,6 +391,7 @@ export function FindBar({
           language={manuscript?.language}
           query={query}
           replacement={replacement}
+          editable={result.editable}
         />
       )}
     </section>

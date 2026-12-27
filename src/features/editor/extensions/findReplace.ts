@@ -4,12 +4,14 @@ import type { Transform } from '@tiptap/pm/transform';
 import { Plugin, PluginKey, TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { yUndoPluginKey } from '@tiptap/y-tiptap';
+import { SUGGESTION } from '../format/suggestion';
 import { blockText, NODE_MARK } from '../textMap';
 
 /*
  * Find and replace (plan E1). The plugin keeps the search, its matches and the current match, and marks
  * them with decorations. A match stays inside one paragraph or one poem line. Equations, footnote markers
- * and other inline nodes break a match, so a replacement never changes them. With `pattern` (Phase 19,
+ * and other inline nodes break a match, so a replacement never changes them. A word that Track changes
+ * deletes is not in the text (decision R2), so it is not a match. With `pattern` (Phase 19,
  * Task B4), the text is a JavaScript regular expression, and a replacement can hold its groups as $1.
  */
 
@@ -122,6 +124,16 @@ export function replaceMatches(
   }
 }
 
+/** True when the range holds a word that Track changes deletes. */
+function struck(doc: ProseMirrorNode, from: number, to: number): boolean {
+  let found = false;
+  doc.nodesBetween(from, to, (node) => {
+    found ||= node.marks.some((mark) => mark.type.name === SUGGESTION && mark.attrs.kind === 'delete');
+    return !found;
+  });
+  return found;
+}
+
 /** Every match of the query in the document, in document order. */
 export function findMatches(doc: ProseMirrorNode, query: FindQuery): FindMatch[] {
   const pattern = queryPattern(query);
@@ -135,10 +147,11 @@ export function findMatches(doc: ProseMirrorNode, query: FindQuery): FindMatch[]
     for (const found of text.matchAll(pattern)) {
       const value = found[0];
       if (value === '' || value.includes(NODE_MARK)) continue;
-      const start = found.index;
+      const from = at(found.index);
+      if (struck(doc, from, from + value.length)) continue;
       matches.push({
-        from: at(start),
-        to: at(start) + value.length,
+        from,
+        to: from + value.length,
         text: value,
         ...(query.pattern ? { groups: found.slice(1), named: found.groups } : {}),
       });
@@ -149,16 +162,28 @@ export function findMatches(doc: ProseMirrorNode, query: FindQuery): FindMatch[]
   return matches;
 }
 
+/** The exact words, as Find with Match case finds them. */
+export const exactWords = (words: string): FindQuery => ({
+  ...EMPTY_QUERY,
+  text: words,
+  caseSensitive: true,
+});
+
 /**
- * The place of these exact words nearest to the top-level block `near`, or null, such as for a reader's
- * quote in a block of a share. The first place wins a tie.
+ * Where some words are: near a top-level block, such as a reader's quote in a block of a share, or the
+ * nth place of the exact words, counted from 0, such as a hit of Find in project.
  */
-export function findWords(doc: ProseMirrorNode, words: string, near = 0): FindMatch | null {
+export type WordsPlace = { block: number } | { nth: number };
+
+/** The place of these exact words at `place`, or null. Near a block, the first place wins a tie. */
+export function findWords(doc: ProseMirrorNode, words: string, place: WordsPlace): FindMatch | null {
   if (words.trim() === '') return null;
+  const matches = findMatches(doc, exactWords(words));
+  if ('nth' in place) return matches[place.nth] ?? null;
   let best: FindMatch | null = null;
   let gap = Infinity;
-  for (const match of findMatches(doc, { ...EMPTY_QUERY, text: words, caseSensitive: true })) {
-    const distance = Math.abs(doc.resolve(match.from).index(0) - near);
+  for (const match of matches) {
+    const distance = Math.abs(doc.resolve(match.from).index(0) - place.block);
     if (distance < gap) [best, gap] = [match, distance];
   }
   return best;

@@ -1,25 +1,32 @@
 import type { Editor } from '@tiptap/core';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Transform } from '@tiptap/pm/transform';
-import { ySyncPluginKey } from '@tiptap/y-tiptap';
+import { ySyncPluginKey, yXmlFragmentToProseMirrorRootNode } from '@tiptap/y-tiptap';
 import type * as Y from 'yjs';
 import { flattenTree } from '@/features/binder/tree';
+import { editorSchemas } from '@/features/import/tree';
 import { projectDef, type EditorForm } from '@/features/library/templates';
 import { takeSnapshot } from '@/features/snapshots/snapshots';
 import { db, type Item } from '@/lib/db';
+import { docFromUpdate, inBatches, readItemUpdate, YFRAGMENT } from '@/lib/ydocs';
 import {
+  exactWords,
   findMatches,
   queryPattern,
   replaceAll,
   replaceMatches,
+  type FindMatch,
   type FindQuery,
 } from './extensions/findReplace';
 import { withoutNotes } from './format/notes';
 import { docText } from './itemText';
+import { leafText } from './leafText';
 import { changeStoredDoc } from './storedDoc';
 
 /*
- * Find and replace in the whole project (Phase 19, Task B4). The list reads the plain-text copy of each
- * item, so it comes at once. Replace all changes the stored document of each item, after a snapshot of it,
+ * Find and replace in the whole project (Phase 19, Task B4). The plain-text copy of each item shows at
+ * once which items can match. The list then counts in the stored document of those items, as Replace all
+ * does, so the two agree. Replace all changes the stored document of each item, after a snapshot of it,
  * and each tab that has the item open gets the change. The item in this editor changes in the editor, so
  * Undo there puts it back.
  */
@@ -29,7 +36,8 @@ export interface ProjectHit {
   item: Item;
   form: EditorForm;
   count: number;
-  lines: readonly { before: string; match: string; after: string; block: number }[];
+  /** `nth` is the place of the match among the same exact words in the item, for `findWords`. */
+  lines: readonly { before: string; match: string; after: string; nth: number }[];
 }
 
 /** The lines of context for each item. */
@@ -45,6 +53,15 @@ export const snapshotLabel = (query: FindQuery) => `Before replacing “${query.
 export interface OpenText {
   editor: Editor;
   itemId: string;
+}
+
+/** A match with the text on each side of it in its paragraph or poem line. */
+function lineOf(doc: ProseMirrorNode, match: FindMatch): ProjectHit['lines'][number] {
+  const $from = doc.resolve(match.from);
+  const before = doc.textBetween(Math.max($from.start(), match.from - CONTEXT), match.from, '', leafText);
+  const after = doc.textBetween(match.to, Math.min($from.end(), match.to + CONTEXT), '', leafText);
+  const nth = findMatches(doc, exactWords(match.text)).filter((m) => m.from < match.from).length;
+  return { before, match: match.text, after, nth };
 }
 
 /**
@@ -66,37 +83,29 @@ export async function findInProject(
   if (!project) return [];
   const textOf = new Map(texts.map((t) => [t.itemId, t.text]));
   const def = projectDef(project);
-  const hits: ProjectHit[] = [];
-  for (const { item } of flattenTree(items)) {
+  const live = open && !open.editor.isDestroyed ? open : null;
+  // The plain-text copy shows at once which items can match. Its notes at the end are not the writing.
+  const candidates = flattenTree(items).flatMap(({ item }) => {
     const form = def.editorKind(item.kind);
-    if (!form) continue;
-    // A match stays in one block, as in the editor, and the notes at the end are not the writing.
-    const source =
-      open?.itemId === item.id && !open.editor.isDestroyed
-        ? docText(open.editor.state.doc, form)
-        : (textOf.get(item.id) ?? '');
-    const blocks = withoutNotes(source).split(form === 'prose' ? '\n\n' : '\n');
-    let count = 0;
-    const lines: ProjectHit['lines'][number][] = [];
-    blocks.forEach((text, block) => {
-      for (const line of text.split('\n')) {
-        for (const found of line.matchAll(pattern)) {
-          if (found[0] === '') continue;
-          count += 1;
-          if (lines.length >= MAX_LINES) continue;
-          const end = found.index + found[0].length;
-          lines.push({
-            before: line.slice(Math.max(0, found.index - CONTEXT), found.index),
-            match: found[0],
-            after: line.slice(end, end + CONTEXT),
-            block,
-          });
-        }
-      }
-    });
-    if (count > 0) hits.push({ item, form, count, lines });
-  }
-  return hits;
+    if (!form) return [];
+    pattern.lastIndex = 0;
+    const may = item.id === live?.itemId || pattern.test(withoutNotes(textOf.get(item.id) ?? ''));
+    return may ? [{ item, form }] : [];
+  });
+  const hits = await inBatches(candidates, async ({ item, form }): Promise<ProjectHit | null> => {
+    const doc =
+      item.id === live?.itemId
+        ? live.editor.state.doc
+        : yXmlFragmentToProseMirrorRootNode(
+            docFromUpdate(await readItemUpdate(item.id)).getXmlFragment(YFRAGMENT),
+            editorSchemas[form],
+          );
+    const matches = findMatches(doc, query);
+    if (matches.length === 0) return null;
+    const lines = matches.slice(0, MAX_LINES).map((match) => lineOf(doc, match));
+    return { item, form, count: matches.length, lines };
+  });
+  return hits.filter((hit) => hit !== null);
 }
 
 /** The Yjs document of an editor. */

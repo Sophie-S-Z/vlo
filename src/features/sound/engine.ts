@@ -769,8 +769,8 @@ export class SoundEngine {
   }
 
   /**
-   * Fades all sound out over `seconds`. The caller pauses at the end, so a Play during the fade keeps its
-   * sound: `start` cancels the fade. Key sounds keep working.
+   * Fades all sound out over `seconds`. The caller pauses at the end, and does not set the master level
+   * during the fade. A new `setMaster` stops the fade. Key sounds keep working.
    */
   fadeOut(seconds: number): void {
     this.master.gain.setTargetAtTime(0, this.ctx.currentTime, seconds / 4);

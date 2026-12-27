@@ -58,7 +58,7 @@ export function workerCaller<P extends Protocol>(
   };
 }
 
-/** In a worker: answers each call with the result of `handle`, or with an error when it fails. */
+/** In a worker: answers each call in turn with the result of `handle`, or with an error when it fails. */
 export function answerCalls<P extends Protocol>(
   handle: (request: P['request']) => Promise<P['result']>,
 ): void {
@@ -69,16 +69,18 @@ export function answerCalls<P extends Protocol>(
     onmessage: ((event: MessageEvent<Call<Q>>) => void) | null;
     postMessage: (reply: Reply<R>) => void;
   };
+  // One call at a time, so a call never sees the state that a later call sets (for example a dialect).
+  let queue: Promise<void> = Promise.resolve();
   scope.onmessage = (event: MessageEvent<Call<Q>>) => {
     const { id, request } = event.data;
-    handle(request).then(
-      (result) => {
+    queue = queue
+      .then(() => handle(request))
+      .then((result) => {
         scope.postMessage({ id, result } satisfies Reply<R>);
-      },
-      () => {
+      })
+      .catch(() => {
         scope.postMessage({ id, error: true } satisfies Reply<R>);
-      },
-    );
+      });
   };
 }
 
