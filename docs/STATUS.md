@@ -4,6 +4,16 @@ Last update: 2026-12-27
 
 ## Done
 
+- Fixes from a test of the app as a writer, on a desktop and on phones down to 320 px wide (2026-12-27):
+  - The outline table keeps its titles readable on a phone. Before, the title column was one letter wide.
+  - The stats bar under the text is opaque, so the words under it no longer show through.
+  - The phone binder drawer has a close button.
+  - The People page says "Not in the text" for a name that the text does not use, not "All marked".
+  - The Safe popover says that no backup is due. Before, it said that each project had a backup, also when
+    a new project had none.
+  - A last place outside the text no longer writes a warning to the console, and React Router no longer
+    warns about a missing fallback on each open.
+
 - The buddy no longer goes blank, and each writer meets one (2026-12-27, ADR 0025):
   - Fix: the pictures of the buddy, the rooms and the outfits went blank with a sad face. Chrome keeps a canvas on
     the graphics card, and each restart of its graphics process, such as after sleep, empties it. A still picture

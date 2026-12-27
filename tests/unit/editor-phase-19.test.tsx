@@ -67,6 +67,20 @@ describe('the last place in an item (Task A2)', () => {
     expect(afterCaret(again)).toBe('counted them.');
   });
 
+  test('a place outside the text moves to the nearest text, with no warning', () => {
+    const doc = new Y.Doc();
+    const first = editorOn(doc, '<p>Mara counted them.</p>');
+    first.commands.selectAll();
+    savePlace('item-1', first);
+
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const again = editorOn(doc);
+    expect(restorePlace('item-1', again)).toBe(true);
+    expect(again.state.selection.$head.parent.inlineContent).toBe(true);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   test('an item with no place, or a damaged store, gives no place', () => {
     const editor = editorOn(new Y.Doc(), '<p>Words.</p>');
     expect(restorePlace('none', editor)).toBe(false);

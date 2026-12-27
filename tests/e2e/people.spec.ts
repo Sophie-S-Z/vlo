@@ -66,6 +66,17 @@ async function moreTool(page: Page, name: string) {
   await useTool(page, name);
 }
 
+test('a person whose name is not in the text says so, and is not "all marked"', async ({ page }) => {
+  await newMemoir(page);
+  await page.keyboard.type('We drove to the coast in the summer of 1994.');
+  await saved(page);
+  await tab(page, 'People');
+  await addPerson(page, 'Aunt Rosa', 'Aunt Maria');
+  await expect(page.getByTestId('unmarked-count')).toHaveText('The text has none of these names yet.');
+  await expect(page.getByText('Not in the text')).toBeVisible();
+  await expect(page.getByText('All marked')).toHaveCount(0);
+});
+
 test('US06: Mark all, Show aliases and a share-safe export with no real name', async ({ page }) => {
   await newMemoir(page);
   await page.keyboard.type(

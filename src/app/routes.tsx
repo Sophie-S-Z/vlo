@@ -51,36 +51,46 @@ async function signInLoader({ request }: LoaderFunctionArgs) {
   return redirect(`/sign-in?next=${encodeURIComponent(pathname + search)}`);
 }
 
+/** Nothing shows while a first screen loads. Each such route names it, so React Router does not warn. */
+function Blank() {
+  return null;
+}
+
 /** The route table. Each phase adds the routes for the screens it builds (spec section 4). */
 export const routes: RouteObject[] = [
   { path: '/welcome', element: <WelcomePage />, errorElement: <RouteError /> },
   {
     path: '/welcome/buddy',
     errorElement: <RouteError />,
+    HydrateFallback: Blank,
     lazy: async () => ({ Component: (await import('@/features/buddy/BuddyIntroPage')).BuddyIntroPage }),
   },
   // A lazy route: a new visitor opens the welcome, not the sign-in screen (ADR 0020).
   {
     path: '/sign-in',
     errorElement: <RouteError />,
+    HydrateFallback: Blank,
     lazy: async () => ({ Component: (await import('@/features/account/SignInPage')).SignInPage }),
   },
   // The name step after a first sign-in (ADR 0011), on its own page like the sign-in screen.
   {
     path: '/profile/new',
     errorElement: <RouteError />,
+    HydrateFallback: Blank,
     lazy: async () => ({ Component: (await import('@/features/account/ProfileSetupPage')).ProfileSetupPage }),
   },
   // A share link's reader view (plan Task E4): outside the app shell and the welcome redirect.
   {
     path: '/r/:shareId',
     errorElement: <RouteError />,
+    HydrateFallback: Blank,
     lazy: async () => ({ Component: (await import('@/features/reader/ReaderPage')).ReaderPage }),
   },
   // The writing buddy (design 8.2): outside the app shell, so the page also works as the buddy's small window.
   {
     path: '/buddy',
     errorElement: <RouteError />,
+    HydrateFallback: Blank,
     loader: signInLoader,
     lazy: async () => ({ Component: (await import('@/features/buddy/BuddyPage')).BuddyPage }),
   },
@@ -89,6 +99,7 @@ export const routes: RouteObject[] = [
     element: <AppShell />,
     errorElement: <RouteError />,
     loader: signInLoader,
+    HydrateFallback: Blank,
     // The check runs as Vlo opens, not at each move between screens.
     shouldRevalidate: () => false,
     children: [

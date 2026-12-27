@@ -83,9 +83,13 @@ export function restorePlace(itemId: string, editor: Editor): boolean {
   const { doc } = editor.state;
   let selection: Selection;
   try {
-    selection = TextSelection.create(doc, place.anchor, place.head);
-    if (!selection.$anchor.parent.inlineContent || !selection.$head.parent.inlineContent)
-      selection = Selection.near(doc.resolve(place.head));
+    // Resolve first: TextSelection warns when an end is outside text, so such a place takes Selection.near.
+    const $anchor = doc.resolve(place.anchor);
+    const $head = doc.resolve(place.head);
+    selection =
+      $anchor.parent.inlineContent && $head.parent.inlineContent
+        ? new TextSelection($anchor, $head)
+        : Selection.near($head);
   } catch {
     return false;
   }
