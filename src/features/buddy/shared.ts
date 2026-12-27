@@ -2,7 +2,7 @@ import { BUDDIES, cleanName, type BuddyId } from './buddies';
 import { cleanCareer, finish, sortWorks, type Career, type Work } from './works';
 
 /*
- * The buddy as it goes with the writer to other devices and into each backup (ADR 0025). The zoom, the
+ * The buddy as it goes with the writer to other devices and into each backup (ADR 0027). The zoom, the
  * size, the panel and the home project stay on each device.
  */
 

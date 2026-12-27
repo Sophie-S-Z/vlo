@@ -224,9 +224,9 @@ Expected: PASS.
 - [ ] **Step 2: Run them and see them fail**
 - [ ] **Step 3: Write the backup part and the import merge**
 - [ ] **Step 4: Run them and see them pass**
-- [ ] **Step 5: Privacy page, Help, ADR 0025, STATUS**
+- [ ] **Step 5: Privacy page, Help, ADR 0027, STATUS**
 
-ADR 0025 "The buddy goes with the writer" records K1 to K3. Privacy page: one sentence in the sync part and
+ADR 0027 "The buddy goes with the writer" records K1 to K3. Privacy page: one sentence in the sync part and
 one in the backup part. Raise both versions.
 
 - [ ] **Step 6: Browser test** `tests/e2e/buddy-keep.spec.ts`: a buddy with a finished work, a backup

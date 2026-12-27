@@ -106,7 +106,7 @@ test('a project delete loses to a row of the project that the delete never saw',
   expect(mergeRows(side(mine, image), [gone]).take).toEqual([gone]);
 });
 
-test('a buddy row joins both copies, so no work and no coin goes away (ADR 0025)', () => {
+test('a buddy row joins both copies, so no work and no coin goes away (ADR 0027)', () => {
   const buddy = (at: number, earned: Record<string, number>, namedAt: number): Version => ({
     table: 'buddy',
     id: 'buddy',

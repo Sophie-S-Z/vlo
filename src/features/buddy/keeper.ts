@@ -5,7 +5,7 @@ import { cleanShared, isEmptyBuddy, mergeShared, type SharedBuddy } from './shar
 import { careerStore } from './works';
 
 /*
- * The keeper (Phase 23, Task A3, ADR 0025). The buddy screens read and write two localStorage stores. The
+ * The keeper (Phase 23, Task A3, ADR 0027). The buddy screens read and write two localStorage stores. The
  * keeper copies them into the `buddy` row of the library, which sync and the backup carry, and copies a row
  * from another device or a backup back into the stores. Each copy is a merge, so nothing goes away.
  */

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { skipOnboarding } from './support/onboarding';
 
 /*
- * Phase 23, Task A4 (ADR 0025): a backup holds the buddy, so a fresh browser gets the same buddy, works and
+ * Phase 23, Task A4 (ADR 0027): a backup holds the buddy, so a fresh browser gets the same buddy, works and
  * coins back. buddy-shared.test.ts and buddy-keeper.test.ts hold the rules.
  */
 

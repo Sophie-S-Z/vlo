@@ -147,7 +147,7 @@ export interface Backup {
   views: ViewRows;
   /** The series of the book and its shared Codex entries (F59), when the book is in one. */
   series?: { row: Series; codex: CodexEntry[] };
-  /** The writer's buddy (ADR 0025). An import joins it with the buddy on the device. */
+  /** The writer's buddy (ADR 0027). An import joins it with the buddy on the device. */
   buddy?: SharedBuddy;
 }
 
