@@ -14,6 +14,11 @@ export interface SharedBuddy {
   career: Career;
 }
 
+/** The one row of the `buddy` table of the library. */
+export interface BuddyRow extends SharedBuddy {
+  id: 'buddy';
+}
+
 const isWhole = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 

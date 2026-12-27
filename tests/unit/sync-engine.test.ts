@@ -14,6 +14,8 @@ import {
   type TextBlob,
 } from '@/features/sync/blobs';
 import { BEFORE_SYNC } from '@/features/snapshots/snapshots';
+import { cleanShared } from '@/features/buddy/shared';
+import { cleanCareer } from '@/features/buddy/works';
 import { syncOnce } from '@/features/sync/engine';
 import type { Version } from '@/features/sync/merge';
 import { readSpace, SYNC_META, type SyncSpace } from '@/features/sync/space';
@@ -391,6 +393,31 @@ describe('series (F59)', () => {
     await syncOnce();
     expect((await db.series.get('s-tides'))?.styleSheet).toEqual(sheet);
     expect(await db.codex.get('c-mira')).toEqual(shared);
+  });
+});
+
+describe('the buddy (ADR 0025)', () => {
+  test('the buddy goes in a rows blob of its own, and joins the copy of the other device', async () => {
+    const mineNow = cleanShared({
+      buddy: 'bunny',
+      name: 'Clover',
+      namedAt: 1,
+      career: { earned: { 'work:bunny:0': 30 } },
+    });
+    await db.buddy.put({ id: 'buddy', ...mineNow });
+    now = 2000;
+    await syncOnce();
+    const blob = (await mine('rows:buddy')) as RowsBlob;
+    expect(blob.rows.map((v) => [v.table, v.row])).toEqual([['buddy', { id: 'buddy', ...mineNow }]]);
+
+    const theirs = { ...mineNow, career: cleanCareer({ earned: { 'work:bunny:0': 30, gift: 5 } }) };
+    await fromOther(
+      'rows:buddy',
+      rows([{ table: 'buddy', id: 'buddy', at: 1500, row: { id: 'buddy', ...theirs } }], 'buddy'),
+    );
+    now = 6000;
+    await syncOnce();
+    expect((await db.buddy.get('buddy'))?.career.earned).toEqual({ 'work:bunny:0': 30, gift: 5 });
   });
 });
 
