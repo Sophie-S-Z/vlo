@@ -6,6 +6,8 @@ export interface BuddySettings {
   /** Null until the first meeting ends. */
   buddy: BuddyId | null;
   name: string;
+  /** The writer saw the introduction and chose "Not now", so Vlo does not open it again. */
+  introduced: boolean;
   /** The zoom of the buddy panel in percent, 75 to 200. */
   zoom: number;
   size: 'compact' | 'expanded';
@@ -28,6 +30,7 @@ const ZOOM_STEP = 25;
 const DEFAULTS: BuddySettings = {
   buddy: null,
   name: '',
+  introduced: false,
   zoom: 100,
   size: 'expanded',
   panel: 'today',
@@ -61,6 +64,7 @@ export function cleanBuddySettings(raw: unknown): BuddySettings {
   return {
     buddy: BUDDIES.find((b) => b.id === id)?.id ?? null,
     name: typeof value.name === 'string' ? (cleanName(value.name) ?? '') : '',
+    introduced: value.introduced === true,
     zoom:
       typeof value.zoom === 'number' && Number.isFinite(value.zoom) ? clampZoom(value.zoom) : DEFAULTS.zoom,
     size: value.size === 'compact' ? 'compact' : 'expanded',
@@ -75,6 +79,12 @@ const store = localStore('vlo:buddy', cleanBuddySettings);
 
 export function setBuddySettings(change: Partial<BuddySettings>): void {
   store.set({ ...store.get(), ...change });
+}
+
+/** True until the writer picks a buddy or chooses "Not now". */
+export function needsIntroduction(): boolean {
+  const { buddy, introduced } = store.get();
+  return buddy === null && !introduced;
 }
 
 export function useBuddySettings(): BuddySettings {

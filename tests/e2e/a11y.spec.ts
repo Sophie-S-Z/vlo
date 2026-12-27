@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { seriousIssues } from './support/axe';
+import { knowsBuddy } from './support/onboarding';
 import { BUNDLE, fakeSupabase, shareOf } from './support/share';
 import { openView } from './support/views';
 
@@ -58,6 +59,13 @@ async function eachRoute(page: Page, visit: (route: string) => Promise<void>) {
   await expect(page.getByRole('button', { name: 'Script' })).toBeVisible();
   await visit('/welcome Something else');
   await page.getByRole('button', { name: 'Skip' }).click();
+  await expect(heading(page)).toHaveText('Meet your writing buddy');
+  await visit('/welcome/buddy');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('textbox', { name: "What is your buddy's name?" })).toBeFocused();
+  await visit('/welcome/buddy name');
+  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Not now' }).click();
   await expect(heading(page)).toHaveText('Welcome to your library');
   const project = await newMixedProject(page);
   await visit(project);
@@ -118,6 +126,7 @@ for (const theme of THEMES) {
   }) => {
     test.setTimeout(90_000);
     await setTheme(page, theme);
+    await knowsBuddy(page);
     await page.goto('/welcome');
     await page.getByRole('button', { name: 'Skip' }).click();
     const found: Record<string, string[]> = {};

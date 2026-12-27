@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { seriousIssues } from './support/axe';
+import { knowsBuddy } from './support/onboarding';
 
 /* Plan Task G6 (roadmap F36, decision P4): a new writer starts with the Simple toolbar. */
 
@@ -8,6 +9,7 @@ test('a new writer starts at Simple, and the More menu and Settings switch the l
   isMobile,
 }) => {
   // No skipOnboarding here: it starts the other tests at Full.
+  await knowsBuddy(page);
   await page.goto('/welcome');
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'New project' }).click();

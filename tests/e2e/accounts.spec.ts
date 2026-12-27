@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { CODE } from '../fixtures/fakeAccounts';
 import { seriousIssues } from './support/axe';
-import { skipOnboarding } from './support/onboarding';
+import { knowsBuddy, skipOnboarding } from './support/onboarding';
 import { fakeSupabase } from './support/share';
 
 /*
@@ -253,6 +253,7 @@ test('a signed-out first visit opens the welcome, and a visit with projects open
   context,
 }) => {
   await fakeSupabase(context);
+  await knowsBuddy(page);
   await page.goto('/');
   await expect(page).toHaveURL(/\/welcome$/);
   await page.getByRole('button', { name: 'Novel' }).click();

@@ -1,12 +1,14 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from '@/app/App';
+import { setBuddySettings } from '@/features/buddy/settings';
 import { markOnboarded } from '@/features/onboarding/firstVisit';
 import { db } from '@/lib/db';
 
 beforeEach(async () => {
   await db.open();
   await markOnboarded();
+  setBuddySettings({ introduced: true });
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: false,
     media: query,

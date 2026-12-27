@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useDocumentTitle } from '@/app/useDocumentTitle';
+import { needsIntroduction } from '@/features/buddy/settings';
 import { createProject } from '@/features/library/projects';
 import { CARD_ORDER, TEMPLATE_ICONS } from '@/features/library/TemplatePicker';
 import { TEMPLATES } from '@/features/library/templates';
@@ -13,7 +14,8 @@ import { markOnboarded } from './firstVisit';
 
 /*
  * The first screen of a new writer (Phase 21 Task 2): one tap on a kind of writing makes the project and
- * opens its first page, with the caret in the text. No title step and no account.
+ * opens its first page, with the caret in the text. No title step and no account. Before the page opens, a
+ * writer with no buddy meets one (ADR 0025).
  */
 
 /** The three kinds that most writers start with. "Something else" shows the others. */
@@ -56,7 +58,9 @@ export function WelcomePage() {
     try {
       const { projectId, firstItemId } = await make();
       await markOnboarded();
-      await navigate(`/p/${projectId}?item=${firstItemId}`);
+      const page = `/p/${projectId}?item=${firstItemId}`;
+      if (needsIntroduction()) await navigate('/welcome/buddy', { state: { next: page } });
+      else await navigate(page);
     } catch {
       setError(SAVE_FAILED);
       setBusy(null);

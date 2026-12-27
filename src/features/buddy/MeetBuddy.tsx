@@ -11,7 +11,8 @@ import { sceneOf, useCareer } from './works';
 
 /**
  * The first meeting (design 8.2a): the writer picks one of the five buddies, then names it. Vlo suggests no
- * name. It sits in the page, not in a dialog, so it also works in the always-on-top window.
+ * name. The introduction page and the buddy panel show it. It sits in the page, not in a dialog, so it also
+ * works in the always-on-top window.
  */
 export function MeetBuddy({
   settings,
@@ -37,14 +38,17 @@ export function MeetBuddy({
   }, [step]);
 
   return (
-    <section aria-labelledby={`${id}-title`} className="grid gap-5">
-      <header className="grid gap-1">
-        <h2 id={`${id}-title`} className="font-display text-2xl font-semibold">
+    <section aria-labelledby={`${id}-title`} className="@container grid gap-5">
+      <header className="grid gap-1 @2xl:mb-3 @2xl:gap-3">
+        <h1
+          id={`${id}-title`}
+          className="font-display text-2xl font-semibold tracking-[-0.01em] @2xl:text-5xl"
+        >
           Meet your writing buddy
-        </h2>
-        <p className="text-sm text-muted">
+        </h1>
+        <p className="text-sm text-muted @2xl:text-base">
           {step === 'pick'
-            ? 'Your buddy writes when you write, and dozes when you stop. Pick the one that you like.'
+            ? 'Your buddy writes when you write, and dozes when you stop. Your words help it finish its own books. Pick the one that you like.'
             : `Give ${chosen.label.replace(/^The /, 'the ')} a name. You can change it later.`}
         </p>
       </header>
@@ -57,7 +61,7 @@ export function MeetBuddy({
             onValueChange={(value) => {
               setBuddy(value as BuddyId);
             }}
-            className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2"
+            className="grid grid-cols-[repeat(auto-fill,minmax(6.25rem,1fr))] gap-2 @2xl:grid-cols-5"
           >
             {BUDDIES.map((b) => (
               <RadioGroup.Item
@@ -90,14 +94,20 @@ export function MeetBuddy({
             >
               Next
             </Button>
-            <Button variant="ghost" onClick={onLater}>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setBuddySettings({ introduced: true });
+                onLater();
+              }}
+            >
               Not now
             </Button>
           </div>
         </>
       ) : (
         <form
-          className="grid gap-4"
+          className="grid w-full max-w-sm gap-4"
           onSubmit={(event) => {
             event.preventDefault();
             if (clean === null) return;
@@ -105,7 +115,7 @@ export function MeetBuddy({
             onDone();
           }}
         >
-          <div className="justify-self-center">
+          <div>
             <BuddySprite scene={sceneOf(career, buddy)} name={chosen.label} mood="cheer" view="room" />
           </div>
           <div className="grid gap-2">
