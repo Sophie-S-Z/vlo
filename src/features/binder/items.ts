@@ -144,23 +144,52 @@ export async function setStoryDate(id: string, date: string | null): Promise<voi
   });
 }
 
+/** The item and every item under it, at every depth. */
+async function subtree(root: Item): Promise<string[]> {
+  const all = await db.items.where('projectId').equals(root.projectId).toArray();
+  const ids = [root.id];
+  // The loop also visits ids it adds, so it reaches every depth.
+  for (const parentId of ids) {
+    for (const child of all) if (child.parentId === parentId) ids.push(child.id);
+  }
+  return ids;
+}
+
+/** The recordings of the memories in `itemIds` (F57): the research files that have an item. */
+const recordingsOf = (projectId: string, itemIds: ReadonlySet<string>) =>
+  db.research
+    .where('projectId')
+    .equals(projectId)
+    .filter((file) => file.itemId !== undefined && itemIds.has(file.itemId));
+
+/** How many recordings the item and the items under it have, for the delete dialog. */
+export async function recordingsUnder(id: string): Promise<number> {
+  const root = await db.items.get(id);
+  return root ? recordingsOf(root.projectId, new Set(await subtree(root))).count() : 0;
+}
+
 /**
  * Deletes an item and everything under it, with their snapshots, versions, text copies and stored text. Board
  * cards of a deleted item stay on the board without their link, and each poem order drops the item.
- * A submission keeps the id, so the tracker can show "Deleted piece".
+ * A submission keeps the id, so the tracker can show "Deleted piece". The recordings of a memory stay in
+ * Research, unless the writer picks `recordings`.
  */
-export async function deleteItem(id: string): Promise<void> {
+export async function deleteItem(id: string, options: { recordings?: boolean } = {}): Promise<void> {
   const now = clock.now();
-  const tables = [db.items, db.snapshots, db.itemVersions, db.itemTexts, db.projects, db.cards, db.sequences];
+  const tables = [
+    db.items,
+    db.snapshots,
+    db.itemVersions,
+    db.itemTexts,
+    db.projects,
+    db.cards,
+    db.sequences,
+    db.research,
+  ];
   const ids = await db.transaction('rw', tables, async () => {
     const root = await db.items.get(id);
     if (!root) return [];
-    const all = await db.items.where('projectId').equals(root.projectId).toArray();
-    const gone = [id];
-    // The loop also visits ids it adds, so it reaches every depth.
-    for (const parentId of gone) {
-      for (const child of all) if (child.parentId === parentId) gone.push(child.id);
-    }
+    const gone = await subtree(root);
     await db.items.bulkDelete(gone);
     await db.snapshots.where('itemId').anyOf(gone).delete();
     await db.itemVersions.where('itemId').anyOf(gone).delete();
@@ -172,6 +201,7 @@ export async function deleteItem(id: string): Promise<void> {
         delete card.itemId;
       });
     const goneSet = new Set(gone);
+    if (options.recordings) await recordingsOf(root.projectId, goneSet).delete();
     await db.sequences
       .where('projectId')
       .equals(root.projectId)

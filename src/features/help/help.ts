@@ -555,7 +555,7 @@ export const HELP = {
     {
       title: 'Choose an AI mode',
       steps: [
-        'Each project starts in Pen mode. Pen mode loads no AI code, and it sends no text to an AI or a web search unless you press “Check the web too” in Insights. The daily count and the weekly usage counts still go, with no text (see Privacy).',
+        'Each project starts in Pen mode. Pen mode loads no AI code.',
         'AI modes are off at first. To use them, turn on Offer AI modes in Settings, under AI. Then choose the AI mode button (Pen) to switch a project to Reader or Drafting mode.',
         'Reader mode gives feedback in the side panel only. Drafting mode writes a draft in the panel when you ask. Insert puts it in your text, and Vlo marks each AI word.',
         'The deep AI check in Insights needs Reader or Drafting mode too, because it loads a language model.',

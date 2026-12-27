@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useDocumentTitle } from '@/app/useDocumentTitle';
-import { sharingReady } from '@/features/share/rpc';
 import { db, type AiMode, type NetPurpose, type NetworkLogEntry } from '@/lib/db';
 import { Button } from '@/ui/button';
 
@@ -39,20 +38,16 @@ function sizeText(bytes: number): string {
 /** What the projects allow, for the empty log. */
 function modesText(modes: readonly AiMode[]): string {
   if (modes.length === 0) return 'This device has no project yet.';
-  // The daily count and the weekly usage counts go in every AI mode (UsageSettings).
-  const counts = sharingReady()
-    ? ' Vlo still sends the daily count and the weekly usage counts. The privacy page tells what they hold.'
-    : '';
   const open = modes.filter((m) => m !== 'pen');
   if (open.length === 0)
     return modes.length === 1
-      ? `Your project is in Pen mode, so Vlo sends no AI request.${counts}`
-      : `All ${String(modes.length)} projects are in Pen mode, so Vlo sends no AI request.${counts}`;
+      ? 'Your project is in Pen mode, so Vlo sends no AI request.'
+      : `All ${String(modes.length)} projects are in Pen mode, so Vlo sends no AI request.`;
   const inModes = (['reader', 'cowriter'] as const)
     .map((mode) => ({ mode, n: open.filter((m) => m === mode).length }))
     .filter((c) => c.n > 0)
     .map((c) => `${String(c.n)} in ${MODE_LABEL[c.mode]} mode`);
-  return `${inModes.join(' and ')}. Vlo sends an AI request only when you ask the AI for something.${counts}`;
+  return `${inModes.join(' and ')}. Vlo sends an AI request only when you ask the AI for something.`;
 }
 
 export function NetworkPage() {

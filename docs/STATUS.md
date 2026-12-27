@@ -23,8 +23,12 @@ Last update: 2026-12-27
   - A reader can comment on words over two poem lines, a double space or an indent.
   - A page that arrived with a key in its address (share link, pairing link, Google sign-in) waits for the
     writer before it reloads for an update.
-  - The Research view and Help say that sync sends research files up to 2 MB. The Network page and Help say
-    that the daily count and the weekly usage counts go in every AI mode. AGENTS.md section 2 says the same.
+  - The Research view and Help say that sync sends research files up to 2 MB. AGENTS.md section 2 says that
+    the daily count and the weekly usage counts go in every AI mode.
+  - The AI policy (version 4) has no Pen mode statement, by the owner's decision. The Pen mode texts say only
+    that Pen mode loads no AI code.
+  - The delete dialog of a memory with recordings has the choice "Delete its recordings too". By default the
+    recordings stay in Research.
 
 - Fix of the lost caret in Continue writing (2026-12-27). A click on the blank page under the text
   (`extensions/clickBelow.ts`) took the mousedown, so ProseMirror did not record the click. Home on the
@@ -392,9 +396,6 @@ Last update: 2026-12-27
 ## Open
 
 - From the fourth code review (2026-12-27), not fixed yet:
-  - Decision: the AI policy (statement 3) and `ai/modes.ts` say that Pen mode "sends nothing". The daily
-    count and the weekly usage counts still go. The owner approved the policy words, so the owner picks the
-    new words, and the policy version goes up.
   - Sync: Replace from a backup on a synced project is undone by the next sync, with no notice.
   - Sync: a project delete from another device can remove a new item that that device never saw.
   - Sync: when `VITE_FILES_URL` goes live, a device on an older build skips the files in R2 and never reads
@@ -403,7 +404,6 @@ Last update: 2026-12-27
   - Find in project: the count and Replace all read different texts (struck words, equations, citations),
     and a click on a hit in a poem can go to another match.
   - The / menu and the writer's keys keep the templates from when the item opened.
-  - Decision: a deleted memory keeps its recordings in Research.
   - Small: the sleep timer fade stops when the sound changes; worker calls run at the same time, not in turn.
 - Phase 22: the owner decides on the Chrome Web Store (a one-time fee) and the Mac App Store (the Apple
   Developer Program). `docs/extension-setup.md` has the steps. By hand: Google Docs in Chrome, and the
@@ -487,39 +487,40 @@ Last update: 2026-12-27
 
 ## Decisions
 
-| Date       | Decision                                                                         |
-| ---------- | -------------------------------------------------------------------------------- |
-| 2026-11-02 | Repository: `Sophie-S-Z/vlo`.                                                    |
-| 2026-11-02 | License: MIT.                                                                    |
-| 2026-11-02 | Hosting: Vercel, built from GitHub (ADR 0002).                                   |
-| 2026-11-02 | Supabase project: create in Phase 5.                                             |
-| 2026-11-02 | Phones: full editing. Board and timeline show as lists under 600 px.             |
-| 2026-11-02 | AI presets: OpenRouter, Anthropic, Groq, Gemini, Ollama, LM Studio.              |
-| 2026-11-02 | Manuscript font: Newsreader 12 pt, with a Courier-style option.                  |
-| 2026-11-02 | Marketing site: https://vlo-landing-page.vercel.app/                             |
-| 2026-11-02 | Phase 1 motion uses CSS and View Transitions, no GSAP (plan decision 1).         |
-| 2026-11-02 | Plain-text copies of items live in `itemTexts` (ADR 0003).                       |
-| 2026-11-03 | Phase 2 order: editor upgrade, then exports.                                     |
-| 2026-11-03 | Gradient and metallic text shimmers only when typing stops.                      |
-| 2026-11-03 | Math: MathLive. Page format: one sheet with page-end lines.                      |
-| 2026-11-03 | Sound: generated in the browser, plus the writer's own files.                    |
-| 2026-11-03 | Google Docs: a Word download, then open it in Google Docs.                       |
-| 2026-11-03 | About 20 Vlo fonts plus own fonts, with a warning before a font swap.            |
-| 2026-11-05 | Phase 3 plan approved as written: no GSAP, extras E1 to E5, 3 packages.          |
-| 2026-11-05 | CI on pull requests: checks, export files and Chromium. All browsers by hand.    |
-| 2026-11-07 | Phase 5 plan approved: decisions S1 to S8 and the PGlite test package.           |
-| 2026-11-07 | Share links are sealed in the browser, with the key in the fragment (ADR 0004).  |
-| 2026-11-08 | Phase 6 plan approved: T1, T2, T4, T5 and T6 as recommended.                     |
-| 2026-11-08 | Launch with sharing and usage counts off; the Supabase project comes later (T3). |
-| 2026-11-08 | Pen mode blocks the deep AI check. The web originality check stays in Pen mode.  |
-| 2026-11-08 | Production address: https://vlo-eight.vercel.app/                                |
-| 2026-11-09 | Phase 7 plan approved: decisions P1 to P7 as recommended.                        |
-| 2026-11-09 | Phase 8 plan approved: decisions Q1 to Q9 as recommended.                        |
-| 2026-11-09 | Phase 9 plan approved: decisions R1 to R9 as recommended.                        |
-| 2026-11-10 | Phase 10 plan approved: decisions J1 to J7 as recommended.                       |
-| 2026-11-10 | Phase 11 plan approved: decisions K1 to K9 as recommended.                       |
-| 2026-11-12 | Phase 17 from beta feedback: S1 to S5, M1 to M3, P1 and D1 as recommended.       |
-| 2026-12-27 | Phase 22 approved: six buddies, named by the writer, writing pages only.         |
+| Date       | Decision                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| 2026-11-02 | Repository: `Sophie-S-Z/vlo`.                                                                   |
+| 2026-11-02 | License: MIT.                                                                                   |
+| 2026-11-02 | Hosting: Vercel, built from GitHub (ADR 0002).                                                  |
+| 2026-11-02 | Supabase project: create in Phase 5.                                                            |
+| 2026-11-02 | Phones: full editing. Board and timeline show as lists under 600 px.                            |
+| 2026-11-02 | AI presets: OpenRouter, Anthropic, Groq, Gemini, Ollama, LM Studio.                             |
+| 2026-11-02 | Manuscript font: Newsreader 12 pt, with a Courier-style option.                                 |
+| 2026-11-02 | Marketing site: https://vlo-landing-page.vercel.app/                                            |
+| 2026-11-02 | Phase 1 motion uses CSS and View Transitions, no GSAP (plan decision 1).                        |
+| 2026-11-02 | Plain-text copies of items live in `itemTexts` (ADR 0003).                                      |
+| 2026-11-03 | Phase 2 order: editor upgrade, then exports.                                                    |
+| 2026-11-03 | Gradient and metallic text shimmers only when typing stops.                                     |
+| 2026-11-03 | Math: MathLive. Page format: one sheet with page-end lines.                                     |
+| 2026-11-03 | Sound: generated in the browser, plus the writer's own files.                                   |
+| 2026-11-03 | Google Docs: a Word download, then open it in Google Docs.                                      |
+| 2026-11-03 | About 20 Vlo fonts plus own fonts, with a warning before a font swap.                           |
+| 2026-11-05 | Phase 3 plan approved as written: no GSAP, extras E1 to E5, 3 packages.                         |
+| 2026-11-05 | CI on pull requests: checks, export files and Chromium. All browsers by hand.                   |
+| 2026-11-07 | Phase 5 plan approved: decisions S1 to S8 and the PGlite test package.                          |
+| 2026-11-07 | Share links are sealed in the browser, with the key in the fragment (ADR 0004).                 |
+| 2026-11-08 | Phase 6 plan approved: T1, T2, T4, T5 and T6 as recommended.                                    |
+| 2026-11-08 | Launch with sharing and usage counts off; the Supabase project comes later (T3).                |
+| 2026-11-08 | Pen mode blocks the deep AI check. The web originality check stays in Pen mode.                 |
+| 2026-11-08 | Production address: https://vlo-eight.vercel.app/                                               |
+| 2026-11-09 | Phase 7 plan approved: decisions P1 to P7 as recommended.                                       |
+| 2026-11-09 | Phase 8 plan approved: decisions Q1 to Q9 as recommended.                                       |
+| 2026-11-09 | Phase 9 plan approved: decisions R1 to R9 as recommended.                                       |
+| 2026-11-10 | Phase 10 plan approved: decisions J1 to J7 as recommended.                                      |
+| 2026-11-10 | Phase 11 plan approved: decisions K1 to K9 as recommended.                                      |
+| 2026-11-12 | Phase 17 from beta feedback: S1 to S5, M1 to M3, P1 and D1 as recommended.                      |
+| 2026-12-27 | Phase 22 approved: six buddies, named by the writer, writing pages only.                        |
+| 2026-12-27 | AI policy version 4: no Pen mode statement. A memory's delete dialog can delete its recordings. |
 
 ## Spec changes
 

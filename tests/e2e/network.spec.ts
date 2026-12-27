@@ -150,7 +150,7 @@ test('US09: a 60 second Pen session sends no request off the app, and the log sa
   await page.getByRole('contentinfo').getByRole('link', { name: 'See the network log' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Network log' })).toBeVisible();
   await expect(count(page)).toHaveText(
-    '0 requests. Your project is in Pen mode, so Vlo sends no AI request. Vlo still sends the daily count and the weekly usage counts. The privacy page tells what they hold.',
+    '0 requests. Your project is in Pen mode, so Vlo sends no AI request.',
   );
   await expect(page.getByRole('table')).toHaveCount(0);
   expect(outside).toEqual([]);
