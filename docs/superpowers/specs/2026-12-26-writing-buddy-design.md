@@ -1,7 +1,7 @@
 # Design: the writing buddy and the Vlo browser extension
 
 - Date: 2026-12-26
-- Status: draft for the owner's review
+- Status: approved by the owner on 2026-12-27, with three changes (section 7, items 6 to 8)
 - Phase: 22 (pull request #106 uses the number 21)
 
 ## 1. Intent
@@ -19,8 +19,8 @@ that game.
 
 ## 2. Goals
 
-- A pixel buddy that types when the writer types, in Vlo and on other sites, and sleeps when the writer
-  stops.
+- A choice of five pixel buddies that the writer names. The buddy types when the writer types, in Vlo
+  and on the writer's writing pages, and sleeps when the writer stops.
 - A buddy window that stays on top of other windows in Chrome, Edge, Brave and Arc. Compact and expanded
   sizes, zoom in and zoom out.
 - The most important Vlo features in that window: today's goal and streak, a quick note to the Inbox, a
@@ -46,6 +46,7 @@ These make the work a failure, even if it works:
 - The buddy shames the writer. No sad faces after a missed day, no lost coins, no lost items.
 - The buddy interrupts. No mail, pop-up or sound during a sprint or while the writer types.
 - Words from other sites raise the leaderboard or the owner's counts. Those are Vlo words only.
+- Words from pages that are not creative writing or essays count (an email, a chat, a search).
 - Vlo sends a new kind of data over the network. The extension makes no network request.
 
 ## 5. Constraints
@@ -82,12 +83,28 @@ The owner's coordinator chose A on 2026-12-26. The owner can change the way at t
 4. Words from the extension count toward Vlo's goal and streak.
 5. The buddy also sits in the Vlo editor.
 
+The owner approved the design on 2026-12-27 and made three changes:
+
+6. Words from other sites count only when they are creative writing or essay writing. Words in Vlo
+   count as before.
+7. Vlo does not name the buddy. At the first meeting, the writer names it.
+8. The writer picks one of 3 to 5 buddies, each with its own colors and features.
+
 ## 8. Design
 
 ### 8.1 The buddy
 
-- An original pixel writer: a small person at a desk with a typewriter, a scarf and a mug. The writer
-  names the buddy. The default name is "Wren".
+- Five original pixel buddies. Each sits at a desk and writes. Each has its own colors, features and
+  writing tool:
+  - The poet: round glasses, a beret, a rust scarf and a typewriter.
+  - The student: long hair, headphones, a green sweater and a laptop.
+  - The diarist: curly hair, a yellow raincoat, a notebook and a pen.
+  - The cat: a grey cat in a striped sweater, at a small typewriter.
+  - The robot: a small teal robot with one antenna, at a keyboard.
+- The three people each come in four skin tones, by a palette swap (builder's call, marked for the
+  owner). The cat and the robot have one palette each.
+- Vlo gives no buddy a name. The writer names the buddy at the first meeting (8.2a), and can change the
+  buddy and the name later in the buddy's settings.
 - 32 by 32 pixels, drawn in code from palette strings onto a canvas, and scaled with
   `image-rendering: pixelated`. No image files, no text inside the art.
 - States and frames:
@@ -98,6 +115,20 @@ The owner's coordinator chose A on 2026-12-26. The owner can change the way at t
 - After 10 minutes of sleep, the buddy shows one bubble: "Shall we write one line?" One bubble for each
   sleep, never a notification.
 - Reduced motion and Calm mode show one still frame for each state. The counts still move.
+
+### 8.2a The first meeting
+
+- The first time that the writer opens the buddy (the `/buddy` page, the extension's "Open the buddy" or
+  the editor's corner), Vlo shows "Meet your writing buddy" before anything else.
+- Step 1: the five buddies in a row, each animated (a still frame with reduced motion) and with a label
+  ("The poet, with a beret and a typewriter"). Arrow keys move between them. For a person, four skin tone
+  buttons show under the row.
+- Step 2: "What is your buddy's name?" A text field with no name in it, 1 to 24 characters. "Done" stays
+  off until the field has a name. Vlo never suggests a name.
+- "Not now" closes the meeting. The buddy does not show until the meeting ends, and the editor's corner
+  shows a small "Meet your buddy" button in its place.
+- The choice and the name stay in `localStorage` (`vlo:buddy`), with the other buddy settings. In Part 2
+  they move into the `buddy` table (8.7).
 
 ### 8.2 The buddy page and the always-on-top window
 
@@ -146,7 +177,7 @@ The owner's coordinator chose A on 2026-12-26. The owner can change the way at t
 - Every control has a label, a visible focus ring and a key. Tab order follows the screen.
 - Hit targets are at least 44 by 44 CSS pixels at 100% zoom.
 - The buddy window uses Vlo's themes, the contrast theme too. Text never sits on the art.
-- The art has one label that names the state ("Wren is typing", "Wren is asleep").
+- The art has one label that names the state (for a buddy named Juniper: "Juniper is typing", "Juniper is asleep").
 - A polite live region speaks at 25%, 50%, 75% and 100% of the goal, at the end of a sprint and at the end
   of a buddy book. It never speaks for each word.
 - "Hide the buddy" keeps the counts and the panels and removes the art.
@@ -168,6 +199,18 @@ The owner's coordinator chose A on 2026-12-26. The owner can change the way at t
   Cmd or Alt, and repeated keys (`event.repeat`) never count. Backspace does not take words away. The
   script never reads a key's character into storage, only "letter", "end" or "other".
 - `counter.ts` does not run on Vlo's own pages. Vlo counts its own words already.
+- Writing pages (the owner's change 6): the extension counts only on a page that the writer marks as
+  writing. Every other page counts nothing, and its buddy does not type.
+  - The popup asks "Is this page creative writing or an essay?", with "Creative writing", "Essay" and
+    "Neither" buttons. A mark keys on the page's address with no query and no hash. On Google Docs the key
+    ends at the document's id (`docs.google.com/document/d/<id>`), so each document gets its own mark.
+  - The marks stay in `chrome.storage.local`, on the device. The popup lists them, and the writer can
+    remove each one. "Pause counting" stops all counting.
+  - On a page with no mark, `counter.ts` adds no key listener. It only asks the background for the
+    page's mark when the page loads. The background finds the mark from the tab's address
+    (`sender.tab.url`), so a frame inside the page, such as the Google Docs typing frame, uses the page's
+    mark.
+  - The extension never reads the text of a page to guess what it is. Only the writer decides.
 - Every 2 seconds, `counter.ts` sends `{ words, keys, at }` to `background.ts`. The keys make the buddy
   type. The words go to the count.
 - `background.ts` sends each batch to the one Vlo tab that hosts the buddy. `bridge.ts` passes it to the
@@ -184,8 +227,8 @@ The owner's coordinator chose A on 2026-12-26. The owner can change the way at t
   - No: the daily count, the leaderboard and the owner page. They read `wordsByDay` only.
 - The record needs the same care as `wordsByDay`: the backup check (`src/features/backup/file.ts`, with a
   raised `BACKUP_VERSION`) and the sync merge (`src/features/sync/merge.ts`).
-- The popup shows today's words from other sites, "Open the buddy" (it opens or focuses the `/buddy` tab),
-  "Do not count on this site" and "Pause counting". Both choices stay in `chrome.storage.local`.
+- The popup shows today's words from writing pages, the mark of the current page, "Open the buddy" (it
+  opens or focuses the `/buddy` tab), the list of writing pages and "Pause counting".
 - Permissions: `storage`, and the content scripts on `<all_urls>`. Chrome warns that the extension can
   "read and change all your data on all websites". The popup and the store text say what the extension
   does and does not do.
@@ -201,7 +244,7 @@ The owner's coordinator chose A on 2026-12-26. The owner can change the way at t
 
 - A small buddy (64 by 64 CSS pixels) in a bottom corner of the editor. It types when the writer types in
   Vlo. A click opens `/buddy`.
-- On by default (builder's call, marked for the owner). "Hide the buddy" in the editor's View menu hides it. Calm mode and Pen mode keep it
+- On by default (builder's call, marked for the owner). "Show the buddy" in the editor's Focus menu turns it off. Calm mode and Pen mode keep it
   (it sends nothing and loads no AI code).
 - Other Vlo tabs send "typing" over a `BroadcastChannel` (`vlo:buddy`) to the buddy tab, so the window
   types along with the Vlo editor too. That channel carries no words and no text.
@@ -216,13 +259,14 @@ Part 2 starts after the owner tries Part 1. The numbers here are starting values
 - A finished book gives coins: the book's base reward times the Craft skill. A new book starts only when
   the writer picks one, so the reward phase has a clear start and end.
 - Shop: about 8 outfits and 6 places (the desk, a café, a library, a train, a garden, a lighthouse). A
-  locked item shows its shape and its price. Each item is pixel art in code.
+  locked item shows its shape and its price. Each item is pixel art in code. An outfit fits all five
+  buddies, as one overlay for each buddy.
 - Skills: Craft (more coins for each book) and Reputation (opens longer books). Each level costs more.
 - Mail: after a finished book, a letter arrives at a 40% chance, from a cast of about 8 original
   characters (an editor, a fan, a rival, a bookseller and more). About 30 letters, in Vlo's own words.
   Some letters open a secret outfit or place. Mail never arrives while a book is in progress.
 - Goals: about 15 long goals ("Finish the first book", "Write on 7 days in a row", "Write 10,000 words
-  with Wren"), with a tick and a date when done.
+  with your buddy"), with a tick and a date when done.
 - The game state is one row in a new Dexie table `buddy` (a new Dexie version). The library backup holds
   it, so `BACKUP_VERSION` goes up. Sync is out of scope (section 3).
 
@@ -235,13 +279,13 @@ Part 2 starts after the owner tries Part 1. The numbers here are starting values
 
 ## 9. Delivery
 
-| Pull request | Content                                                                                                                       |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1            | The buddy art and states, `/buddy`, the always-on-top window, the controls, accessibility, the Today, Note and Sprint panels. |
-| 2            | The Ideas panel (prompts and the AI brainstorm) and Dictation.                                                                |
-| 3            | The extension (Chrome build), `elsewhereByDay`, the privacy entry, the popup.                                                 |
-| 4            | The buddy in the editor, the Safari guide, the ADR.                                                                           |
-| 5 and later  | Part 2, the game loop.                                                                                                        |
+| Pull request | Content                                                                                                                                                   |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1            | The five buddies and their states, the first meeting, `/buddy`, the always-on-top window, the controls, accessibility, the Today, Note and Sprint panels. |
+| 2            | The Ideas panel (prompts and the AI brainstorm) and Dictation.                                                                                            |
+| 3            | The extension (Chrome build), `elsewhereByDay`, the privacy entry, the popup.                                                                             |
+| 4            | The buddy in the editor, the Safari guide, the ADR.                                                                                                       |
+| 5 and later  | Part 2, the game loop.                                                                                                                                    |
 
 No migration. No new package. The owner publishes to the Chrome Web Store (a one-time fee of $5) and the
 App Store. Ask before each.
