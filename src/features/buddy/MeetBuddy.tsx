@@ -111,7 +111,7 @@ export function MeetBuddy({
           onSubmit={(event) => {
             event.preventDefault();
             if (clean === null) return;
-            setBuddySettings({ buddy, name: clean });
+            setBuddySettings({ buddy, name: clean, namedAt: Date.now() });
             onDone();
           }}
         >
