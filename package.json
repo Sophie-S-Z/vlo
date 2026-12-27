@@ -19,6 +19,7 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "size": "node scripts/bundle-size.mjs",
+    "extension": "node scripts/build-extension.mjs",
     "licenses": "node scripts/licenses.mjs",
     "icons": "node scripts/render-icons.mjs"
   },

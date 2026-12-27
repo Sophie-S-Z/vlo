@@ -32,7 +32,7 @@ const networkRules = {
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', 'coverage', 'playwright-report', 'test-results', 'node_modules'] },
+  { ignores: ['dist', 'dist-extension', 'dev-dist', 'coverage', 'playwright-report', 'test-results', 'node_modules'] },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
@@ -54,7 +54,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}', 'extension/**/*.ts'],
     languageOptions: { globals: globals.browser },
     rules: networkRules,
   },

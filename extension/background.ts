@@ -1,0 +1,106 @@
+import { ack, addWords, nextBatch, todayWords } from './ledger';
+import type { Mark } from './marks';
+import type { MarkAnswer, PopupState, ToWorker } from './messages';
+
+/*
+ * The worker (design 8.5): it keeps the marks and the counts in extension storage, and it gives the counts to
+ * the one Vlo tab that hosts the buddy. It makes no network request.
+ */
+
+const BUDDY_URL = 'https://vlo-eight.vercel.app/buddy';
+const store = chrome.storage.local;
+
+async function value<T>(key: string, empty: T): Promise<T> {
+  const found = (await store.get(key))[key];
+  return found === undefined ? empty : (found as T);
+}
+const marks = () => value<Record<string, Mark>>('marks', {});
+const host = () => value<{ tabId: number; windowId: number } | null>('host', null);
+
+/** Sends the waiting words to the buddy tab. The tab acks the batch after it writes it. */
+async function deliver() {
+  const tab = await host();
+  if (!tab) return;
+  const batch = await nextBatch(store, () => crypto.randomUUID());
+  if (!batch) return;
+  await chrome.tabs.sendMessage(tab.tabId, { type: 'batch', ...batch }).catch(async () => {
+    // The tab is gone or no longer shows the buddy. The words wait for the next buddy tab.
+    await store.set({ host: null });
+  });
+}
+
+async function answer(message: ToWorker, sender: chrome.runtime.MessageSender): Promise<unknown> {
+  switch (message.type) {
+    case 'mark?': {
+      const all = await marks();
+      const reply: MarkAnswer = {
+        mark: message.key === null ? null : (all[message.key] ?? null),
+        paused: await value('paused', false),
+      };
+      return reply;
+    }
+    case 'count':
+      // A tab that started to count before the pause still sends. The worker drops its words.
+      if (await value('paused', false)) return undefined;
+      await addWords(store, message.day, message.words, message.keys);
+      await deliver();
+      return undefined;
+    case 'host': {
+      const tabId = sender.tab?.id;
+      const windowId = sender.tab?.windowId;
+      if (message.on && tabId !== undefined && windowId !== undefined) {
+        await store.set({ host: { tabId, windowId } });
+        await deliver();
+      } else if (!message.on && (await host())?.tabId === tabId) await store.set({ host: null });
+      return undefined;
+    }
+    case 'ack':
+      await ack(store, message.id);
+      await deliver();
+      return undefined;
+    case 'state': {
+      const all = await marks();
+      const reply: PopupState = {
+        mark: message.key === null ? null : (all[message.key] ?? null),
+        paused: await value('paused', false),
+        today: await todayWords(store, message.day),
+        marks: all,
+      };
+      return reply;
+    }
+    case 'mark': {
+      const all = await marks();
+      if (message.mark) all[message.key] = message.mark;
+      else Reflect.deleteProperty(all, message.key);
+      await store.set({ marks: all });
+      if (message.tabId !== null)
+        await chrome.tabs.sendMessage(message.tabId, { type: 'mark-changed' }).catch(() => undefined);
+      return undefined;
+    }
+    case 'pause':
+      await store.set({ paused: message.paused });
+      return undefined;
+    case 'open-buddy': {
+      const tab = await host();
+      const shown =
+        tab &&
+        (await chrome.tabs.update(tab.tabId, { active: true }).then(
+          () => chrome.windows.update(tab.windowId, { focused: true }).then(() => true),
+          () => false,
+        ));
+      if (!shown) await chrome.tabs.create({ url: BUDDY_URL });
+      return undefined;
+    }
+  }
+}
+
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  void answer(message as ToWorker, sender).then(reply, () => {
+    reply(undefined);
+  });
+  return true;
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+  void host().then((tab) => (tab?.tabId === tabId ? store.set({ host: null }) : undefined));
+});
