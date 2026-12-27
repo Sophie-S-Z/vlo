@@ -94,10 +94,16 @@ async function answer(message: ToWorker, sender: chrome.runtime.MessageSender): 
   }
 }
 
+// One message at a time, in order: a host message that turns off and one that turns on must not cross.
+let queue = Promise.resolve();
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  void answer(message as ToWorker, sender).then(reply, () => {
-    reply(undefined);
-  });
+  queue = queue
+    .then(() => answer(message as ToWorker, sender))
+    .then(reply, () => {
+      reply(undefined);
+    })
+    // A sender that went away must not stop the messages after it.
+    .catch(() => undefined);
   return true;
 });
 
