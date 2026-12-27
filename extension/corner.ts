@@ -25,7 +25,7 @@ canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated }
 :host(:hover) :is(.card, .hide, .grip), :host(:focus-within) :is(.card, .hide, .grip) { opacity: 1 }
 @media (hover: none) { .hide, .grip { opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .card, .hide, .grip { transition: none } }
-.card { position: absolute; width: max-content; max-width: 220px; padding: 6px 10px; border: 1px solid #dedbe4; border-radius: 8px; background: #fbfaf7; color: #22202a; pointer-events: none }
+.card { position: absolute; width: max-content; max-width: 260px; padding: 6px 10px; border: 1px solid #dedbe4; border-radius: 8px; background: #fbfaf7; color: #22202a; pointer-events: none }
 .card small { display: block; font-size: 12px; color: #5f5b69 }
 .hide { position: absolute; top: 4px; width: 24px; height: 24px; border: 1px solid #85808f; border-radius: 6px; background: #fbfaf7; color: #22202a; text-align: center; line-height: 21px; font-size: 16px }
 .grip { position: absolute; width: 22px; height: 22px }
