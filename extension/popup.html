@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Vlo buddy</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Vlo buddy</h1>
+        <p class="count">
+          <strong id="today">0</strong> <span id="today-unit">words today on writing pages</span>
+        </p>
+      </header>
+
+      <section aria-labelledby="page-title">
+        <h2 id="page-title">This page</h2>
+        <p id="page-question">Is this page creative writing or an essay?</p>
+        <div class="marks" role="group" aria-labelledby="page-question">
+          <button type="button" data-mark="creative" aria-pressed="false">Creative writing</button>
+          <button type="button" data-mark="essay" aria-pressed="false">Essay</button>
+          <button type="button" data-mark="none" aria-pressed="false">Neither</button>
+        </div>
+        <p id="page-none" class="quiet" hidden>Vlo can count only on a web page.</p>
+      </section>
+
+      <button type="button" id="open" class="primary">Open the buddy</button>
+
+      <section aria-labelledby="list-title">
+        <h2 id="list-title">Writing pages</h2>
+        <p id="list-empty" class="quiet">No page is marked yet.</p>
+        <ul id="list"></ul>
+      </section>
+
+      <label class="pause"><input type="checkbox" id="pause" /> Pause counting</label>
+      <p class="quiet">
+        The extension counts keys only on the pages that you mark. It keeps the counts on this device and
+        gives them only to your open Vlo tab. It never reads or sends your text.
+      </p>
+      <p id="status" class="sr-only" role="status"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

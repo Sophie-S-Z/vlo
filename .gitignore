@@ -1,6 +1,10 @@
 node_modules/
 dist/
+dist-extension/
+dist-extension.zip
 dev-dist/
+dist-extension/
+dist-extension.zip
 coverage/
 playwright-report/
 test-results/

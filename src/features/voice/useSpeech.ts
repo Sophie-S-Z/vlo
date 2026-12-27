@@ -208,6 +208,21 @@ export function useSpeech(editor: Editor, language: string | undefined, onDone: 
  * its last words still go in.
  */
 export function useDictation(editor: Editor, language: string | undefined, onDone: () => void) {
+  return useDictationTo(
+    (text) => {
+      insertDictation(editor, text, false);
+    },
+    language,
+    onDone,
+  );
+}
+
+/** Live dictation that gives the words of each clip to `put`, such as the note box of the buddy. */
+export function useDictationTo(
+  put: (text: string) => void,
+  language: string | undefined,
+  onDone: () => void,
+) {
   const model = useModel();
   const { setSpeech } = model;
   const [listening, setListening] = useState<Listening | null>(null);
@@ -267,7 +282,7 @@ export function useDictation(editor: Editor, language: string | undefined, onDon
       const started = await startListening(async (samples) => {
         try {
           const text = await transcribe(samples, id, language);
-          insertDictation(editor, text, false);
+          if (text.trim() !== '') put(text.trim());
         } catch (failure) {
           // The model failed, so listening on helps no one.
           setSpeech({ step: 'error', message: FAILED });

@@ -7,6 +7,22 @@ Last update: 2026-12-27
 - Package fixes for the CI audit step (2026-12-27). parse5 goes to 8.1.1 (high advisory GHSA-wp8c-jm64-5g84),
   and Vite goes from 8.4.4 to 8.4.6 (Rolldown 1.6.0). `npm audit --audit-level=high` passes again. Ten
   moderate advisories stay: they need typescript-eslint 8.77.0, or a vite-plugin-pwa downgrade to 1.1.0.
+- Phase 22, part 1: the writing buddy and the Vlo browser extension (2026-12-27, `docs/plans/phase-22.md`,
+  design `docs/superpowers/specs/2026-12-26-writing-buddy-design.md`, ADR 0022):
+  - Six original pixel buddies: the poet, the student, the diarist, the cat, the robot and the author. The
+    four people come in four skin tones. Vlo gives no buddy a name. The first meeting asks the writer to
+    pick one and name it (`src/features/buddy`).
+  - `/buddy` shows the buddy, today's words, and the Today, Note, Sprint and Ideas panels, with zoom from
+    75% to 200% and two sizes. Pop out opens a window that stays on top (Document Picture-in-Picture), or a
+    small window in Safari. The buddy types when the writer types, naps after a minute, and cheers at the
+    goal and at the end of a sprint.
+  - Note saves to the Inbox, typed or spoken. Flesh it out opens the Brainstorm in Drafting mode only.
+  - A small buddy sits in the corner of the editor. Focus, then Show the buddy, turns it off.
+  - The extension (`extension/`, `npm run extension`) counts words only on pages that the writer marks as
+    creative writing or an essay. The counts go to `elsewhereByDay` of the home project, at most 25,000 a
+    day. The goal and streak add them unless a deadline runs. It makes no network request.
+  - Privacy page version 25 (Phase 21 took 24). Help version 37. No migration, no new package.
+    `BACKUP_VERSION` stays at 17, because the new record is optional.
 
 - Phase 21: revamp part 1, the front door (2026-12-18, `docs/plans/phase-21.md`, ADRs 0020 and 0021), from
   the revamp audit of 2026-12-17:
@@ -333,6 +349,9 @@ Last update: 2026-12-27
 
 ## Open
 
+- Phase 22: the owner decides on the Chrome Web Store (a one-time fee) and the Mac App Store (the Apple
+  Developer Program). `docs/extension-setup.md` has the steps. By hand: Google Docs in Chrome, and the
+  Safari build on the MacBook Air. Part 2 (the game loop) needs its own plan.
 - Phase 21: the owner runs migrations 0018 to 0024, in that order, before the pull request merges. Then the
   owner checks the Supabase Auth settings by hand: leaked password protection on, a sign-in code that expires
   in 10 minutes or less, the exact redirect URLs, and MFA for the owner's account. After some real use, check
@@ -444,6 +463,7 @@ Last update: 2026-12-27
 | 2026-11-10 | Phase 10 plan approved: decisions J1 to J7 as recommended.                       |
 | 2026-11-10 | Phase 11 plan approved: decisions K1 to K9 as recommended.                       |
 | 2026-11-12 | Phase 17 from beta feedback: S1 to S5, M1 to M3, P1 and D1 as recommended.       |
+| 2026-12-27 | Phase 22 approved: six buddies, named by the writer, writing pages only.         |
 
 ## Spec changes
 

@@ -57,6 +57,9 @@ export interface AssistantPanelProps {
   kind: EditorForm | null;
   /** Runs after an Insert, so a phone can close the sheet and show the text. */
   onInserted?: () => void;
+  /** The action and the brainstorm topic of the first render, such as the buddy's "Flesh it out". */
+  initialAction?: ActionId;
+  initialTopic?: string;
 }
 
 /** Stops every answer of the project and frees the in-browser model, as when the project goes to Pen. */
@@ -82,17 +85,25 @@ const STATUS_TEXT: Record<Entry['status'], string> = {
   error: 'Stopped with an error',
 };
 
-export default function AssistantPanel({ project, items, item, kind, onInserted }: AssistantPanelProps) {
+export default function AssistantPanel({
+  project,
+  items,
+  item,
+  kind,
+  onInserted,
+  initialAction = 'feedback',
+  initialTopic = '',
+}: AssistantPanelProps) {
   const id = useId();
   const cowriter = project.aiMode === 'cowriter';
   const entries = useEntries(project.id);
   const [choice, setChoice] = useState<EngineChoice | null>(null);
   const [editing, setEditing] = useState(false);
-  const [chosen, setAction] = useState<ActionId>('feedback');
+  const [chosen, setAction] = useState<ActionId>(initialAction);
   const [question, setQuestion] = useState('');
   const [words, setWords] = useState<number>(100);
   const [instruction, setInstruction] = useState('');
-  const [topic, setTopic] = useState('');
+  const [topic, setTopic] = useState(initialTopic);
   const [error, setError] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
   const [keyFor, setKeyFor] = useState<Pending | null>(null);

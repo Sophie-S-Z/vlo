@@ -108,6 +108,19 @@ export async function setGoals(
     });
 }
 
+/**
+ * The day record that goals, streaks and the month challenge count: the words in Vlo and the words from
+ * writing pages (Phase 22). A deadline counts the manuscript, so it takes the words in Vlo alone.
+ */
+export function goalDays(settings: Project['settings']): Readonly<Record<string, number>> {
+  const vlo = settings.wordsByDay ?? {};
+  const elsewhere = settings.elsewhereByDay;
+  if (settings.deadline || !elsewhere) return vlo;
+  const days: Record<string, number> = { ...vlo };
+  for (const [day, words] of Object.entries(elsewhere)) days[day] = (days[day] ?? 0) + words;
+  return days;
+}
+
 export interface TodayGoal {
   /** The words to write today, or to remove with a goal to cut. */
   goal: number;
@@ -127,7 +140,7 @@ export function todayGoal(
 ): TodayGoal | null {
   if (!settings.streaksEnabled) return null;
   const deadline = settings.deadline;
-  const record = goalRecord(deadline, total, settings.wordsByDay ?? {}, today);
+  const record = goalRecord(deadline, total, goalDays(settings), today);
   const plan = deadline ? deadlineGoal(deadline, total, record, settings.restDays, today) : null;
   // A goal to cut runs until its date or its target. After that, a day counts the words it adds again.
   const cut = plan !== null && deadline !== undefined && isCut(deadline);

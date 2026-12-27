@@ -94,6 +94,8 @@ an anonymous daily count that Settings can turn off.
 - `api/geo.ts`: the Vercel function that gives a rough place for the daily count.
 - `workers/files`: the Cloudflare Worker of the sync file store in R2 (ADR 0014). The owner deploys it with
   Wrangler (`docs/files-setup.md`).
+- `extension`: the Vlo buddy browser extension for Chrome and Safari (ADR 0022). It makes no network request.
+  `npm run extension` builds `dist-extension/`. `docs/extension-setup.md` has the store steps.
 - `supabase/migrations`: the SQL, numbered `NNNN_name.sql`.
 - `tests/unit`: Vitest tests. `tests/e2e`: Playwright tests, named after a user story where one exists.
   `tests/fixtures`: the poem, memoir and novel fixtures and the 100,000-word generator.
@@ -116,6 +118,7 @@ an anonymous daily count that Settings can turn off.
 | `npm run e2e`          | Builds the app and runs the Playwright tests (only Chromium on a local machine).    |
 | `npm run size`         | Checks the initial JavaScript against the 250 KB gzip budget. Run it after a build. |
 | `npm run licenses`     | Checks the package licenses and writes `docs/licenses.md`.                          |
+| `npm run extension`    | Builds the browser extension into `dist-extension/` and `dist-extension.zip`.       |
 
 Before each push, run `typecheck`, `lint`, `format:check`, `test`, `build` and `size`. CI runs the same
 checks. Run one test file with `npx vitest run tests/unit/<name>.test.ts`, or one browser test with

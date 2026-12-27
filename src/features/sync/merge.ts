@@ -28,18 +28,25 @@ export interface Plan {
 
 type Days = Record<string, number>;
 
-const daysOf = (row: Record<string, unknown>): Days =>
-  (row.settings as { wordsByDay?: Days } | undefined)?.wordsByDay ?? {};
+/** The day records of a project: the words in Vlo, and the words from writing pages (Phase 22). */
+const DAY_KEYS = ['wordsByDay', 'elsewhereByDay'] as const;
+
+const daysOf = (row: Record<string, unknown>, key: (typeof DAY_KEYS)[number]): Days =>
+  (row.settings as Partial<Record<typeof key, Days>> | undefined)?.[key] ?? {};
 
 /** `winner` with the larger count of each day of both rows, or `winner` itself when it has them all. */
 function withDays(winner: Version, a: Record<string, unknown>, b: Record<string, unknown>): Version {
   const row = winner.row ?? {};
-  const days: Days = { ...daysOf(a) };
-  for (const [day, words] of Object.entries(daysOf(b))) days[day] = Math.max(days[day] ?? words, words);
-  const mine = daysOf(row);
-  const same = Object.keys(days).every((day) => mine[day] === days[day]);
-  if (same) return winner;
-  return { ...winner, row: { ...row, settings: { ...(row.settings as object), wordsByDay: days } } };
+  const changed: Partial<Record<(typeof DAY_KEYS)[number], Days>> = {};
+  for (const key of DAY_KEYS) {
+    const days: Days = { ...daysOf(a, key) };
+    for (const [day, words] of Object.entries(daysOf(b, key)))
+      days[day] = Math.max(days[day] ?? words, words);
+    const mine = daysOf(row, key);
+    if (!Object.keys(days).every((day) => mine[day] === days[day])) changed[key] = days;
+  }
+  if (Object.keys(changed).length === 0) return winner;
+  return { ...winner, row: { ...row, settings: { ...(row.settings as object), ...changed } } };
 }
 
 export function mergeRows(local: ReadonlyMap<string, Version>, remote: readonly Version[]): Plan {

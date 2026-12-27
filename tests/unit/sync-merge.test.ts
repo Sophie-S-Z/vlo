@@ -60,6 +60,21 @@ test('a project row keeps the larger count of each day, whichever row wins', () 
   });
 });
 
+test('a project row keeps the larger count of each day of the words from writing pages', () => {
+  const row = (at: number, elsewhereByDay: Record<string, number>): Version => ({
+    table: 'projects',
+    id: 'p',
+    at,
+    row: { id: 'p', title: 'Salt', settings: { streaksEnabled: true, elsewhereByDay } },
+  });
+  const kept = mergeRows(side(row(5, { '2026-12-26': 300 })), [
+    row(3, { '2026-12-26': 100, '2026-12-27': 40 }),
+  ]);
+  expect(kept.keep[0]?.row).toMatchObject({
+    settings: { elsewhereByDay: { '2026-12-26': 300, '2026-12-27': 40 } },
+  });
+});
+
 test('a delete loses to an edit that it never saw, and the row keeps its project', () => {
   const edited = card('a', 7, 'Mine');
   const mine = project(6, 'Salt', {});

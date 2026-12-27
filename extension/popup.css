@@ -1,0 +1,148 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fbfaf7;
+  --text: #22202a;
+  --muted: #5f5b69;
+  --rule: #dedbe4;
+  --accent: #3d4f7a;
+  --on-accent: #ffffff;
+  font:
+    14px/1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1b21;
+    --text: #edeaf2;
+    --muted: #aaa5b4;
+    --rule: #38353f;
+    --accent: #a9b8e3;
+    --on-accent: #16151b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 320px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+main {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 16px;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
+.count strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiet {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+button {
+  font: inherit;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--text);
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.marks {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.marks button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+li span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+li small {
+  color: var(--muted);
+}
+
+.pause {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[hidden] {
+  display: none !important;
+}
