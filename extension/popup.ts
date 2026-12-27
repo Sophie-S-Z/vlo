@@ -16,10 +16,10 @@ const CORNER_SAID: Record<Corner, string> = {
   off: 'The buddy no longer shows on writing pages.',
 };
 
-/** The menu's choice for a place. Null when the writer moved the buddy to a place of its own. */
-function cornerOf({ frame: { x, y }, hidden }: Place): Corner | null {
+/** The menu's choice for a place. Null when the writer moved the buddy to a place of its own, or tucked it. */
+function cornerOf({ frame: { x, y }, hidden, tucked }: Place): Corner | null {
   if (hidden) return 'off';
-  if (y !== 1) return null;
+  if (tucked || y !== 1) return null;
   return x === 0 ? 'left' : x === 1 ? 'right' : null;
 }
 
@@ -30,7 +30,7 @@ let buddyShown = false;
 let tabId: number | null = null;
 let key: string | null = null;
 let onVlo = false;
-let place: Place = { frame: SMALL_START, hidden: false };
+let place: Place = { frame: SMALL_START, hidden: false, tucked: false };
 
 function shortName(marked: string): string {
   const { host, pathname } = new URL(marked);
@@ -173,7 +173,7 @@ for (const button of all('[data-corner]'))
     const change =
       corner === 'off'
         ? { hidden: true }
-        : { hidden: false, frame: { ...place.frame, x: corner === 'left' ? 0 : 1, y: 1 } };
+        : { hidden: false, tucked: false, frame: { ...place.frame, x: corner === 'left' ? 0 : 1, y: 1 } };
     void send({ type: 'place', ...change }).then(() => {
       $('status').textContent = CORNER_SAID[corner];
       return render();

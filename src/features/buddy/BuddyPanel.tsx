@@ -8,7 +8,7 @@ import { Button } from '@/ui/button';
 import { cn } from '@/ui/cn';
 import { Segmented } from '@/ui/segmented';
 import { BuddySprite } from './BuddySprite';
-import { milestone, todayOf, writtenIn, type Today } from './home';
+import { milestone, todayOf, useOpenProjectId, writtenIn, writtenOn, type Written } from './home';
 import { IdeasPanel } from './IdeasPanel';
 import { MeetBuddy } from './MeetBuddy';
 import { CHEER_MS, moodAt, showNudge } from './mood';
@@ -34,15 +34,7 @@ const number = new Intl.NumberFormat('en');
 const SPRINT_NEWS_MS = 3_600_000;
 
 /** What the writer wrote so far: today, in Vlo and on writing pages, and in the whole project. */
-function Written({
-  today,
-  title,
-  all,
-}: {
-  today: Today;
-  title: string;
-  all: { words: number; chars: number };
-}) {
+function WrittenTable({ today, title, all }: { today: Written; title: string; all: Written }) {
   const cell = 'py-1.5 pl-3 text-right tabular-nums';
   return (
     <table className="w-full table-fixed border-y border-rule text-sm">
@@ -125,6 +117,9 @@ export function BuddyPanel({
   const now = useNow(500);
   const home = data?.home ?? null;
   const written = useLiveQuery(async () => (home ? writtenIn(home.id) : undefined), [home?.id]);
+  const openId = useOpenProjectId();
+  const project = data?.projects.find((p) => p.id === openId) ?? home;
+  const inProject = useLiveQuery(async () => (project ? writtenIn(project.id) : undefined), [project?.id]);
   const [meeting, setMeeting] = useState(settings.buddy === null);
   const [note, setNote] = useState('');
   const { running: sprint, last: lastSprint } = useSprint();
@@ -133,6 +128,7 @@ export function BuddyPanel({
   const [cheerUntil, setCheerUntil] = useState(0);
   const [announce, setAnnounce] = useState('');
   const today = home ? todayOf(home, written?.words ?? 0, dayKey(now)) : null;
+  const soFar = project && writtenOn(project, dayKey(now));
   const [seen, setSeen] = useState<{ home: string | null; words: number | null } | null>(null);
   const [starting, setStarting] = useState(false);
 
@@ -293,9 +289,9 @@ export function BuddyPanel({
             {...(!compact && { className: 'h-3' })}
           />
           {compact ? (
-            today && (
+            soFar && (
               <p className="text-sm text-muted tabular-nums">
-                {number.format(today.words)} words, {number.format(today.chars)} characters today
+                {number.format(soFar.words)} words, {number.format(soFar.chars)} characters today
               </p>
             )
           ) : (
@@ -309,7 +305,9 @@ export function BuddyPanel({
         {compact && sizeButton}
       </header>
 
-      {!compact && home && today && written && <Written today={today} title={home.title} all={written} />}
+      {!compact && project && soFar && inProject && (
+        <WrittenTable today={soFar} title={project.title} all={inProject} />
+      )}
 
       {!compact && last && (
         <div className="grid gap-3 rounded-[var(--radius-card)] border border-rule bg-surface p-4">

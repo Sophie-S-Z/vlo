@@ -18,7 +18,7 @@ export interface SupportLine {
 }
 
 export const HELP = {
-  version: 42,
+  version: 43,
   date: '2026-12-27',
   guide: [
     {
@@ -420,12 +420,12 @@ export const HELP = {
     {
       title: 'Write with a buddy',
       steps: [
-        'Vlo introduces the buddy one time: pick one of five and give it a name. After Not now, choose Meet your buddy in the corner of the editor, or open the buddy page at /buddy.',
-        'The buddy writes when you write. When you stop, it does small things, such as humming or a stretch, and it dozes after a minute. In the editor, drag the small buddy to any place, and pull its corner to resize it. Its cross hides it, and Focus, then Show the buddy, brings it back.',
+        'Vlo introduces the buddy one time: pick one of five and give it a name. After Not now, choose Meet your buddy in the corner of the editor, or choose Buddy at the top.',
+        'The buddy writes when you write. When you stop, it does small things, such as humming or a stretch, and it dozes after a minute. In the editor, drag the small buddy to any place, and pull its corner to resize it. Its cross leaves only its face there, and one click on the face brings the buddy back.',
         'Click the small buddy to open its window over your text. Move the window by its top bar, and pull an edge to resize it. Close, or Escape, goes back to your text. With the keys, the arrows move, and Shift and an arrow resize.',
-        'The window shows your words and characters of today and of your project, and a bar shows how near the buddy is to the end of its work. Note saves a quick note to the Inbox, typed or spoken. Sprint times a sprint. Ideas gives a writing prompt.',
-        'In Chrome, Edge, Brave or Arc, choose Pop out. The buddy window stays on top of your other windows. In Safari, Pop out opens a small window. The minus and plus buttons zoom.',
-        'The Vlo buddy extension counts your words on other sites, such as Google Docs. In its menu, mark a page as Creative writing or Essay, and allow the site when your browser asks. Only marked pages count. You can move, resize and open the buddy there too. The words go to the project of Today when the buddy is open in Vlo.',
+        'The small buddy shows your words and characters of today, and a bar shows how near the buddy is to the end of its work. The window shows the counts of your project too. Note saves a quick note to the Inbox, typed or spoken. Sprint times a sprint. Ideas gives a writing prompt.',
+        'In Chrome, Edge, Brave or Arc, choose Pop out. The buddy window stays on top of your other windows, and its face in the editor brings it back. In Safari, Pop out opens a small window. The minus and plus buttons zoom.',
+        'The Vlo buddy extension counts your words on other sites, such as Google Docs. In its menu, mark a page as Creative writing or Essay, and allow the site when your browser asks. Only marked pages count. You can move, resize, hide and open the buddy there too. The words go to the project of Today when the buddy is open in Vlo.',
       ],
     },
     {

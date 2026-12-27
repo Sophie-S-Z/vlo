@@ -1,8 +1,13 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { X } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { dayKey } from '@/features/progress/streaks';
+import { db } from '@/lib/db';
 import { cn } from '@/ui/cn';
 import type { BuddyId } from './buddies';
+import { BuddyFace } from './BuddyFace';
 import { BuddySprite } from './BuddySprite';
+import { useOpenProjectId, writtenOn } from './home';
 import { keyKind, writes } from './keys';
 import { CHEER_MS, moodAt } from './mood';
 import { SMALL, type Frame } from './movable';
@@ -14,6 +19,9 @@ import { pieceOf, sceneOf, useCareer, useWorksCount } from './works';
 
 /** How often the editor tells the buddy page that the writer types. */
 const SEND_MS = 1_000;
+
+const number = new Intl.NumberFormat('en');
+const plural = (n: number, one: string) => `${number.format(n)} ${n === 1 ? one : `${one}s`}`;
 
 const BuddyWindow = lazy(() => import('./BuddyWindow'));
 
@@ -64,13 +72,22 @@ export function BuddyCorner({ inEditor }: { inEditor: boolean }) {
     target?.focus({ preventScroll: true });
   }, [closed]);
 
+  // Hide and "Bring back" each take away the button that the writer pressed, so the focus goes to the other.
+  const { showInEditor } = settings;
+  const shown = useRef(showInEditor);
+  useEffect(() => {
+    if (shown.current === showInEditor) return;
+    shown.current = showInEditor;
+    if (document.activeElement === document.body) opener.current?.focus({ preventScroll: true });
+  }, [showInEditor]);
+
   if (open)
     return (
       <Suspense fallback={null}>
         <BuddyWindow onClose={close} />
       </Suspense>
     );
-  if (!inEditor || !settings.showInEditor || settings.hidden) return null;
+  if (!inEditor || settings.hidden) return null;
   const show = () => {
     const active = document.activeElement;
     before.current = active instanceof HTMLElement && active !== document.body ? active : null;
@@ -87,6 +104,18 @@ export function BuddyCorner({ inEditor }: { inEditor: boolean }) {
         Meet your buddy
       </button>
     );
+  if (!settings.showInEditor)
+    return (
+      <BuddyFace
+        settings={settings}
+        buddy={settings.buddy}
+        label={`Bring ${settings.name} back`}
+        opener={opener}
+        onClick={() => {
+          setBuddySettings({ showInEditor: true });
+        }}
+      />
+    );
   return <SmallBuddy settings={settings} buddy={settings.buddy} opener={opener} onOpen={show} />;
 }
 
@@ -94,7 +123,10 @@ const keep = (small: Frame) => {
   setBuddySettings({ small });
 };
 
-/** The small buddy. The writer drags it to a place, pulls its corner to resize it, and hides it. */
+/**
+ * The small buddy, with the counts of today and its progress. The writer drags it to a place, pulls its corner
+ * to resize it, and hides it.
+ */
 function SmallBuddy({
   settings,
   buddy,
@@ -129,6 +161,11 @@ function SmallBuddy({
   // The news of a finished work waits until the writer stops, so it takes no attention from the text.
   const last = career.seen < career.works.length ? career.works.at(-1) : undefined;
   const news = last ? `Finished ${pieceOf(last.buddy, last.piece).form}` : '';
+  const projectId = useOpenProjectId();
+  const project = useLiveQuery(async () => (projectId ? db.projects.get(projectId) : undefined), [projectId]);
+  const today = project && writtenOn(project, dayKey(now));
+  const words = today && `${plural(today.words, 'word')} today`;
+  const chars = today && plural(today.chars, 'character');
   const control =
     'absolute opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100';
   return (
@@ -137,20 +174,39 @@ function SmallBuddy({
         ref={opener}
         type="button"
         data-move
-        aria-label={`${name}, your writing buddy.${news && ` ${news}.`} The work of ${name}: ${share}. Open the buddy.`}
+        aria-label={`${name}, your writing buddy.${news && ` ${news}.`}${words && chars ? ` ${words}, ${chars}.` : ''} The work of ${name}: ${share}. Open the buddy.`}
         title="Drag to move. An arrow key moves the buddy, and Shift with an arrow key resizes it."
         onClick={onOpen}
-        className="absolute inset-0 cursor-grab overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-hover)] active:cursor-grabbing"
+        className="absolute inset-0 cursor-grab rounded-[var(--radius-card)] shadow-[var(--shadow-hover)] active:cursor-grabbing"
       >
-        <BuddySprite scene={scene} name={name} mood={mood} view="desk" scale={8} decorative />
-        <span className="absolute inset-x-1.5 bottom-1.5 h-1.5 overflow-hidden rounded-full border border-[#3b3038] bg-[#fffaf0]">
-          <span className="block h-full bg-[#f2c14e]" style={{ width: share }} />
+        <span className="block size-full overflow-hidden rounded-[var(--radius-card)]">
+          <BuddySprite scene={scene} name={name} mood={mood} view="desk" scale={8} decorative />
+        </span>
+        <span
+          className={cn(
+            'absolute grid w-max min-w-full gap-0.5 rounded-[var(--radius-card)] border border-rule bg-bg px-2 py-1.5 text-left text-xs text-text tabular-nums shadow-[var(--shadow-hover)]',
+            small.x > 0.5 ? 'right-0' : 'left-0',
+            small.y > 0.5 ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
+          )}
+        >
+          {news && mood !== 'typing' && <span className="font-medium">{news}</span>}
+          <span className="font-medium">{words}</span>
+          <span>{chars}</span>
+          <span className="flex items-center gap-1.5 text-muted">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-rule">
+              <span className="block h-full rounded-full bg-accent" style={{ width: share }} />
+            </span>
+            {share}
+          </span>
         </span>
       </button>
       <button
         type="button"
         aria-label={`Hide ${name}`}
-        title="Focus, then Show the buddy, brings it back."
+        title={`The face of ${name} stays here and brings it back.`}
+        onMouseDown={(event) => {
+          event.preventDefault();
+        }}
         onClick={() => {
           setBuddySettings({ showInEditor: false });
         }}
@@ -170,17 +226,6 @@ function SmallBuddy({
           "size-6 after:absolute after:right-1 after:bottom-1 after:size-2.5 after:rounded-br-[3px] after:border-r-3 after:border-b-3 after:border-[#3b3038] after:content-['']",
         )}
       />
-      {news && mood !== 'typing' && (
-        <span
-          className={cn(
-            'absolute w-max rounded-md border border-rule bg-bg px-2 py-1 text-xs font-medium text-text',
-            small.x > 0.5 ? 'right-0' : 'left-0',
-            small.y > 0.5 ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
-          )}
-        >
-          {news}
-        </span>
-      )}
     </div>
   );
 }

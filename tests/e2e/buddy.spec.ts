@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { seriousIssues } from './support/axe';
 import { skipOnboarding } from './support/onboarding';
 
@@ -24,6 +24,15 @@ async function meet(page: Page) {
   await page.getByRole('radio', { name: /^The bear cub/ }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 }
+
+/** A stand-in for Document Picture-in-Picture: a same-origin window, as the real API gives. */
+const standInWindow = (context: BrowserContext) =>
+  context.addInitScript(() => {
+    (window as unknown as { documentPictureInPicture: unknown }).documentPictureInPicture = {
+      requestWindow: ({ width, height }: { width: number; height: number }) =>
+        Promise.resolve(window.open('', '_blank', `popup,width=${String(width)},height=${String(height)}`)),
+    };
+  });
 
 const panel = (page: Page) => page.getByRole('region', { name: 'Quill, your writing buddy' });
 
@@ -222,13 +231,7 @@ test('Pop out opens the window that stays on top, and the panel comes back when 
   page,
   context,
 }) => {
-  // A stand-in for Document Picture-in-Picture: a same-origin window, as the real API gives.
-  await context.addInitScript(() => {
-    (window as unknown as { documentPictureInPicture: unknown }).documentPictureInPicture = {
-      requestWindow: ({ width, height }: { width: number; height: number }) =>
-        Promise.resolve(window.open('', '_blank', `popup,width=${String(width)},height=${String(height)}`)),
-    };
-  });
+  await standInWindow(context);
   await newProject(page);
   await meet(page);
   await page.getByRole('textbox', { name: "What is your buddy's name?" }).fill('Quill');
@@ -309,6 +312,7 @@ test('the editor shows the buddy in a corner, the Focus menu hides it, and typin
   await editor.getByRole('button', { name: 'Focus' }).click();
   await editor.getByRole('menuitemcheckbox', { name: 'Show the buddy' }).click();
   await expect(corner).toHaveCount(0);
+  await expect(editor.getByRole('button', { name: 'Bring Quill back' })).toBeVisible();
 });
 
 /** A project with a buddy, and the editor in front. */
@@ -369,9 +373,61 @@ test('the writer moves and resizes the small buddy, and it stays there after a r
   const inside = await boxOf(small);
   expect(inside.x + inside.width).toBeLessThanOrEqual(700);
   expect(inside.y + inside.height).toBeLessThanOrEqual(400);
+});
+
+test('the small buddy shows the counts and the bar, and its face brings a hidden buddy back', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone has no room for the buddy beside the text.');
+  const { small, text } = await editorWithBuddy(page);
+  await expect(small).toContainText('0 words today');
+  await text.pressSequentially('The tide came in twice.');
+  await expect(small).toContainText('5 words today');
+  await expect(small).toContainText('23 characters');
+  await expect(small).toContainText('1%');
+  expect(await seriousIssues(page)).toEqual([]);
 
   await page.getByRole('button', { name: 'Hide Quill' }).click();
   await expect(small).toHaveCount(0);
+  await expect(text).toBeFocused();
+  await page.reload();
+  const face = page.getByRole('button', { name: 'Bring Quill back' });
+  await expect(face).toBeVisible();
+  expect(await seriousIssues(page)).toEqual([]);
+  await face.press('Enter');
+  await expect(small).toBeFocused();
+  await expect(face).toHaveCount(0);
+});
+
+test('while the buddy is in its own window, its face in the editor brings it back', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone has no room for the buddy beside the text.');
+  await standInWindow(context);
+  const { small } = await editorWithBuddy(page);
+  await small.click();
+  const opened = context.waitForEvent('page');
+  await page.getByRole('button', { name: 'Pop out' }).click();
+  const floating = await opened;
+  await expect(floating.getByRole('heading', { level: 1, name: 'Quill' })).toBeVisible();
+  const face = page.getByRole('button', { name: 'Quill is in its own window. Bring it back' });
+  await expect(face).toBeVisible();
+  await face.click();
+  await expect.poll(() => floating.isClosed()).toBe(true);
+  await expect(face).toHaveCount(0);
+  await expect(small).toBeVisible();
+});
+
+test('the header opens the buddy from each screen, and it fits a narrow phone', async ({ page }) => {
+  await newProject(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  const header = page.getByRole('banner');
+  expect(await header.evaluate((node) => node.scrollWidth)).toBeLessThanOrEqual(360);
+  await header.getByRole('link', { name: 'Buddy' }).click();
+  await expect(page).toHaveURL(/\/buddy$/);
 });
 
 test('one click opens the full buddy over the text, and Close or Escape goes back to the text', async ({

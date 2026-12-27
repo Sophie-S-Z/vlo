@@ -29,7 +29,7 @@ async function setHost(tabId: number, on: boolean) {
   await store.set({ hosts: on ? [...others, tabId] : others });
 }
 const look = () => value<BuddyChoice | null>('look', null);
-const place = () => value<Place>('place', { frame: SMALL_START, hidden: false });
+const place = () => value<Place>('place', { frame: SMALL_START, hidden: false, tucked: false });
 const agreed = () => value('agreed', false);
 
 const allowed = (key: string) => chrome.permissions.contains({ origins: [sitePattern(key)] });
@@ -165,7 +165,11 @@ async function answer(message: ToWorker, sender: chrome.runtime.MessageSender): 
     case 'place': {
       const now = await place();
       await store.set({
-        place: { frame: readFrame(message.frame, now.frame), hidden: message.hidden ?? now.hidden },
+        place: {
+          frame: readFrame(message.frame, now.frame),
+          hidden: message.hidden ?? now.hidden,
+          tucked: message.tucked ?? now.tucked,
+        },
       });
       await tellPages();
       return undefined;
@@ -181,8 +185,16 @@ async function answer(message: ToWorker, sender: chrome.runtime.MessageSender): 
         tabId === undefined
           ? undefined
           : await chrome.tabs.update(tabId, { active: true }).catch(() => undefined);
-      if (tab?.windowId === undefined) await chrome.windows.create(BUDDY_WINDOW);
-      else await chrome.windows.update(tab.windowId, { focused: true });
+      if (tab?.windowId === undefined) {
+        await chrome.windows.create(BUDDY_WINDOW);
+        return undefined;
+      }
+      // A minimized window opens again. Another window keeps its size.
+      const { state } = await chrome.windows.get(tab.windowId);
+      await chrome.windows.update(tab.windowId, {
+        focused: true,
+        ...(state === 'minimized' && { state: 'normal' }),
+      });
       return undefined;
     }
   }

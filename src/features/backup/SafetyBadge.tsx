@@ -128,11 +128,12 @@ export function SafetyBadge() {
             type="button"
             variant="ghost"
             data-tip="How safe your work is"
-            className={cn('vlo-tip px-3', level === 'safe' ? 'text-muted' : 'text-text')}
+            className={cn('vlo-tip px-2 sm:px-3', level === 'safe' ? 'text-muted' : 'text-text')}
           >
             <Icon aria-hidden="true" className="size-4" />
             <span className="sr-only">Safety: </span>
-            {word}
+            {/* A phone shows the icon alone, so the header fits. */}
+            <span className="max-sm:sr-only">{word}</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent aria-label="Safety of your work" className="grid gap-3 text-sm">
