@@ -1,6 +1,6 @@
 # ADR 0010: A library for each account, and the sign-in screen
 
-- Status: accepted
+- Status: accepted. ADR 0020 replaces the part "The sign-in screen".
 - Date: 2026-11-17
 
 ## Context

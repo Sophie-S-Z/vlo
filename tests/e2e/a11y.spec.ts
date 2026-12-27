@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 import { seriousIssues } from './support/axe';
-import { writeWithoutAccount } from './support/onboarding';
 import { BUNDLE, fakeSupabase, shareOf } from './support/share';
 import { openView } from './support/views';
 
@@ -11,10 +10,6 @@ import { openView } from './support/views';
 
 // Playwright routes the fake Supabase requests only in Chromium once the service worker controls the
 // page, so these tests run with no service worker. The PWA tests cover the worker.
-
-test.beforeEach(async ({ page }) => {
-  await writeWithoutAccount(page);
-});
 
 test.use({ serviceWorkers: 'block' });
 
@@ -59,6 +54,9 @@ async function eachRoute(page: Page, visit: (route: string) => Promise<void>) {
   await page.goto('/welcome');
   await expect(heading(page)).toBeVisible();
   await visit('/welcome');
+  await page.getByRole('button', { name: 'Something else' }).click();
+  await expect(page.getByRole('button', { name: 'Script' })).toBeVisible();
+  await visit('/welcome Something else');
   await page.getByRole('button', { name: 'Skip' }).click();
   await expect(heading(page)).toHaveText('Welcome to your library');
   const project = await newMixedProject(page);

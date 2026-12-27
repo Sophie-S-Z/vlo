@@ -36,7 +36,7 @@ function renderAt(path: string, table: RouteObject[] = routes) {
 
 test('a first visit to / goes to the welcome screen', async () => {
   renderAt('/');
-  expect(await screen.findByRole('heading', { level: 1, name: 'What do you write?' })).toBeTruthy();
+  expect(await screen.findByRole('heading', { level: 1, name: 'What are you writing?' })).toBeTruthy();
 });
 
 test('/ shows the Library after onboarding', async () => {

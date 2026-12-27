@@ -1,22 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * A signed-out visit opens on the sign-in screen in a build with accounts. Tests that do not test it choose
- * "Write without an account" ahead, as the screen keeps that choice for the tab.
- */
-export async function writeWithoutAccount(page: Page) {
-  // The choice holds for one tab, so the context gives it to each new tab of the test too.
-  await page.context().addInitScript(() => {
-    sessionStorage.setItem('vlo:guest', '1');
-  });
-}
-
-/**
  * Each test starts in a fresh profile, so `/` sends it to the welcome screen. This skips it once.
  * `dailyCount` lets the daily count go, which is always on for a real writer.
  */
 export async function skipOnboarding(page: Page, { dailyCount = false } = {}) {
-  await writeWithoutAccount(page);
   // The welcome starts a new writer at the Simple tool level, with no AI modes. These tests use every tool
   // and mode, so they start at Full with AI modes on; tool-level.spec.ts and ai-mode.spec.ts test the start.
   await page.addInitScript(() => {

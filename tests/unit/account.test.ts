@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { passwordProblem, refusal } from '@/features/account/auth';
 import { sendDailyCount, writingNumbers } from '@/features/account/dailyCount';
 import { installId, readDailyCount } from '@/features/account/dailyCountState';
-import { benchmarks, feedbackCsv, ranked, type OwnerDay, type OwnerFeedback } from '@/features/account/owner';
+import {
+  benchmarks,
+  feedbackCsv,
+  ranked,
+  returnShare,
+  type OwnerDay,
+  type OwnerFeedback,
+} from '@/features/account/owner';
 import { placeOf } from '@/features/account/sendFeedback';
 import { createProject } from '@/features/library/projects';
 import { db } from '@/lib/db';
@@ -94,6 +101,16 @@ describe('the daily benchmarks of the owner page', () => {
     // The 28 days before today are 27 days of 100 and yesterday. The best day is older than those.
     expect(benchmarks(days, 'words')).toEqual({ today: 40, yesterday: 30, average: 98, best: 5000 });
     expect(benchmarks([], 'words')).toEqual({ today: 0, yesterday: 0, average: 0, best: 0 });
+  });
+});
+
+describe('the returns of new devices on the owner page (migration 0024)', () => {
+  it('gives a share of the new devices, and "Not yet" while the days have not passed', () => {
+    expect(returnShare(3, 8)).toBe('38%');
+    expect(returnShare(0, 8)).toBe('0%');
+    expect(returnShare(8, 8)).toBe('100%');
+    expect(returnShare(null, 8)).toBe('Not yet');
+    expect(returnShare(0, 0)).toBe('0%');
   });
 });
 
