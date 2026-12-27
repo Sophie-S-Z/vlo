@@ -48,6 +48,8 @@ export interface WritingPrefs {
   typoFixes: boolean;
   /** Codex names complete after three letters, and "@" lists them (Phase 19, Task D4). */
   codexCompletion: boolean;
+  /** After 8 hours away, a line over the text shows where the writer stopped (Phase 23, Task B1). */
+  pickUpLine: boolean;
 }
 
 export interface TextShortcut {
@@ -157,6 +159,7 @@ export const WRITING_DEFAULTS: WritingPrefs = {
   shortcuts: [],
   typoFixes: true,
   codexCompletion: true,
+  pickUpLine: true,
 };
 
 /** A page width in the range, on a step; anything else gives null. */
@@ -249,6 +252,7 @@ function load(): WritingPrefs {
     shortcuts: cleanShortcuts(value.shortcuts),
     typoFixes: value.typoFixes !== false,
     codexCompletion: value.codexCompletion !== false,
+    pickUpLine: value.pickUpLine !== false,
   };
 }
 

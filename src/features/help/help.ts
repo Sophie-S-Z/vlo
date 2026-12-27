@@ -57,6 +57,7 @@ export const HELP = {
       title: 'Make the page your own',
       steps: [
         'An item opens with the cursor where you left it.',
+        'After 8 hours or more away, a line over the text shows the last sentence before the cursor. It goes away at your first key. To turn it off, go to Settings, Writing, and turn off Show where I stopped.',
         'In prose, choose Page look (next to the word count). Set the text width, the paragraphs, the line spacing and a screen font. The Wide look fills the screen.',
         'A look changes this screen only. Choose Save this look to keep it with a name.',
         'Choose Word target to set the words for one item. A ring fills as you write, and the binder shows how far the item is.',
