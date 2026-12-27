@@ -1,5 +1,5 @@
 import { db } from '@/lib/db';
-import { addElsewhere, ELSEWHERE_DAY_CAP } from './elsewhere';
+import { addElsewhere, ELSEWHERE_DAY_CAP, ELSEWHERE_DAY_CHARS_CAP } from './elsewhere';
 import type { BuddyChoice } from './scene';
 
 /*
@@ -8,10 +8,11 @@ import type { BuddyChoice } from './scene';
  * with an ack, so the extension keeps a batch until a page has written it.
  */
 
-/** Words by day (YYYY-MM-DD) from writing pages, and the keys that make the buddy type. */
+/** Words and characters by day (YYYY-MM-DD) from writing pages, and the keys that make the buddy type. */
 export interface Batch {
   id: string;
   words: Record<string, number>;
+  chars: Record<string, number>;
   keys: number;
 }
 
@@ -19,22 +20,34 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_KEYS = 100_000;
 const whole = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0;
 
+/** The counts of each day, cut at `cap`, or null in the wrong shape. A refused batch would wait for good. */
+function readDays(raw: unknown, cap: number): Record<string, number> | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const days: Record<string, number> = {};
+  for (const [day, n] of Object.entries(raw)) {
+    if (!DAY.test(day) || !whole(n)) return null;
+    days[day] = Math.min(n, cap);
+  }
+  return days;
+}
+
 export function readBatch(event: MessageEvent, origin: string): Batch | null {
   if (event.origin !== origin) return null;
-  const data = event.data as Partial<Record<'source' | 'type' | 'id' | 'words' | 'keys', unknown>> | null;
+  const data = event.data as Partial<Record<'source' | 'type' | keyof Batch, unknown>> | null;
   if (!data || typeof data !== 'object' || data.source !== 'vlo-extension' || data.type !== 'batch')
     return null;
-  const { id, words, keys } = data;
-  if (typeof id !== 'string' || id === '' || !whole(keys)) return null;
-  if (!words || typeof words !== 'object') return null;
-  const days = Object.entries(words);
-  if (!days.every(([day, n]) => DAY.test(day) && whole(n))) return null;
-  // Counts that are too large are cut, not refused: a refused batch would wait in the extension for good.
-  return {
-    id,
-    words: Object.fromEntries(days.map(([day, n]) => [day, Math.min(n as number, ELSEWHERE_DAY_CAP)])),
-    keys: Math.min(keys, MAX_KEYS),
-  };
+  const { id, keys } = data;
+  const words = readDays(data.words, ELSEWHERE_DAY_CAP);
+  // The first version of the extension sends no characters.
+  const chars = readDays(data.chars ?? {}, ELSEWHERE_DAY_CHARS_CAP);
+  if (typeof id !== 'string' || id === '' || !whole(keys) || !words || !chars) return null;
+  return { id, words, chars, keys: Math.min(keys, MAX_KEYS) };
+}
+
+/** True when the extension asks the page to say again that it shows the buddy. */
+export function isHello(event: MessageEvent, origin: string): boolean {
+  const data = event.data as Partial<Record<'source' | 'type', unknown>> | null;
+  return event.origin === origin && data?.source === 'vlo-extension' && data.type === 'hello';
 }
 
 const post = (message: Record<string, unknown>) => {
@@ -77,7 +90,7 @@ export async function takeBatch(batch: Batch, homeId: string | null): Promise<bo
   // The id goes in first, so a copy of the batch that comes during the write does not write again.
   localStorage.setItem(TAKEN_KEY, JSON.stringify([...before, batch.id].slice(-TAKEN_MAX)));
   try {
-    await addElsewhere(homeId, batch.words);
+    await addElsewhere(homeId, batch.words, batch.chars);
   } catch (problem) {
     localStorage.setItem(TAKEN_KEY, JSON.stringify(taken().filter((id) => id !== batch.id)));
     throw problem;

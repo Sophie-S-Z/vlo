@@ -31,6 +31,7 @@ export function BuddySprite({
   mood,
   view,
   scale = 3,
+  fill = false,
   still = false,
   decorative = false,
   showWord = false,
@@ -42,6 +43,8 @@ export function BuddySprite({
   view: View;
   /** The CSS pixels of one pixel of the art. */
   scale?: number;
+  /** The picture grows with its window, up to 6 CSS pixels for each pixel of the room. */
+  fill?: boolean;
   /** One frame with no motion, for a small preview. */
   still?: boolean;
   /** A picture inside a control that has its own label: screen readers skip it. */
@@ -87,8 +90,16 @@ export function BuddySprite({
       {...(decorative
         ? { 'aria-hidden': true }
         : { role: 'img', 'aria-label': `${name} ${STATE_TEXT[mood]}` })}
-      className={cn('max-w-full rounded-[6px]', className)}
-      style={{ width: w * scale, aspectRatio: `${String(w)} / ${String(h)}`, imageRendering: 'pixelated' }}
+      className={cn(
+        'max-w-full rounded-[6px]',
+        fill && 'w-80 supports-[width:round(down,9px,4px)]:w-[clamp(80px,round(down,100%,80px),480px)]',
+        className,
+      )}
+      style={{
+        ...(!fill && { width: w * scale }),
+        aspectRatio: `${String(w)} / ${String(h)}`,
+        imageRendering: 'pixelated',
+      }}
     />
   );
   if (!showWord) return picture;

@@ -11,8 +11,14 @@ const ROOMS: readonly RoomId[] = ['blossom', 'seaside', 'cabin', 'attic', 'study
 BUDDIES.forEach((buddy, i) => {
   const canvas = document.createElement('canvas');
   $('buddies').append(canvas);
-  const look = { name: buddy.label, buddy: buddy.id, room: ROOMS[i] ?? 'study', outfit: null, books: 3 };
-  animateBuddy(canvas, look, 'desk', () => 'typing');
+  const room = ROOMS[i] ?? 'study';
+  const look = { name: buddy.label, buddy: buddy.id, room, outfit: null, books: 3, share: 0.5 };
+  animateBuddy(
+    canvas,
+    () => look,
+    'desk',
+    () => 'typing',
+  );
 });
 
 function show(agreed: boolean) {

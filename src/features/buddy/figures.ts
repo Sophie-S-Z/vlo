@@ -176,6 +176,94 @@ const OUTFITS: Record<
     sprite(ctx, ['##.', 'oo#', 'oo#', '##.'], X, eyes - 1, cup);
     sprite(ctx, ['.##', '#oo', '#oo', '.##'], X + 13, eyes - 1, cup);
   },
+  ribbon: (ctx, top) => {
+    sprite(ctx, ['.##...##.', '#oo#.#oo#', '#ooo#ooo#', '#oo#.#oo#', '.##...##.'], X, top - 2, {
+      '#': INK,
+      o: '#d9645f',
+    });
+  },
+  party: (ctx, top) => {
+    sprite(
+      ctx,
+      ['...y...', '..yyy..', '...#...', '..#p#..', '..#w#..', '.#ppp#.', '.#www#.', '#ppppp#', '#######'],
+      X + 5,
+      top - 7,
+      { '#': INK, p: '#8fb7d1', w: FILL, y: '#f2c14e' },
+    );
+  },
+  straw: (ctx, top) => {
+    sprite(
+      ctx,
+      [
+        '....########....',
+        '...#oooooooo#...',
+        '...#oooooooo#...',
+        '...#rrrrrrrr#...',
+        '.###rrrrrrrr###.',
+        '#oowoowoowoowoo#',
+        '.##############.',
+      ],
+      X,
+      top - 5,
+      { '#': INK, o: '#ecc97b', w: '#d8ae5a', r: '#c2645a' },
+    );
+  },
+  wizard: (ctx, top) => {
+    sprite(
+      ctx,
+      [
+        '.........###....',
+        '.......##ooo#...',
+        '......#oos##....',
+        '.....#ooooo#....',
+        '.....#osooo#....',
+        '....#oooooso#...',
+        '...#yyyyyyyyy#..',
+        '.##ooooooooooo#.',
+        '#oooooooooooooo#',
+        '.##############.',
+      ],
+      X,
+      top - 8,
+      { '#': INK, o: '#7f77b5', s: '#f3df9b', y: '#f2c14e' },
+    );
+  },
+  frog: (ctx, top) => {
+    sprite(
+      ctx,
+      [
+        '..###......###..',
+        '.#www#....#www#.',
+        '.#wkw######wkw#.',
+        '.#gggggggggggg#.',
+        '#gggggggggggggg#',
+        '#gpgg#gggg#ggpg#',
+        '#ggggg####ggggg#',
+      ],
+      X,
+      top - 4,
+      { '#': INK, g: '#93c47d', w: FILL, k: INK, p: PINK },
+    );
+  },
+  strawberry: (ctx, top) => {
+    sprite(
+      ctx,
+      [
+        '.......##.......',
+        '......#gg#......',
+        '....##gggg##....',
+        '...#ggrggrgg#...',
+        '..#rgrrggrrgr#..',
+        '.#rrrrsrrsrrrr#.',
+        '.#rsrrrrrrrrsr#.',
+        '#rrrrrsrrsrrrrr#',
+        '.##############.',
+      ],
+      X,
+      top - 6,
+      { '#': INK, r: '#dd6a63', g: '#86b36f', s: '#f7e3a5' },
+    );
+  },
   crown: (ctx, top) => {
     sprite(ctx, ['#..#..#', '##o#o##', '#ooroo#', '#######'], X + 5, top - 3, {
       '#': INK,
@@ -184,6 +272,11 @@ const OUTFITS: Record<
     });
   },
 };
+
+/** The hats that cover the ears. */
+const HOODS: readonly (OutfitId | null)[] = ['frog', 'strawberry'];
+/** The hats sit lower on a round head, which is narrow at the top. */
+const HATS: readonly (OutfitId | null)[] = [...HOODS, 'party', 'straw', 'wizard'];
 
 /** Draws the buddy on its stool. `t` counts the ticks. */
 export function drawBuddy(ctx: Pen, look: Look, pose: Pose, t: number, outfit: OutfitId | null): void {
@@ -209,7 +302,8 @@ export function drawBuddy(ctx: Pen, look: Look, pose: Pose, t: number, outfit: O
     headTop = top;
     headBottom = top + 10;
     eyes = top + (look.floats ? 8 : 6) + nod;
-    if (look.bow && outfit !== 'headphones') sprite(ctx, ['##.##', '#p#p#', '##.##'], X + 9, top + 1, colors);
+    if (look.bow && outfit !== 'headphones' && outfit !== 'ribbon' && !HATS.includes(outfit))
+      sprite(ctx, ['##.##', '#p#p#', '##.##'], X + 9, top + 1, colors);
   } else {
     const body = 38 + dy;
     if (look.tailPaint) {
@@ -219,11 +313,13 @@ export function drawBuddy(ctx: Pen, look: Look, pose: Pose, t: number, outfit: O
     sprite(ctx, TORSO, X, body, colors);
     paintOver(ctx, TORSO, look.bodyPaint ?? [], X, body, colors);
     sprite(ctx, ['.#o#..#o#.', '.###..###.'], X + 3, 44 - hop, colors);
-    const head = [...(look.ears ?? []), ...FACE];
+    const ears = look.ears ?? [];
+    const bare = HOODS.includes(outfit) ? ears.length : 0;
+    const head = [...ears.slice(bare), ...FACE];
     headBottom = 37 + nod + dy;
     const top = headBottom - head.length + 1;
     sprite(ctx, head, X, top, colors);
-    paintOver(ctx, head, look.headPaint ?? [], X, top, colors);
+    paintOver(ctx, head, look.headPaint?.slice(bare) ?? [], X, top, colors);
     if (look.scarf) {
       const scarf = { c: look.scarf.color, s: look.scarf.stripe };
       sprite(ctx, ['cccccccc', 'cccccccc', '....cc..', '....ss..'], X + 4, body, scarf);
@@ -233,7 +329,14 @@ export function drawBuddy(ctx: Pen, look: Look, pose: Pose, t: number, outfit: O
   }
 
   drawFace(ctx, look, colors, pose, t, eyes);
-  if (outfit) OUTFITS[outfit](ctx, headTop, eyes, typing ? -1 : 0, look.whole);
+  if (outfit)
+    OUTFITS[outfit](
+      ctx,
+      headTop + (look.whole && HATS.includes(outfit) ? 2 : 0),
+      eyes,
+      typing ? -1 : 0,
+      look.whole,
+    );
   drawArms(ctx, look, armColors, pose, key, {
     eyes,
     headBottom,

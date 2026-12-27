@@ -1,30 +1,41 @@
+import type { Counts } from '@/features/buddy/keys';
+import type { Frame } from '@/features/buddy/movable';
 import type { BuddyChoice } from '@/features/buddy/scene';
+import type { DayCount } from './ledger';
 import type { Mark } from './marks';
 
 /* The messages between the parts of the extension. */
 
 export type ToWorker =
-  | { type: 'mark?'; key: string | null }
-  | { type: 'count'; day: string; words: number; keys: number }
+  | { type: 'mark?'; key: string | null; day: string }
+  | ({ type: 'count'; day: string } & Counts)
   | { type: 'host'; on: boolean }
   | { type: 'ack'; id: string }
   | { type: 'state'; key: string | null; day: string }
   | { type: 'mark'; key: string; mark: Mark | null; tabId: number | null }
   | { type: 'pause'; paused: boolean }
   | { type: 'look'; look: unknown }
-  | { type: 'corner'; corner: Corner }
+  | ({ type: 'place' } & Partial<Place>)
   | { type: 'agree' }
   | { type: 'open-buddy' };
 
-/** Where the small buddy sits on a writing page. */
-export type Corner = 'right' | 'left' | 'off';
+/** What a page or a Vlo tab hears: check the mark again, or say again that the buddy is here. */
+export type ToPage = { type: 'mark-changed' } | { type: 'hello' };
+
+/** Where the small buddy sits on each writing page, and if it shows. */
+export interface Place {
+  frame: Frame;
+  hidden: boolean;
+}
 
 export interface MarkAnswer {
   mark: Mark | null;
   paused: boolean;
   /** The writer's buddy, as the Vlo buddy page last gave it. */
   look: BuddyChoice | null;
-  corner: Corner;
+  place: Place;
+  /** The words and the characters of today on writing pages. */
+  today: DayCount;
 }
 
 export interface PopupState extends MarkAnswer {
@@ -32,7 +43,6 @@ export interface PopupState extends MarkAnswer {
   agreed: boolean;
   /** The browser lets the extension run on the site of this page. */
   allowed: boolean;
-  today: number;
   /** The words that wait for an open buddy page. */
   waiting: number;
   marks: Record<string, Mark>;

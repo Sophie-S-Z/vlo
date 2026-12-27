@@ -26,8 +26,8 @@ export interface Scene {
   share: number;
 }
 
-/** The writer's buddy as the extension keeps it: its name, its room, its outfit and the books on its shelf. */
-export interface BuddyChoice extends Omit<Scene, 'share'> {
+/** The writer's buddy as the extension keeps it: its scene and its name. */
+export interface BuddyChoice extends Scene {
   name: string;
 }
 
@@ -46,6 +46,7 @@ export function readChoice(raw: unknown): BuddyChoice | null {
     room: room.id,
     outfit: outfit?.kind === 'outfit' ? outfit.id : null,
     books: Number.isSafeInteger(value.books) ? Math.max(0, value.books as number) : 0,
+    share: typeof value.share === 'number' ? Math.min(1, Math.max(0, value.share)) || 0 : 0,
   };
 }
 

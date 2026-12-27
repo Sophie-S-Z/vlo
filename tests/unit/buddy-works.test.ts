@@ -101,8 +101,17 @@ describe('the shop', () => {
 
   it('sells an item one time and puts it on', () => {
     const bought = buy(rich, 'glasses');
-    expect(bought).toMatchObject({ coins: 40, outfit: 'glasses', owned: ['glasses'] });
+    expect(bought).toMatchObject({ coins: 85, outfit: 'glasses', owned: ['glasses'] });
     expect(buy(bought, 'glasses')).toBe(bought);
+  });
+
+  it('gives each writer something to buy, and something for free, after the first short work', () => {
+    const first = go(fresh, 300);
+    const has = (test: (item: (typeof ITEMS)[number]) => boolean) => ITEMS.filter(test).length;
+    expect(has((item) => 'price' in item && item.price <= first.coins)).toBeGreaterThanOrEqual(3);
+    expect(has((item) => 'works' in item && item.works === 1)).toBe(1);
+    // No price is higher than what the first few works give.
+    for (const item of ITEMS) if ('price' in item) expect(item.price, item.id).toBeLessThanOrEqual(100);
   });
 
   it('refuses an item that costs too much, or that only finished works open', () => {

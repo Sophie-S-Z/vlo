@@ -24,12 +24,10 @@ afterEach(() => {
   getContext.mockClear();
 });
 
-const LOOK = { name: 'Quill', buddy: 'bunny', room: 'study', outfit: null, books: 0 } as const;
+const LOOK = { name: 'Quill', buddy: 'bunny', room: 'study', outfit: null, books: 0, share: 0.5 } as const;
 
 function inVlo(): HTMLCanvasElement {
-  const { container } = render(
-    <BuddySprite scene={{ ...LOOK, share: 0.5 }} name={LOOK.name} mood="idle" view="desk" still />,
-  );
+  const { container } = render(<BuddySprite scene={LOOK} name={LOOK.name} mood="idle" view="desk" still />);
   const canvas = container.querySelector('canvas');
   if (!canvas) throw new Error('No canvas');
   return canvas;
@@ -37,7 +35,12 @@ function inVlo(): HTMLCanvasElement {
 
 function inExtension(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  animateBuddy(canvas, LOOK, 'desk', () => 'idle');
+  animateBuddy(
+    canvas,
+    () => LOOK,
+    'desk',
+    () => 'idle',
+  );
   return canvas;
 }
 
@@ -51,4 +54,25 @@ test.each([
   fillRect.mockClear();
   canvas.dispatchEvent(new Event('contextrestored'));
   expect(fillRect).toHaveBeenCalled();
+});
+
+test('with less motion, the buddy of the extension still wakes up when the writer types', () => {
+  vi.useFakeTimers();
+  let mood: 'sleeping' | 'typing' = 'sleeping';
+  const words: string[] = [];
+  const stop = animateBuddy(
+    document.createElement('canvas'),
+    () => LOOK,
+    'desk',
+    () => mood,
+    (word) => words.push(word),
+  );
+  fillRect.mockClear();
+  vi.advanceTimersByTime(1_000);
+  expect(fillRect).not.toHaveBeenCalled();
+  mood = 'typing';
+  vi.advanceTimersByTime(1_000);
+  expect(words).toEqual(['Dozing', 'Locked in']);
+  stop();
+  vi.useRealTimers();
 });

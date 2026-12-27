@@ -76,7 +76,7 @@ export async function createSampleProject(): Promise<{ projectId: string; firstI
     });
     await fill(poem, 'poem', poemDataToJSON(parsePoemText(SAMPLE_POEM)));
     // The sample is not the writer's work, so it adds no words to today's goal, streak or daily count.
-    await updateProjectSettings(project.id, { wordsByDay: {} });
+    await updateProjectSettings(project.id, { wordsByDay: {}, charsByDay: {} });
     const places = gridPlaces(CARDS.length, 0);
     for (const [i, card] of CARDS.entries())
       await addCard(project.id, {

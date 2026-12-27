@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { countLines, countUnit, countWords } from '@/lib/wordcount';
+import { countGraphemes, countLines, countUnit, countWords } from '@/lib/wordcount';
 
 describe('countWords', () => {
   test.each([
@@ -99,6 +99,24 @@ describe('countUnit', () => {
       countUnit('en'),
       countUnit(undefined),
     ]).toEqual(['characters', 'characters', 'characters', 'words', 'words']);
+  });
+});
+
+describe('countGraphemes', () => {
+  test('counts what a reader sees, with no line breaks, as the segmenter of the browser does', () => {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+    for (const text of [
+      'The “tide” came — twice.\n\nÉté.',
+      'e\u0301',
+      'नमस्ते',
+      '한국어',
+      'น้ำ',
+      '👩‍👩‍👧 👍🏽',
+      '写作',
+    ])
+      expect(countGraphemes(text), text).toBe(
+        [...segmenter.segment(text)].filter((part) => part.segment !== '\n').length,
+      );
   });
 });
 

@@ -1,19 +1,7 @@
 import { Segmented } from '@/ui/segmented';
 import { Button } from '@/ui/button';
 import { clock } from '@/features/voice/SpeechParts';
-
-export const SPRINT_MINUTES = [10, 15, 25, 45] as const;
-export type SprintMinutes = (typeof SPRINT_MINUTES)[number];
-
-/** A sprint that runs: its session, its end and the day records at its start. */
-export interface Sprint {
-  sessionId: string;
-  projectId: string;
-  minutes: SprintMinutes;
-  endsAt: number;
-  startVlo: Record<string, number>;
-  startElsewhere: Record<string, number>;
-}
+import { SPRINT_MINUTES, type Sprint, type SprintMinutes } from './sprint';
 
 /** Sprint (design 8.3): a timed sprint that counts the words in Vlo and on writing pages. */
 export function SprintPanel({

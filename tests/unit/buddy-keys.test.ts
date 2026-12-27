@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isWritingTarget, keyKind, WordTally } from '@/features/buddy/keys';
+import { isWritingTarget, keyKind, WordTally, writes } from '@/features/buddy/keys';
+import { countWords } from '@/lib/wordcount';
 
 const press = (key: string, more: Partial<KeyboardEvent> = {}) => ({
   key,
@@ -17,7 +18,7 @@ function typed(text: string): number {
     const kind = keyKind(press(key));
     if (kind) tally.add(kind);
   }
-  return tally.take().words;
+  return tally.take()?.words ?? 0;
 }
 
 describe('keyKind', () => {
@@ -28,9 +29,10 @@ describe('keyKind', () => {
       'letter',
       'letter',
     ]);
-    expect([' ', 'Enter', 'Tab', '.', ',', '!', '?'].map((k) => keyKind(press(k)))).toEqual(
-      Array(7).fill('end'),
-    );
+    expect([' ', '.', ',', '!', '?'].map((k) => keyKind(press(k)))).toEqual(Array(5).fill('end'));
+    expect(['Enter', 'Tab'].map((k) => keyKind(press(k)))).toEqual(['break', 'break']);
+    expect(["'", '’', '-', '/', ':', '+', '$'].map((k) => keyKind(press(k)))).toEqual(Array(7).fill('sign'));
+    expect(keyKind(press('Dead'))).toBe('other');
     expect(keyKind(press('Shift'))).toBe('other');
     expect(keyKind(press('Backspace'))).toBe('other');
   });
@@ -51,26 +53,40 @@ describe('WordTally', () => {
     expect(typed('one, two')).toBe(1);
   });
 
-  it('counts the keys, and take() empties the tally', () => {
-    const tally = new WordTally();
-    expect(tally.add('letter')).toBe(false);
-    expect(tally.add('end')).toBe(true);
-    tally.add('other');
-    expect(tally.take()).toEqual({ words: 1, keys: 3 });
-    expect(tally.take()).toEqual({ words: 0, keys: 0 });
+  it('counts a word with an apostrophe, a hyphen or a time one time, as Vlo does', () => {
+    for (const text of ["I don't think it's Sam's. ", 'a well-known 10:30 train. ', 'yes and/or no - fine '])
+      expect(typed(text), text).toBe(countWords(text));
   });
 
-  it('counts an input method composition with text as a word', () => {
+  it('counts the characters with no line breaks, and take() empties the tally', () => {
     const tally = new WordTally();
-    tally.compositionEnd(false);
-    expect(tally.take().words).toBe(0);
-    // The keys of a composition come as "other" (key "Process"), so only the end tells of the text.
-    tally.add('other');
-    tally.compositionEnd(true);
-    expect(tally.take()).toEqual({ words: 1, keys: 1 });
+    for (const key of ['H', 'i', "'", 's', ' ', 'Enter', 'Backspace'])
+      tally.add(keyKind(press(key)) ?? 'other');
+    expect(tally.take()).toEqual({ words: 1, chars: 5, keys: 7 });
+    expect(tally.take()).toBeNull();
+  });
+
+  it('counts each Chinese or Japanese composition as a word, also with no other key', () => {
+    const tally = new WordTally();
+    tally.composed('');
+    expect(tally.take()).toBeNull();
+    tally.composed('写作');
+    expect(tally.take()).toEqual({ words: 1, chars: 2, keys: 0 });
+  });
+
+  it('counts a word of many compositions one time: Korean syllables and accented letters', () => {
+    const tally = new WordTally();
+    for (const syllable of ['안', '녕', '하', '세']) tally.composed(syllable);
+    // The space that ends the last syllable is a key of the input method.
+    tally.composing('Space');
+    tally.composed('요');
+    expect(tally.take()).toMatchObject({ words: 1, chars: 5 });
+    tally.composed('é');
     tally.add('letter');
-    tally.compositionEnd(true);
-    expect(tally.take().words).toBe(1);
+    tally.composed('è');
+    tally.add('letter');
+    tally.add('end');
+    expect(tally.take()).toMatchObject({ words: 1, chars: 5 });
   });
 });
 
@@ -101,5 +117,19 @@ describe('isWritingTarget', () => {
     expect(isWritingTarget(other.createElement('textarea'))).toBe(true);
     expect(isWritingTarget(Object.assign(other.createElement('input'), { type: 'password' }))).toBe(false);
     frame.remove();
+  });
+
+  it('finds the field inside a web component', () => {
+    const card = document.createElement('div');
+    const field = document.createElement('textarea');
+    card.attachShadow({ mode: 'open' }).append(field);
+    document.body.append(card);
+    const seen: boolean[] = [];
+    const onKey = (event: Event) => seen.push(writes(event));
+    window.addEventListener('keydown', onKey, true);
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true, composed: true }));
+    window.removeEventListener('keydown', onKey, true);
+    expect(seen).toEqual([true]);
+    card.remove();
   });
 });

@@ -20,12 +20,14 @@
         <div>
           <h1 id="name">Vlo buddy</h1>
           <p id="word" class="quiet">Meet your buddy in Vlo, and it comes here too.</p>
-          <p class="count"><strong id="today">0</strong> <span id="today-unit"></span></p>
+          <p id="today" class="count"></p>
+          <progress id="work" max="100" aria-labelledby="work-text" hidden></progress>
+          <p id="work-text" class="quiet"></p>
         </div>
       </header>
 
       <section aria-labelledby="page-title">
-        <h2 id="page-title">This page</h2>
+        <h2 id="page-title" tabindex="-1">This page</h2>
         <p id="page-question">Is this page creative writing or an essay?</p>
         <div id="marks" class="choices" role="group" aria-labelledby="page-question">
           <button type="button" data-mark="creative">Creative writing</button>
@@ -42,12 +44,13 @@
       <p id="waiting" class="quiet" hidden></p>
 
       <section id="pages" aria-labelledby="list-title" hidden>
-        <h2 id="list-title">Writing pages</h2>
+        <h2 id="list-title" tabindex="-1">Writing pages</h2>
         <ul id="list"></ul>
       </section>
 
       <section aria-labelledby="corner-title">
         <h2 id="corner-title">Buddy on writing pages</h2>
+        <p class="quiet">Drag the buddy to any place. Pull its corner to resize it.</p>
         <div class="choices" role="group" aria-labelledby="corner-title">
           <button type="button" data-corner="left">Left corner</button>
           <button type="button" data-corner="right">Right corner</button>

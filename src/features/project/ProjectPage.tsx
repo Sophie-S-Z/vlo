@@ -22,7 +22,6 @@ import { goToBlock, outlineOf } from '@/features/editor/itemOutline';
 import { wordsToday } from '@/features/editor/stats/stats';
 import { WritingStats } from '@/features/editor/stats/WritingStats';
 import { pause as stopSound } from '@/features/sound/controller';
-import { EditorBuddy } from '@/features/buddy/EditorBuddy';
 import { FocusControls } from '@/features/focus/FocusControls';
 import { getFocusPrefs, setFocusPrefs, type DimScope } from '@/features/focus/focusPrefs';
 import { SessionTimer } from '@/features/focus/SessionTimer';
@@ -1161,7 +1160,6 @@ export function ProjectPage() {
             )}
           </DialogContent>
         </Dialog>
-        <EditorBuddy />
         <BackupDialog
           project={backupOpen ? project : null}
           onClose={() => {

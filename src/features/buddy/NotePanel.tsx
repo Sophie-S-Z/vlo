@@ -79,10 +79,18 @@ export function NotePanel({
         <Button
           variant="ghost"
           disabled={note.trim() === ''}
-          onClick={() => {
-            void navigator.clipboard.writeText(note).then(() => {
-              setCopied(true);
-            });
+          onClick={(event) => {
+            // The buddy window has a clipboard of its own. The browser refuses the one of a tab with no focus.
+            const { clipboard } = (event.currentTarget.ownerDocument.defaultView ?? window).navigator;
+            clipboard.writeText(note).then(
+              () => {
+                setCopied(true);
+                setError('');
+              },
+              () => {
+                setError('The browser did not copy the note. Select the text and copy it.');
+              },
+            );
           }}
         >
           {copied ? 'Copied' : 'Copy'}

@@ -53,10 +53,11 @@ describe('goalDays', () => {
 describe('addElsewhere', () => {
   it('adds the words of each day, and a day takes at most 25,000', async () => {
     const { project } = await createProject({ title: 'Salt', templates: ['novel'] });
-    await addElsewhere(project.id, { '2026-12-26': 30, '2026-12-27': 24_990 });
-    await addElsewhere(project.id, { '2026-12-27': 40 });
+    await addElsewhere(project.id, { '2026-12-26': 30, '2026-12-27': 24_990 }, { '2026-12-27': 9 });
+    await addElsewhere(project.id, { '2026-12-27': 40 }, { '2026-12-27': 200 });
     const saved = await db.projects.get(project.id);
     expect(saved?.settings.elsewhereByDay).toEqual({ '2026-12-26': 30, '2026-12-27': ELSEWHERE_DAY_CAP });
+    expect(saved?.settings.charsByDay).toEqual({ '2026-12-27': 209 });
     expect(saved?.settings.wordsByDay).toBeUndefined();
   });
 });
