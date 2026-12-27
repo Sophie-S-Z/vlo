@@ -210,12 +210,24 @@ async function expectInBinder(page: Page, isMobile: boolean, text: string) {
 
 test('a word target fills its ring, and the binder shows how far the item is', async ({ page, isMobile }) => {
   await newNovel(page, 'One two three four five six seven eight.');
-  await page.getByRole('button', { name: 'Word target', exact: true }).click();
+  // The command menu finds the target too (Phase 23, Task E3).
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.getByRole('dialog', { name: 'Command menu' }).getByRole('combobox').fill('word target');
+  await page.getByRole('option', { name: 'Set a word target…' }).click();
   const panel = page.getByRole('dialog', { name: 'Word target' });
   await panel.getByLabel('Word target for Scene 1').fill('16');
   await panel.getByRole('button', { name: 'Set' }).click();
   await expect(page.getByRole('button', { name: 'Word target: 8 of 16 words' })).toBeVisible();
   await expectInBinder(page, isMobile, '50% of 16');
+  // The binder line has a bar with its value for a screen reader (Task E4).
+  if (isMobile) await page.getByRole('button', { name: 'Binder' }).click();
+  const bar = page.getByRole('navigation', { name: 'Binder' }).getByRole('progressbar', {
+    name: 'Word target of Scene 1',
+  });
+  await expect(bar).toHaveAttribute('aria-valuenow', '8');
+  await expect(bar).toHaveAttribute('aria-valuetext', '50% of 16');
+  expect(await seriousIssues(page)).toEqual([]);
+  if (isMobile) await page.keyboard.press('Escape');
 
   await scene(page).click();
   await page.keyboard.press('ControlOrMeta+End');

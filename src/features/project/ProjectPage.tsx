@@ -101,6 +101,11 @@ const ITEM_TOOLS: readonly { id: string; label: string; keywords: readonly strin
     keywords: ['rain', 'cafe', 'fire', 'noise', 'music', 'audio', 'headphones'],
   },
   {
+    id: 'target',
+    label: 'Set a word target…',
+    keywords: ['goal', 'words', 'aim', 'length', 'count'],
+  },
+  {
     id: 'timer',
     label: 'Start a session timer…',
     keywords: ['timer', 'stopwatch', 'pomodoro', 'session', 'minutes'],
