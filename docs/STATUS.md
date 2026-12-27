@@ -1,8 +1,27 @@
 # Vlo status
 
-Last update: 2026-11-29
+Last update: 2026-12-18
 
 ## Done
+
+- Phase 21: revamp part 1, the front door (2026-12-18, `docs/plans/phase-21.md`, ADRs 0020 and 0021), from
+  the revamp audit of 2026-12-17:
+  - No sign-in wall. A signed-out visit opens the welcome or the Library. The sign-in screen opens only when
+    the account of the open library signed out on this device (ADR 0020, which replaces that part of ADR
+    0010). The sign-in screen is a lazy route now. Initial JavaScript 232 KB gzip (was 241 KB).
+  - One-screen start: "What are you writing?" with Novel, Memoir and Poems, and "Something else" for the
+    other six. One tap opens the first page. The Pen step, the title step and the hold button are gone.
+    `tests/e2e/first-word.spec.ts` reaches a typed word in two actions on the phone profile.
+  - "Or look around a sample project" makes "Sample: The Lighthouse" (a chapter, a poem with indents and two
+    board cards) from `src/features/onboarding/sample.ts`, loaded on first use. It adds no words to today.
+  - Migration 0022: the leaderboard is opt-in for new profiles. Writers on it now stay on it (owner's choice).
+    It ranks the days with words, then the words, and shows This week, This month and This year (ADR 0021).
+  - Migration 0023: caps for each internet address on share links (40 an hour), comments (100), sprint rooms
+    (10) and new sync spaces (30), with wider caps for all addresses. The key is a hash of the address, kept
+    for one day.
+  - Migration 0024: the owner page shows "Do writers come back?", the new devices of each week and their
+    return on day 1, 7 and 30, from the daily counts that already exist. No new data leaves a device.
+  - Privacy page version 24. No new package, no change to stored data.
 
 - Phase 20: faster to start, easier to come back to (2026-11-29, `docs/plans/phase-20.md`, ADR 0019), from
   the owner's four briefs (UX, visual design, motion, speed):
@@ -310,11 +329,12 @@ Last update: 2026-11-29
 
 ## Open
 
-- Security review of 2026-11-29: the anonymous functions have caps for the whole project, such as 20 new
-  sync spaces, 120 share links and 60 sprint rooms in an hour. One script can use a cap up for an hour. Add
-  a cap for each internet address, keyed as the feedback guard does. Supabase Auth settings to check by
-  hand: leaked password protection on, a sign-in code that expires in 10 minutes or less, the exact
-  redirect URLs, and MFA for the owner's account.
+- Phase 21: the owner runs migrations 0018 to 0024, in that order, before the pull request merges. Then the
+  owner checks the Supabase Auth settings by hand: leaked password protection on, a sign-in code that expires
+  in 10 minutes or less, the exact redirect URLs, and MFA for the owner's account. After some real use, check
+  that `anon_hits` holds many keys (`vlo_sender_key()` reads the true address behind the Supabase edge).
+- Revamp parts 2 to 4 (quiet editor, come back, trust and scale) wait for the gate of part 1 and their own
+  plans. See the audit and `docs/plans/phase-21.md`.
 - App Store: Vlo is a PWA with no iOS app. Before a submission it needs a native shell, Sign in with Apple
   (Google sign-in is on), a report and block feature for the names and photos of the leaderboard, a terms
   of use page and a support page, a demo account, and a privacy label that matches `docs/privacy.md`.
@@ -546,3 +566,6 @@ Last update: 2026-11-29
 | 2026-11-24 | A writer's date of a History entry goes in `shownAt`. `createdAt` stays the true save time, and thinning uses only `createdAt` (ADR 0017).                                                                                                                                                   | A date of the writer then cannot save or delete an automatic snapshot, and History can still show when Vlo saved it.                                                                                                |
 | 2026-11-29 | The sign-in screen is in the main bundle, and the Library stays there too (ADR 0019).                                                                                                                                                                                                        | Sign-in is the first screen of each new visitor; a lazy Library broke its cold paint budget.                                                                                                                        |
 | 2026-11-29 | Interface motion uses five duration tokens; theme colors stay in hex (ADR 0019).                                                                                                                                                                                                             | One value for each length; the exports need the theme colors in sRGB hex.                                                                                                                                           |
+| 2026-12-18 | No sign-in wall: only the library of an account that signed out asks for a sign-in; the sign-in screen is a lazy route (ADR 0020).                                                                                                                                                           | "Needs no account to write" is true again, and the main bundle is 9 KB smaller.                                                                                                                                     |
+| 2026-12-18 | The leaderboard is opt-in for new profiles and ranks writing days, then words. Writers on it now stay on it (ADR 0021, owner's choice).                                                                                                                                                      | Showing up counts more than volume, and it fits the calm brand.                                                                                                                                                     |
+| 2026-12-18 | Day 1, 7 and 30 returns come from the existing daily counts, not from new events.                                                                                                                                                                                                            | It measures the revamp with no new data from a device.                                                                                                                                                              |

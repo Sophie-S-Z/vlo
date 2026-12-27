@@ -6,7 +6,6 @@
  */
 
 const KEY = 'vlo:library';
-const GUEST = 'vlo:guest';
 
 interface LibraryState {
   /** The account whose library is open, or null for the library with no account. */
@@ -100,21 +99,4 @@ export function claimLegacy(account: string, email: string): boolean {
 export function openLibrary(account: string | null, path = '/'): void {
   writeState({ ...readState(), account });
   window.location.assign(path);
-}
-
-/** True when the writer chose to write with no account in this browser tab. */
-export function guestChosen(): boolean {
-  try {
-    return window.sessionStorage.getItem(GUEST) === '1';
-  } catch {
-    return true;
-  }
-}
-
-export function chooseGuest(): void {
-  try {
-    window.sessionStorage.setItem(GUEST, '1');
-  } catch {
-    // Blocked storage: guestChosen() is true then, so the sign-in screen never traps the writer.
-  }
 }

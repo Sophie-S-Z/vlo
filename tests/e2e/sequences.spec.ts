@@ -1,12 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { seriousIssues } from './support/axe';
-import { skipOnboarding, writeWithoutAccount } from './support/onboarding';
-
-// A signed-out visit opens on the sign-in screen; these tests write with no account.
-test.beforeEach(async ({ page }) => {
-  await writeWithoutAccount(page);
-});
+import { skipOnboarding } from './support/onboarding';
 
 /*
  * Plan Task C6: the Collection Sequencer (spec 8.3, F18, US08, E2). A poet keeps named orders of the same

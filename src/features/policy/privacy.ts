@@ -8,8 +8,8 @@ import type { NetPurpose } from '@/lib/db';
  */
 
 export const PRIVACY = {
-  version: 23,
-  date: '2026-11-29',
+  version: 24,
+  date: '2026-12-18',
   stays: [
     'Your text, titles, notes, board cards, timelines, orders and submissions stay in this browser. When you turn on sync, an encrypted copy goes to your other devices through the sync server.',
     'The real names and aliases on the People screen stay in this browser. When you turn on sync, they go encrypted to your other devices too.',
@@ -39,7 +39,7 @@ export const PRIVACY = {
       title: 'Share links and comments',
       when: 'Only when you create a link, refresh its comments or stop sharing, and when a reader opens it or comments.',
       sends:
-        'The chosen items with your questions for readers, each image in them at most 1,600 pixels on its long side, and the comments, answers and reactions of readers, encrypted in the browser. The key stays in the link and never goes to the server. The owner token, which lets you stop the link, goes too, and the server keeps only its hash. In a memoir, the aliases replace the real names.',
+        'The chosen items with your questions for readers, each image in them at most 1,600 pixels on its long side, and the comments, answers and reactions of readers, encrypted in the browser. The key stays in the link and never goes to the server. The owner token, which lets you stop the link, goes too, and the server keeps only its hash. In a memoir, the aliases replace the real names. When you make a link or comment, the server keeps a scrambled key of your internet address for 1 day to stop spam, never the address itself.',
     },
     usage: {
       title: 'Weekly usage counts',
@@ -57,13 +57,13 @@ export const PRIVACY = {
       title: 'Sync between your devices',
       when: 'Only after you turn on sync, on the Account page or in Settings, and only between the devices that you sign in on or pair.',
       sends:
-        'Your projects, encrypted in the browser: the text, the binder, the planning tables, and research files and images up to 2 MB each. Snapshots, sound files, the recordings of a memory, the network log and share links stay on each device. With a pairing link, only your devices have the key, and the server sees sizes, times and a random id for each device, never a title or a word. With an account, your account keeps the key on the server too. The encrypted research files, images and saved versions go to Cloudflare R2 through a Cloudflare Worker of Vlo, and the sync server keeps only their ids and sizes. A copy that no device uses leaves R2 within about 2 days.',
+        'Your projects, encrypted in the browser: the text, the binder, the planning tables, and research files and images up to 2 MB each. Snapshots, sound files, the recordings of a memory, the network log and share links stay on each device. With a pairing link, only your devices have the key, and the server sees sizes, times and a random id for each device, never a title or a word. With an account, your account keeps the key on the server too. The encrypted research files, images and saved versions go to Cloudflare R2 through a Cloudflare Worker of Vlo, and the sync server keeps only their ids and sizes. A copy that no device uses leaves R2 within about 2 days. When you set up sync, the server keeps a scrambled key of your internet address for 1 day to stop spam, never the address itself.',
     },
     room: {
       title: 'Sprint rooms',
       when: 'Only when you sprint with friends, from the start of the sprint to its end.',
       sends:
-        'The room code, the nickname that you type, the count of the sprint and a random id for this sprint. Never a title or a word of text. A room ends 24 hours after someone makes it.',
+        'The room code, the nickname that you type, the count of the sprint and a random id for this sprint. Never a title or a word of text. A room ends 24 hours after someone makes it. When you make a room, the server keeps a scrambled key of your internet address for 1 day to stop spam, never the address itself.',
     },
     timestamp: {
       title: 'Public timestamps',
@@ -81,13 +81,13 @@ export const PRIVACY = {
       title: 'Your account',
       when: 'Only when you sign in, while you stay signed in, when you save your profile, change the toolbar or a key, or set a password, and when you sign out or delete the account.',
       sends:
-        'Your email address and the 6-digit code, your password if you set one, or the sign-in that Google gives. The account server keeps only a hash of the password. Your profile: your name, the name that Vlo greets you by, a pen name, a bio and a photo, if you give them. The photo goes as a small square copy that holds no camera data. Your toolbar and the keys that you changed, so they follow you to each device where you sign in. The makers of Vlo see your name next to your email on the owner page. The owner of Vlo can also change the email and name of an account there, or delete the account with its profile and sync. On the leaderboard, other signed-in writers see your pen name, or else the name that Vlo greets you by, your photo and the words that the daily count added for you. Turn off Show me on the leaderboard on the Leaderboard page to leave it. For sync, the account keeps the sync key on the server, so each device where you sign in can open your synced projects. The copies on the sync server stay encrypted, but a person with access to the database could use the key to read them. Delete my account removes the account, the profile, the toolbar and keys, the sync key, the sync, every sealed copy, and the daily counts and feedback that went with the account.',
+        'Your email address and the 6-digit code, your password if you set one, or the sign-in that Google gives. The account server keeps only a hash of the password. Your profile: your name, the name that Vlo greets you by, a pen name, a bio and a photo, if you give them. The photo goes as a small square copy that holds no camera data. Your toolbar and the keys that you changed, so they follow you to each device where you sign in. The makers of Vlo see your name next to your email on the owner page. The owner of Vlo can also change the email and name of an account there, or delete the account with its profile and sync. The leaderboard is off until you turn on Show me on the leaderboard on the Leaderboard page. It ranks writers by the days on which they added words, then by their words. On it, other signed-in writers see your pen name, or else the name that Vlo greets you by, your photo, and the days and words that the daily count added for you. Turn the switch off to leave it. For sync, the account keeps the sync key on the server, so each device where you sign in can open your synced projects. The copies on the sync server stay encrypted, but a person with access to the database could use the key to read them. Delete my account removes the account, the profile, the toolbar and keys, the sync key, the sync, every sealed copy, and the daily counts and feedback that went with the account.',
     },
     ping: {
       title: 'The daily count',
       when: 'Once a day, signed in or not, and again after your projects change, at most once in 5 minutes. It is always on.',
       sends:
-        "A random id for this browser, the day, the Vlo version, the kind of device (phone, tablet or computer), whether Vlo is installed, and three numbers: the words that you added today, the words in all your projects, and how many projects you have. Once a day, the app's own server on Vercel reads a rough place from the internet address of this device: the country, the region and the city. The count keeps only those three, never the address or an exact location, and the makers of Vlo see places only as counts of devices. When you are signed in, the count goes with your account, so the makers of Vlo see when an account was last active. With no account, they see only that a signed-out device used Vlo. Never text, a title or a name, and no cookie.",
+        "A random id for this browser, the day, the Vlo version, the kind of device (phone, tablet or computer), whether Vlo is installed, and three numbers: the words that you added today, the words in all your projects, and how many projects you have. Once a day, the app's own server on Vercel reads a rough place from the internet address of this device: the country, the region and the city. The count keeps only those three, never the address or an exact location, and the makers of Vlo see places only as counts of devices. When you are signed in, the count goes with your account, so the makers of Vlo see when an account was last active. With no account, they see only that a signed-out device used Vlo. From the same daily counts, the makers of Vlo count how many devices come back after 1, 7 and 30 days. Never text, a title or a name, and no cookie.",
     },
     feedback: {
       title: 'Feedback and notes to Sophie, who makes Vlo',

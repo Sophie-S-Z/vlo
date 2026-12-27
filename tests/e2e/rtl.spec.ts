@@ -1,10 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { skipOnboarding, writeWithoutAccount } from './support/onboarding';
-
-// A signed-out visit opens on the sign-in screen; these tests write with no account.
-test.beforeEach(async ({ page }) => {
-  await writeWithoutAccount(page);
-});
+import { skipOnboarding } from './support/onboarding';
 
 /* Plan Task G9 (roadmap F38): a Hebrew poem reads from the right and keeps its indent there. */
 

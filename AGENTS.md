@@ -192,9 +192,12 @@ Notes on the test runs:
 | `0019_sealed_bytes.sql`       | Sync and share data stored as bytes, not base64. Shares obey 450 MB.   |
 | `0020_leaderboard_photos.sql` | The leaderboard sends each photo once (`photo_id`, `p_have`).          |
 | `0021_security_review.sql`    | Owner log, full account delete, photo bytes, leaderboard day cap.      |
+| `0022_leaderboard_optin.sql`  | The leaderboard is opt-in for new profiles and ranks writing days.     |
+| `0023_address_caps.sql`       | Caps for each internet address on the anonymous functions.             |
+| `0024_owner_returns.sql`      | The owner page counts new devices that come back on day 1, 7 and 30.   |
 
-Migrations 0001 to 0017 are on the live project (0017 since 2026-11-20). 0018, 0019, 0020 and 0021 wait
-for the owner, in that order. A new migration takes the next number.
+Migrations 0001 to 0017 are on the live project (0017 since 2026-11-20). 0018 to 0024 wait for the owner,
+in that order. A new migration takes the next number.
 Never edit a migration that is live. Write a new one.
 
 ## 8. Rules for every change

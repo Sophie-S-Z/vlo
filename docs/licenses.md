@@ -119,7 +119,7 @@ The thesaurus file (src/features/thesaurus/thesaurus.json) comes from Open Engli
 | typescript | 6.0.3 | Apache-2.0 | build and test |
 | typescript-eslint | 8.72.1 | MIT | build and test |
 | uqr | 0.1.3 | MIT | runtime |
-| vite | 8.3.5 | MIT | build and test |
+| vite | 8.4.4 | MIT | build and test |
 | vite-plugin-pwa | 2.0.0 | MIT | build and test |
 | vitest | 5.1.0 | MIT | build and test |
 | wink-pos-tagger | 2.2.2 | MIT | runtime |

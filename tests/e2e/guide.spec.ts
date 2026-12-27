@@ -1,12 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { seriousIssues } from './support/axe';
-import { writeWithoutAccount } from './support/onboarding';
 
 /* The getting-started guide: a new writer sees the basics above the text, one step at a time. */
-
-test.beforeEach(async ({ page }) => {
-  await writeWithoutAccount(page);
-});
 
 test('a new writer steps through the guide, Close hides it, and Settings shows it again', async ({
   page,

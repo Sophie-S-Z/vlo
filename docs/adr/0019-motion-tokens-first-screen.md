@@ -1,6 +1,6 @@
 # ADR 0019: Motion tokens, and the sign-in screen in the main bundle
 
-- Status: accepted
+- Status: accepted. ADR 0020 moves the sign-in screen out of the main bundle.
 - Date: 2026-11-29
 
 ## Context
