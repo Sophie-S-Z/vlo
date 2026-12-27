@@ -8,7 +8,7 @@ import { Button } from '@/ui/button';
 import { cn } from '@/ui/cn';
 import { Input } from '@/ui/input';
 import { Label } from '@/ui/label';
-import { MAX_TARGET, setGoals } from './progress';
+import { goalDays, MAX_TARGET, setGoals } from './progress';
 import { DAY_NAME, DAY_SHORT, dayKey, WEEK, weekdayOf } from './streaks';
 import { problemText } from '@/lib/problem';
 
@@ -30,7 +30,7 @@ export function MonthCalendar({ project }: { project: Project }) {
   const [error, setError] = useState('');
   const today = dayKey(clock.now());
   const month = monthOf(today);
-  const record = project.settings.wordsByDay ?? {};
+  const record = goalDays(project.settings);
   const challenge = project.settings.challenge;
   const current = challenge?.month === month ? challenge : undefined;
 

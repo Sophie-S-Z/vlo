@@ -91,6 +91,8 @@ import type {
  * page setup (`settings.pageSetup`, Phase 19, Task F3); an older build keeps it and shows its own pages.
  * It can also hold the note and the date that the writer gave to a snapshot or a version, and the pin of a
  * snapshot (ADR 0017). An older build keeps them and shows the true save time.
+ * It can also hold the words from writing pages (`settings.elsewhereByDay`, Phase 22); an older build keeps
+ * them and counts only the words in Vlo.
  * Vlo still reads versions 1 to 16.
  * The reader trusts nothing in the file: it checks each row and each update before Vlo stores them.
  */
@@ -285,6 +287,23 @@ function checkProject(value: unknown): Project {
           typeof words === 'number' &&
           Number.isInteger(words) &&
           words !== 0,
+      )
+    )
+  )
+    fail(`${DAMAGED} The project settings are wrong.`);
+  // The words from writing pages (Phase 22): whole and over 0, at most 25,000 on a day.
+  const elsewhere = settings.elsewhereByDay;
+  if (
+    elsewhere !== undefined &&
+    !(
+      isObject(elsewhere) &&
+      Object.entries(elsewhere).every(
+        ([day, words]) =>
+          /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+          typeof words === 'number' &&
+          Number.isInteger(words) &&
+          words > 0 &&
+          words <= 25_000,
       )
     )
   )

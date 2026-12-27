@@ -564,6 +564,14 @@ describe('Reading a backup', () => {
         /The project settings are wrong/,
       ],
       [
+        'a wrong day of words from writing pages',
+        (m) => {
+          const project = m.project as { settings: Record<string, unknown> };
+          project.settings.elsewhereByDay = { '2026-12-27': -4 };
+        },
+        /The project settings are wrong/,
+      ],
+      [
         'a packet letter that is not text',
         (m) => {
           const project = m.project as { settings: Record<string, unknown> };
