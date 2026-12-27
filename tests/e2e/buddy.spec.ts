@@ -218,3 +218,31 @@ test('a browser with no window on top opens a small normal window', async ({ pag
   await expect(small.getByRole('heading', { level: 1, name: 'Quill' })).toBeVisible();
   await expect(small.getByRole('link', { name: 'Vlo' })).toHaveCount(0);
 });
+
+test('the editor shows the buddy in a corner, the Focus menu hides it, and typing reaches the buddy page', async ({
+  page,
+  context,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone has no room for the buddy beside the text.');
+  await newProject(page);
+  const editorUrl = page.url();
+  await expect(page.getByRole('link', { name: 'Meet your buddy' })).toBeVisible();
+  await meet(page);
+  await page.getByRole('textbox', { name: "What is your buddy's name?" }).fill('Quill');
+  await page.getByRole('button', { name: 'Done' }).click();
+
+  const editor = await context.newPage();
+  await editor.goto(editorUrl);
+  const corner = editor.getByRole('link', { name: 'Quill, your writing buddy. Open the buddy page.' });
+  await expect(corner).toBeVisible();
+  expect(await seriousIssues(editor)).toEqual([]);
+
+  // The editor tab tells the buddy tab that the writer types, with no words and no text.
+  await editor.getByRole('main').getByRole('textbox').first().pressSequentially('The tide came in twice.');
+  await expect(page.getByRole('img', { name: 'Quill is typing' })).toBeVisible();
+
+  await editor.getByRole('button', { name: 'Focus' }).click();
+  await editor.getByRole('menuitemcheckbox', { name: 'Show the buddy' }).click();
+  await expect(corner).toHaveCount(0);
+});

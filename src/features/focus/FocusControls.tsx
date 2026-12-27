@@ -1,4 +1,5 @@
 import { Focus } from 'lucide-react';
+import { setBuddySettings, useBuddySettings } from '@/features/buddy/settings';
 import { Button } from '@/ui/button';
 import { ICON_BUTTON } from '@/ui/tip';
 import {
@@ -21,9 +22,10 @@ import {
 const HIDE_LABEL: Record<HideStyle, string> = { blur: 'Blur the words', bars: 'Cover the words with bars' };
 const DIM_LABEL: Record<DimScope, string> = { line: 'Dim other lines', sentence: 'Dim other sentences' };
 
-/** Focus mode, typewriter scrolling, focus-line dimming and the choices of Hide the text. */
+/** Focus mode, typewriter scrolling, focus-line dimming, the choices of Hide the text and the buddy. */
 export function FocusControls({ onFocusMode }: { onFocusMode: () => void }) {
   const prefs = useFocusPrefs();
+  const buddy = useBuddySettings();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -84,6 +86,15 @@ export function FocusControls({ onFocusMode }: { onFocusMode: () => void }) {
           }}
         >
           Keep my paragraph clear
+        </DropdownMenuCheckboxItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuCheckboxItem
+          checked={buddy.showInEditor}
+          onCheckedChange={(checked) => {
+            setBuddySettings({ showInEditor: checked });
+          }}
+        >
+          Show the buddy
         </DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>

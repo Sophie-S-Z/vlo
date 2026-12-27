@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isWritingTarget, keyKind } from './keys';
+import { TYPING_MS } from './mood';
 
 /** The channel on which each Vlo tab tells the buddy that the writer types. It carries no words and no text. */
 export const BUDDY_CHANNEL = 'vlo:buddy';
@@ -9,10 +10,11 @@ export const BUDDY_CHANNEL = 'vlo:buddy';
  * (by `BUDDY_CHANNEL`) and from the extension (`pulse`).
  */
 export function useTypingPulse(windows: readonly (Window | null)[]): {
-  lastKeyAt: number | null;
+  lastKeyAt: number;
   pulse: (keys: number) => void;
 } {
-  const [lastKeyAt, setLastKeyAt] = useState<number | null>(null);
+  // Before the first key, the buddy waits from the time the page opened, so it does not start asleep.
+  const [lastKeyAt, setLastKeyAt] = useState(() => Date.now() - TYPING_MS);
   const pulse = useCallback((keys: number) => {
     if (keys > 0) setLastKeyAt(Date.now());
   }, []);
@@ -35,4 +37,18 @@ export function useTypingPulse(windows: readonly (Window | null)[]): {
   }, [windows, pulse]);
 
   return { lastKeyAt, pulse };
+}
+
+/** The time now, again every `ms`, so the buddy's mood and the sprint clock move on. */
+export function useNow(ms: number): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, ms);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [ms]);
+  return now;
 }

@@ -13,11 +13,12 @@ import { BuddySprite } from './BuddySprite';
 import { milestone, todayOf, wordsSince } from './home';
 import { IdeasPanel } from './IdeasPanel';
 import { MeetBuddy } from './MeetBuddy';
-import { moodAt, showNudge, TYPING_MS } from './mood';
+import { moodAt, showNudge } from './mood';
 import { NotePanel } from './NotePanel';
 import { setBuddySettings, stepZoom, type BuddyPanelId, type BuddySettings } from './settings';
 import { SPRINT_MINUTES, SprintPanel, type Sprint, type SprintMinutes } from './SprintPanel';
 import { TodayPanel } from './TodayPanel';
+import { useNow } from './useTypingPulse';
 
 const TABS: { value: BuddyPanelId; label: string }[] = [
   { value: 'today', label: 'Today' },
@@ -27,20 +28,6 @@ const TABS: { value: BuddyPanelId; label: string }[] = [
 ];
 const CHEER_MS = 4_000;
 const number = new Intl.NumberFormat('en');
-
-/** The time now, again every `ms`, so the buddy's mood and the sprint clock move on. */
-function useNow(ms: number): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(Date.now());
-    }, ms);
-    return () => {
-      clearInterval(timer);
-    };
-  }, [ms]);
-  return now;
-}
 
 function IconButton({
   label,
@@ -77,15 +64,12 @@ export function BuddyPanel({
   /** The window that shows the panel: the tab, or the buddy window. */
   host: Window;
   floating: boolean;
-  lastKeyAt: number | null;
+  lastKeyAt: number;
   onSize: (size: BuddySettings['size']) => void;
   onFleshOut: (project: Project, topic: string) => void;
 }) {
   const id = useId();
   const now = useNow(500);
-  // Before the first key, the buddy waits from the time the panel opened, so it does not start asleep.
-  const [openedAt] = useState(() => Date.now() - TYPING_MS);
-  const since = lastKeyAt ?? openedAt;
   const home = data?.home ?? null;
   const total = useLiveQuery(async () => (home ? (await projectTotals(home.id)).words : 0), [home?.id]) ?? 0;
   const [meeting, setMeeting] = useState(settings.buddy === null);
@@ -152,7 +136,7 @@ export function BuddyPanel({
   }, [floating, host, settings.zoom]);
 
   const buddy = settings.buddy ? buddyOf(settings.buddy) : null;
-  const mood = moodAt({ lastKeyAt: since, now, cheerUntil });
+  const mood = moodAt({ lastKeyAt, now, cheerUntil });
   const compact = settings.size === 'compact';
   const zoomStyle = { zoom: settings.zoom / 100 };
 
@@ -222,7 +206,7 @@ export function BuddyPanel({
               size={compact ? 96 : 160}
             />
           )}
-          {showNudge(since, now) && !compact && (
+          {showNudge(lastKeyAt, now) && !compact && (
             <p className="absolute -top-3 left-1/2 w-max max-w-56 -translate-x-1/2 -translate-y-full rounded-[var(--radius-card)] border border-rule bg-surface px-3 py-1.5 text-sm shadow-[var(--shadow-hover)]">
               Shall we write one line?
             </p>
