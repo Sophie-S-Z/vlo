@@ -1,4 +1,4 @@
-# ADR 0025: The buddy goes with the writer
+# ADR 0027: The buddy goes with the writer
 
 - Status: accepted
 - Date: 2026-12-27

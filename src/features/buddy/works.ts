@@ -35,7 +35,7 @@ export interface Career {
   seen: number;
   /**
    * The coins of each reward, by an id such as `work:bunny:3`. Two devices that get the same reward keep it
-   * one time (ADR 0025).
+   * one time (ADR 0027).
    */
   earned: Record<string, number>;
   /** The items that the writer bought, with the price of the day of the buy. */

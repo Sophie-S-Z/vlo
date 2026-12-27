@@ -416,7 +416,7 @@ describe('Backup round trip', () => {
   });
 });
 
-describe('The buddy in a backup (ADR 0025)', () => {
+describe('The buddy in a backup (ADR 0027)', () => {
   const buddy = (earned: Record<string, number>, name = 'Clover', namedAt = 1) =>
     cleanShared({ buddy: 'bunny', name, namedAt, career: { earned } });
 

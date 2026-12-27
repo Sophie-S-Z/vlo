@@ -6,7 +6,7 @@ export interface BuddySettings {
   /** Null until the first meeting ends. */
   buddy: BuddyId | null;
   name: string;
-  /** When the writer chose the buddy and its name (ADR 0025). Zero for a choice from before Phase 23. */
+  /** When the writer chose the buddy and its name (ADR 0027). Zero for a choice from before Phase 23. */
   namedAt: number;
   /** The writer saw the introduction and chose "Not now", so Vlo does not open it again. */
   introduced: boolean;

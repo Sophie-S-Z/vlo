@@ -25,7 +25,7 @@ export const SYNC_TABLES = [
   'series',
   // The images in the text (Phase 16, decision G7).
   'images',
-  // The writer's buddy (Phase 23, ADR 0025).
+  // The writer's buddy (Phase 23, ADR 0027).
   'buddy',
 ] as const;
 
@@ -33,7 +33,7 @@ export type SyncTable = (typeof SYNC_TABLES)[number];
 
 /**
  * The tables whose rows are a group of their own, by their id: a project, a series (F59) with its shared
- * Codex entries, and the writer's buddy (ADR 0025). Every other row is in the group of its project.
+ * Codex entries, and the writer's buddy (ADR 0027). Every other row is in the group of its project.
  */
 export const OWN_SCOPE: ReadonlySet<string> = new Set<SyncTable>(['projects', 'series', 'buddy']);
 

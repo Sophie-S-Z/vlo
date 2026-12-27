@@ -5,7 +5,9 @@
 > tracking.
 
 > **Status:** written on 2026-12-27 from the upgrade plan ("Vlo upgrade plan, December 2026", a Claude
-> Doc). The owner chose this phase first. Shown to the owner before the work.
+> Doc). The owner chose this phase first and said "go". Built on 2026-12-27: every part is in pull request
+> 116, one group of commits for each part, because this session may push to one branch only. The notes
+> "As built" below give each change from the plan.
 
 **Goal:** A buddy's works, coins and items never go away: the backup file and sync carry them, and a new
 device gets the same buddy. The editor greets a returning writer at the last sentence. The first visit
@@ -43,7 +45,7 @@ Each has a recommendation. The work starts with the recommendations unless the o
 
 - AGENTS.md sections 1 and 8 hold for every task. No migration. No new package.
 - Pull requests: A (buddy safety), B (the greeting), C (a smaller first visit), D (the database check),
-  E (Phase 19 items). One change for each pull request, each from the newest `origin/main`.
+  E (Phase 19 items). As built: all five parts are in pull request 116, one group of commits for each.
 - Pull request A changes `src/features/buddy/works.ts`. The coin and cosmetics threads change it too. Start A
   after their pull requests merge, or rebase A on them.
 - A new Dexie version (16) adds the `buddy` table. Old data opens with no change.
@@ -69,7 +71,7 @@ Each has a recommendation. The work starts with the recommendations unless the o
 
 ---
 
-## Pull request A: the buddy in the backup and in sync (branch `claude/buddy-keep`)
+## Pull request A: the buddy in the backup and in sync (as built: in PR 116)
 
 ### Task A1: the shared buddy and its merge
 
@@ -128,6 +130,11 @@ Run: `npx vitest run tests/unit/buddy-shared.test.ts tests/unit/buddy-works.test
 Expected: PASS.
 
 - [ ] **Step 5: Commit**: "Join two copies of the buddy with no lost coins"
+
+> **As built (Task A1 and A3):** one `lookAt` did not fit two stores. The buddy and the name take the newer
+> `namedAt` of `settings.ts`. The room and the outfit take the newer `career.lookAt`, which `wear` and `buy`
+> set from a time that the caller gives. A tie goes to the larger text key, so each device picks the same copy.
+> `SharedBuddy` is `{ buddy, name, namedAt, career }`. No `buddyLook()` reader: the keeper reads `buddyStore`.
 
 ### Task A2: the `buddy` table syncs as a group of its own
 
@@ -217,9 +224,9 @@ Expected: PASS.
 - [ ] **Step 2: Run them and see them fail**
 - [ ] **Step 3: Write the backup part and the import merge**
 - [ ] **Step 4: Run them and see them pass**
-- [ ] **Step 5: Privacy page, Help, ADR 0025, STATUS**
+- [ ] **Step 5: Privacy page, Help, ADR 0027, STATUS**
 
-ADR 0025 "The buddy goes with the writer" records K1 to K3. Privacy page: one sentence in the sync part and
+ADR 0027 "The buddy goes with the writer" records K1 to K3. Privacy page: one sentence in the sync part and
 one in the backup part. Raise both versions.
 
 - [ ] **Step 6: Browser test** `tests/e2e/buddy-keep.spec.ts`: a buddy with a finished work, a backup
@@ -228,7 +235,7 @@ one in the backup part. Raise both versions.
 
 ---
 
-## Pull request B: the greeting at the last sentence (branch `claude/pick-up-line`)
+## Pull request B: the greeting at the last sentence (as built: in PR 116)
 
 ### Task B1: the last sentence
 
@@ -259,7 +266,11 @@ one in the backup part. Raise both versions.
 - [ ] **Step 4: Run the unit test and the browser test, and see them pass**
 - [ ] **Step 5: Help, STATUS. Commit and open the pull request**
 
-## Pull request C: a smaller first visit (branch `claude/lean-install`)
+> **As built (Task B1):** `lastSentence(before)` takes the text before the caret, so it has no `at`. The switch
+> is `pickUpLine` in `writingPrefs.ts` (writing switches of this device). The line is `NoteLine.tsx`, which
+> Task E2 uses too.
+
+## Pull request C: a smaller first visit (as built: in PR 116)
 
 ### Task C1: measure, then precache less
 
@@ -278,7 +289,11 @@ one in the backup part. Raise both versions.
       the editor with no network.
 - [ ] **Step 5: STATUS with the old and the new totals. Commit and open the pull request**
 
-## Pull request D: the database check on the owner page (branch `claude/owner-schema-check`)
+> **As built (Task C1):** the writing fonts and the backdrop photos were out of the install cache already. The
+> KaTeX fonts and the Vietnamese and Cyrillic files of the interface fonts moved to first use. The check is in
+> `npm run size` (`scripts/bundle-size.mjs`), because a unit test runs before the build in CI.
+
+## Pull request D: the database check on the owner page (as built: in PR 116)
 
 ### Task D1: find the missing migrations
 
@@ -301,7 +316,11 @@ one in the backup part. Raise both versions.
 - [ ] **Step 4: Run it and see it pass. Open the owner page in the browser with the fake project.**
 - [ ] **Step 5: STATUS. Commit and open the pull request**
 
-## Pull request E: four small items of Phase 19 (branch `claude/phase-19-ends`)
+> **As built (Task D1):** the result is the first migration to run, `{ from, to } | null`. 0019, 0021 and 0023
+> have no read function for the app roles, so their checks send a value that the database cannot read as its
+> type, and no function body runs. 0022 adds no function, so the check of 0023 covers it.
+
+## Pull request E: four small items of Phase 19 (as built: in PR 116)
 
 Each item has its own test first and its own commit.
 
@@ -314,6 +333,10 @@ Each item has its own test first and its own commit.
 - [ ] **E4. A progress bar for each item with a target in the binder**, beside the text label, with
       `role="progressbar"` and its value. Axe passes in every theme.
 - [ ] **Help, STATUS. Run the checks, then open the pull request.**
+
+> **As built (E1 to E4):** the counts beside the lines were there already, so E1 is the sheet. E2 stores a Yjs
+> place in the link (`?item=…&at=…`). E3 is a command menu action that opens the target of the toolbar
+> (`TargetRing.tsx`), not the binder dialog.
 
 ## Gate for Phase 24
 

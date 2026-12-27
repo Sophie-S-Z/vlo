@@ -37,7 +37,7 @@ Last update: 2026-12-27
   more shows the last sentence before the cursor over the text, for 12 seconds or until the first key. The
   live region reads it one time, and it never takes the focus. Settings, Writing, "Show where I stopped" turns
   it off. `src/features/editor/pickUp.ts` holds the rules. No stored data changed.
-- Phase 23, part A: the buddy goes with the writer (2026-12-27, `docs/plans/phase-23.md`, ADR 0025):
+- Phase 23, part A: the buddy goes with the writer (2026-12-27, `docs/plans/phase-23.md`, ADR 0027):
   - The buddy, its name, its works, its coins and its items go in each backup file and in sync. A new device
     or a restore gets the same buddy. The zoom, the size, the panel and the home project stay on each device.
   - Coins are a ledger: each reward keeps its coins under an id (`work:bunny:3`), and each buy keeps its price.
