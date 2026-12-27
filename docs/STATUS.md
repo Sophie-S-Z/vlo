@@ -4,6 +4,12 @@ Last update: 2026-12-27
 
 ## Done
 
+- Phase 23, part D: the database check on the owner page (2026-12-27). The page calls one function of each
+  migration from 0018 (`src/features/account/schemaCheck.ts`). PostgREST answers PGRST202 for a function that
+  does not exist, and then one line names the first migration that the live database lacks. Each check but one
+  sends a value that the database cannot read as its type, so no function body runs and nothing is written.
+  0022 has no function of its own, so the check of 0023 covers it. Check by hand: after the owner runs 0018,
+  the line must name 0019, not 0018. That shows that PostgREST lists a function that the app roles cannot run.
 - Phase 23, part C: a smaller first visit (2026-12-27). The writing fonts and the backdrop photos were out of
   the install cache before. Now the KaTeX fonts of MathLive and the other alphabets of the interface fonts
   (Vietnamese, Cyrillic) load on first use too. The install cache went from 254 files and about 3.4 MB gzip to
