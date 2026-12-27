@@ -1,3 +1,4 @@
+import { penOf } from '@/features/buddy/pixels';
 import { drawScene, TICK_MS, VIEWS, type BuddyChoice, type Mood, type View } from '@/features/buddy/scene';
 
 /**
@@ -11,8 +12,8 @@ export function animateBuddy(
   moodNow: () => Mood,
   onWord?: (word: string) => void,
 ): () => void {
-  const context = canvas.getContext('2d');
-  if (!context) return () => undefined;
+  const pen = penOf(canvas);
+  if (!pen) return () => undefined;
   canvas.width = VIEWS[view].w;
   canvas.height = VIEWS[view].h;
   // The extension does not know the length of the work in progress, so the desk shows half of its pages.
@@ -20,12 +21,13 @@ export function animateBuddy(
   let t = 3;
   let word = '';
   const draw = () => {
-    const next = drawScene(context, scene, view, moodNow(), t);
+    const next = drawScene(pen, scene, view, moodNow(), t);
     if (next === word) return;
     word = next;
     onWord?.(next);
   };
   draw();
+  canvas.addEventListener('contextrestored', draw);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => undefined;
   const timer = setInterval(() => {
     t += 1;

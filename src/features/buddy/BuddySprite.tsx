@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/ui/cn';
+import { penOf } from './pixels';
 import { actionAt, drawScene, TICK_MS, VIEWS, type Mood, type Scene, type View } from './scene';
 
 const STATE_TEXT: Record<Mood, string> = {
@@ -64,8 +65,18 @@ export function BuddySprite({
   }, [still]);
 
   useEffect(() => {
-    const context = canvas.current?.getContext('2d');
-    if (context) drawScene(context, { buddy, room, outfit, books, share }, view, mood, t);
+    const target = canvas.current;
+    const pen = target && penOf(target);
+    if (!pen) return;
+    const draw = () => {
+      drawScene(pen, { buddy, room, outfit, books, share }, view, mood, t);
+    };
+    draw();
+    // The browser can still drop the picture. It gives back an empty canvas, and no tick draws a still one.
+    target.addEventListener('contextrestored', draw);
+    return () => {
+      target.removeEventListener('contextrestored', draw);
+    };
   }, [buddy, room, outfit, books, share, view, mood, t]);
 
   const picture = (

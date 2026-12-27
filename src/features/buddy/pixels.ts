@@ -5,6 +5,13 @@ export type Pen = CanvasRenderingContext2D;
 export type Colors = Readonly<Record<string, string>>;
 export type Grid = readonly string[];
 
+/**
+ * The pen of a buddy's canvas. `willReadFrequently` keeps the canvas in memory. Chrome puts other canvases on
+ * the graphics card, and each restart of the graphics process, such as after sleep, made them blank.
+ */
+export const penOf = (canvas: HTMLCanvasElement): Pen | null =>
+  canvas.getContext('2d', { willReadFrequently: true });
+
 export function box(ctx: Pen, x: number, y: number, w: number, h: number, color: string): void {
   ctx.fillStyle = color;
   ctx.fillRect(x, y, w, h);
